@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
 import { generateMockAnalysis } from "./mock-analysis";
@@ -58,11 +58,18 @@ describe("launch claims", () => {
     );
     assert.equal(analysis.prices.every((price) => price.estimated === true && price.priceVerified === false), true);
     assert.equal(analysis.prices.some((price) => price.retailer === "Amazon"), false);
+    const links = [
+      ...analysis.prices.map((price) => price.url),
+      ...analysis.alternatives.map((alt) => alt.url),
+      analysis.lowestPrice.url,
+    ].join(" ");
+    assert.equal(/205104865|SRGR-WD26|lilysilk\.com|B0C5CLMHD7/.test(links), false);
     assert.equal(analysis.lowestPrice.retailer, "Revolve");
     assert.equal(analysis.lowestPrice.price, 85);
     assert.equal(analysis.lowestPrice.estimated, true);
 
     assert.equal(amazon?.price, 62);
+    assert.equal(analysis.alternatives.find((alt) => alt.brand === "Lulus")?.price, 78);
     assert.equal(amazon?.tier, "similar");
     assert.match(amazon?.reason ?? "", /same look/i);
     assert.match(amazon?.reason ?? "", /78%/);
@@ -93,6 +100,14 @@ describe("launch claims", () => {
     assert.equal(preview.retailer, "Revolve");
     assert.equal(preview.imageUrl, SAMPLE_HERO_IMAGE);
     assert.equal(preview.matchPercent, 78);
+
+    assert.equal(analysis.alternatives.length, 4);
+    for (const alt of analysis.alternatives) {
+      assert.equal(typeof alt.imageUrl, "string");
+      assert.match(alt.imageUrl ?? "", /^\/sample-alt-.+\.webp$/);
+      assert.equal(alt.imageUrl?.startsWith("http"), false);
+      assert.equal(existsSync(path.join(root, "public", alt.imageUrl!.slice(1))), true, alt.imageUrl);
+    }
   });
 
   it("does not present a model review count as a verified rating", () => {
