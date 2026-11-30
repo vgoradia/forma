@@ -30,6 +30,8 @@ const RETAILER_SEARCH: Record<string, (query: string) => string> = {
   target: (q) => `https://www.target.com/s?searchTerm=${q}`,
   depop: (q) => `https://www.depop.com/search/?q=${q}`,
   poshmark: (q) => `https://poshmark.com/search?query=${q}`,
+  vestiaire: (q) => `https://www.vestiairecollective.com/search/?q=${q}`,
+  "vestiaire collective": (q) => `https://www.vestiairecollective.com/search/?q=${q}`,
   ebay: (q) => `https://www.ebay.com/sch/i.html?_nkw=${q}`,
   therealreal: (q) => `https://www.therealreal.com/products?keywords=${q}`,
   "the realreal": (q) => `https://www.therealreal.com/products?keywords=${q}`,

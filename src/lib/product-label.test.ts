@@ -94,6 +94,11 @@ describe("stored scans hide placeholder brands and keep the shown price", () => 
       priceVerified: false,
     };
     analysis.prices = [{ ...analysis.lowestPrice }];
+    analysis.secondhand = {
+      available: true,
+      platforms: [{ name: "Depop", price: 55, url: "https://www.depop.com/search/?q=dress", estimated: true }],
+    };
+    analysis.salePrediction = { ...analysis.salePrediction, estimatedSalePrice: 60 };
     analysis.verdict = {
       ...analysis.verdict,
       headline: "Skip this $85 dress",
@@ -108,7 +113,7 @@ describe("stored scans hide placeholder brands and keep the shown price", () => 
     assert.equal(clean.identifiedProduct.name, "Red Cowl Neck Slip Dress");
     assert.equal(formatProductTitle(clean.identifiedProduct.brand, clean.identifiedProduct.name), "Red Cowl Neck Slip Dress");
     assert.equal(clean.identifiedProduct.description.toLowerCase().includes("unknown"), false);
-    assert.equal(clean.lowestPrice.retailer, "Shopbop");
+    assert.equal(clean.lowestPrice.retailer, "Revolve");
     assert.equal(clean.lowestPrice.price, 79);
     assert.equal(clean.lowestPrice.estimated, true);
     assert.equal(clean.lowestPrice.priceVerified, false);

@@ -24,7 +24,7 @@ const playfair = Playfair_Display({
 export const metadata: Metadata = {
   title: "Forma — Buy or skip before you checkout",
   description:
-    "The buy-or-skip button for viral fashion. Screenshot a find, get prices, dupes, and a clear buy / wait / skip verdict in seconds.",
+    "The buy-or-skip button for viral fashion. Screenshot a find, get prices, dupes, and a clear buy / wait / skip verdict.",
   metadataBase: new URL(getAppUrl()),
   applicationName: "Forma",
   icons: {

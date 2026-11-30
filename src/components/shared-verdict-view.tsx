@@ -15,6 +15,7 @@ import { EmailSignupForm } from "@/components/email-signup-form";
 import { SiteFooter } from "@/components/site-footer";
 import { TrackOnMount } from "@/components/track-on-mount";
 import { alignVerdictCopy, PRICE_ESTIMATE_NOTE, PRICE_TREND_NOTE } from "@/lib/price-estimates";
+import { publicReviewSignal } from "@/lib/review-signal";
 
 const verdictLabel: Record<SharedVerdict["verdict"]["recommendation"], string> = {
   buy: "Buy",
@@ -42,7 +43,8 @@ export function SharedVerdictView({ verdict }: { verdict: SharedVerdict }) {
   const tone = verdictTone(verdict.verdict.recommendation);
   const color = verdict.product.colors[0];
   const subtitle = [color, verdict.product.category].filter(Boolean).join(" · ");
-  const hasReviews = verdict.reviews.summary.length > 0 || verdict.reviews.overallRating > 0;
+  const reviewSignal = publicReviewSignal(verdict.reviews);
+  const hasReviews = reviewSignal.summary.length > 0 || reviewSignal.pros.length > 0 || reviewSignal.cons.length > 0;
   const prices = collapseRetailerPrices(verdict.prices).slice(0, 4);
   const alternatives = orderAlternatives(verdict.alternatives, verdict.lowestPrice.price);
   const lowestRetailer = resolveRetailerLabel(verdict.lowestPrice.retailer, verdict.lowestPrice.url);
@@ -234,32 +236,22 @@ export function SharedVerdictView({ verdict }: { verdict: SharedVerdict }) {
 
         {hasReviews && (
           <section className="mt-4 rounded-2xl border border-forma-border bg-white p-5">
-            <h2 className="text-sm font-semibold text-gray-900">Reviews</h2>
-            {verdict.reviews.overallRating > 0 && (
-              <p className="mt-2 text-sm font-semibold text-gray-900">
-                {verdict.reviews.overallRating.toFixed(1)}
-                {verdict.reviews.totalReviews > 0 && (
-                  <span className="font-normal text-forma-muted">
-                    {" "}
-                    from {verdict.reviews.totalReviews.toLocaleString("en-US")} reviews
-                  </span>
-                )}
-              </p>
+            <h2 className="text-sm font-semibold text-gray-900">{reviewSignal.heading}</h2>
+            <p className="mt-1 text-xs leading-relaxed text-forma-muted">{reviewSignal.note}</p>
+            {reviewSignal.summary && (
+              <p className="mt-2 text-sm leading-relaxed text-gray-700">{reviewSignal.summary}</p>
             )}
-            {verdict.reviews.summary && (
-              <p className="mt-2 text-sm leading-relaxed text-gray-700">{verdict.reviews.summary}</p>
-            )}
-            {(verdict.reviews.pros.length > 0 || verdict.reviews.cons.length > 0) && (
+            {(reviewSignal.pros.length > 0 || reviewSignal.cons.length > 0) && (
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <ul className="space-y-1">
-                  {verdict.reviews.pros.map((pro) => (
+                  {reviewSignal.pros.map((pro) => (
                     <li key={pro} className="text-xs text-emerald-700">
                       + {pro}
                     </li>
                   ))}
                 </ul>
                 <ul className="space-y-1">
-                  {verdict.reviews.cons.map((con) => (
+                  {reviewSignal.cons.map((con) => (
                     <li key={con} className="text-xs text-red-600">
                       − {con}
                     </li>

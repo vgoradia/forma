@@ -44,7 +44,7 @@ export function GoogleSignInButton({
   if (!configured) {
     return (
       <p className="text-xs text-forma-muted">
-        Google sign-in requires Supabase env vars. See AUTH.md in the repo.
+        Google sign-in isn&apos;t available right now.
       </p>
     );
   }

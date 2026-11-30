@@ -73,9 +73,9 @@ export const onboardingShowcase = [
   {
     tag: "Exact match",
     tagColor: "bg-violet-100 text-violet-700",
-    name: "Reformation Juliette Knit Dress",
-    detail: "92% match • 18 retailers compared",
-    imageUrl: img("1595777457583-95e059d581b8"),
+    name: "Burgundy Cowl Neck Slip Dress",
+    detail: "Sample of a real scan • estimated prices",
+    imageUrl: "/sample-burgundy-cowl.jpg",
   },
   {
     tag: "Better value",

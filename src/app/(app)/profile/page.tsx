@@ -166,9 +166,11 @@ export default function ProfilePage() {
         <p className="mt-4 rounded-xl bg-violet-50 px-4 py-3 text-sm text-violet-800">{status}</p>
       )}
 
-      {scans.length > 0 && (
-        <FormaPlusBanner variant="hero" className="mt-6" headline="Unlimited verdicts when you're hooked" />
-      )}
+      <FormaPlusBanner
+        variant="hero"
+        className="mt-6"
+        headline="Unlimited verdicts when you're hooked"
+      />
 
       {!profile.isAuthenticated && scans.length === 0 && (
         <div className="mt-6 rounded-2xl border border-dashed border-forma-border bg-white p-5 text-center">
@@ -221,7 +223,7 @@ export default function ProfilePage() {
         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-forma-muted">Account</h2>
         <div className="divide-y divide-gray-100 rounded-2xl border border-forma-border bg-white px-4">
           <SettingsRow icon={Palette} label="Personal style" value="Set after more scans" />
-          <SettingsRow icon={Ruler} label="Sizes" value="Add in Forma Plus" />
+          <SettingsRow icon={Ruler} label="Sizes" value="Not available yet" />
           <SettingsRow icon={Wallet} label="Budget" value="Under $200" />
           <SettingsRow icon={Heart} label="Favorite brands" value="Learned from scans" />
           <SettingsRow

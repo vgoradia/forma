@@ -1,5 +1,17 @@
 import type { ProductAnalysis } from "./types";
 import { resolveProductUrl, resolveAlternativeUrl, resolveSecondhandUrl } from "./product-links";
+import {
+  SAMPLE_DRESS_ALTERNATIVES,
+  SAMPLE_DRESS_OUTFITS,
+  SAMPLE_DRESS_PRICES,
+  SAMPLE_DRESS_PRODUCT,
+  SAMPLE_DRESS_REVIEWS,
+  SAMPLE_DRESS_SECONDHAND,
+  SAMPLE_DRESS_TIPS,
+  SAMPLE_DRESS_VERDICT,
+  SAMPLE_DRESS_WARDROBE,
+  SAMPLE_HERO_IMAGE,
+} from "./sample-verdict";
 
 const img = (id: string, w = 400, h = 500) =>
   `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&auto=format&q=80`;
@@ -47,18 +59,7 @@ const DEMO_SCENARIOS: Record<string, Partial<ProductAnalysis>> = {
     },
   },
   dress: {
-    identifiedProduct: {
-      name: "Silk Slip Midi Dress",
-      brand: "Reformation",
-      category: "Dresses",
-      description:
-        "A bias-cut silk slip dress in deep burgundy with a cowl neckline and delicate adjustable straps. Falls to mid-calf with a subtle side slit.",
-      estimatedRetailPrice: 248,
-      colors: ["Burgundy", "Deep Red"],
-      materials: ["100% Silk"],
-      style: ["Romantic", "Minimal", "Evening"],
-      confidence: 0.88,
-    },
+    identifiedProduct: { ...SAMPLE_DRESS_PRODUCT },
   },
   sneakers: {
     identifiedProduct: {
@@ -247,7 +248,7 @@ export function generateMockAnalysis(query?: string): ProductAnalysis {
     })),
   };
 
-  return {
+  const analysis: ProductAnalysis = {
     id: crypto.randomUUID(),
     identifiedProduct: product,
     verdict: {
@@ -266,8 +267,8 @@ export function generateMockAnalysis(query?: string): ProductAnalysis {
     lowestPrice: lowestWithImage,
     alternatives: resolvedAlternatives,
     reviewSummary: {
-      overallRating: 4.3,
-      totalReviews: 847,
+      overallRating: 0,
+      totalReviews: 0,
       pros:
         scenario === "sneakers"
           ? [
@@ -373,5 +374,51 @@ export function generateMockAnalysis(query?: string): ProductAnalysis {
     ],
     secondhand: resolvedSecondhand,
     analyzedAt: new Date().toISOString(),
+  };
+
+  if (scenario !== "dress") return analysis;
+
+  const sampleProduct = { ...SAMPLE_DRESS_PRODUCT, imageUrl: SAMPLE_HERO_IMAGE };
+  const samplePrices = SAMPLE_DRESS_PRICES.map((price) => ({
+    ...price,
+    url: resolveProductUrl("#", price.retailer, sampleProduct.brand, sampleProduct.name),
+    imageUrl: SAMPLE_HERO_IMAGE,
+    priceVerified: false as const,
+    estimated: true as const,
+  }));
+  const listed = samplePrices.find((price) => price.retailer === "Revolve") ?? samplePrices[0]!;
+
+  return {
+    ...analysis,
+    identifiedProduct: sampleProduct,
+    verdict: { ...SAMPLE_DRESS_VERDICT },
+    prices: samplePrices,
+    lowestPrice: listed,
+    alternatives: SAMPLE_DRESS_ALTERNATIVES.map((alt) => ({
+      ...alt,
+      url: resolveAlternativeUrl("#", alt.brand, alt.name),
+      priceVerified: false,
+      estimated: true,
+    })),
+    reviewSummary: { ...SAMPLE_DRESS_REVIEWS },
+    salePrediction: {
+      likelihood: "medium",
+      predictedDrop: "End of season",
+      estimatedSalePrice: 48,
+      reasoning:
+        "Slip dresses sometimes discount at the end of the season. This is a guess, not a scheduled sale.",
+      estimated: true,
+    },
+    outfitSuggestions: SAMPLE_DRESS_OUTFITS.map((outfit) => ({ ...outfit })),
+    stylingTips: [...SAMPLE_DRESS_TIPS],
+    wardrobeMatches: SAMPLE_DRESS_WARDROBE.map((match) => ({ ...match })),
+    secondhand: {
+      available: true,
+      platforms: SAMPLE_DRESS_SECONDHAND.map((platform) => ({
+        ...platform,
+        url: resolveSecondhandUrl("#", platform.name, sampleProduct.brand, sampleProduct.name),
+        estimated: true,
+      })),
+    },
   };
 }

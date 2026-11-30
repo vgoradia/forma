@@ -271,5 +271,7 @@ describe("analysis prompt", () => {
     assert.match(ANALYSIS_SYSTEM_PROMPT, /at least one alternative priced below this item/);
     assert.match(ANALYSIS_SYSTEM_PROMPT, /Do not use tier "dupe" for anything that costs more/);
     assert.match(ANALYSIS_SYSTEM_PROMPT, /Put cheaper alternatives before premium ones/);
+    assert.match(ANALYSIS_SYSTEM_PROMPT, /Do not invent a star rating/);
+    assert.match(ANALYSIS_SYSTEM_PROMPT, /not a verified retailer rating/);
   });
 });

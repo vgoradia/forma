@@ -9,7 +9,6 @@ import {
   Bookmark,
   Share2,
   BadgeCheck,
-  Star,
   ExternalLink,
   Recycle,
   Check,
@@ -37,6 +36,7 @@ import { AffiliateLinkNote } from "@/components/affiliate-link-note";
 import { requestPublicShare } from "@/lib/shared-verdict";
 import { getVerdictSharePayload } from "@/lib/share-url";
 import { useUserProfile } from "@/hooks/use-user-profile";
+import { publicReviewSignal } from "@/lib/review-signal";
 
 function Card({ title, children, className }: { title?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -193,6 +193,9 @@ export function AnalysisDetail({
     }
   };
 
+  const reviewSignal = publicReviewSignal(analysis.reviewSummary);
+  const retailerCountLabel = `${priceRows.length} ${priceRows.length === 1 ? "retailer" : "retailers"} compared`;
+  const alternativeCountLabel = `${alternatives.length} ${alternatives.length === 1 ? "alternative" : "alternatives"}`;
   const lowestEstimated = isEstimatedPrice(analysis.lowestPrice);
   const anyPriceEstimated = lowestEstimated || priceRows.some((price) => isEstimatedPrice(price));
   const priceTrend = describePriceTrend(analysis);
@@ -201,7 +204,9 @@ export function AnalysisDetail({
     <PageContainer className="pb-28 lg:pb-6">
       {!scanId && (
         <div className="mb-4 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-3 text-center lg:mb-6">
-          <p className="text-sm font-medium text-gray-900">Demo analysis — see what Forma finds in seconds</p>
+          <p className="text-sm font-medium text-gray-900">
+            Sample of a real scan. Prices are AI estimates, not live listings.
+          </p>
           <Link
             href="/scan"
             className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-forma-primary hover:underline"
@@ -259,7 +264,7 @@ export function AnalysisDetail({
           </p>
           {lowestEstimated && <EstimateFootnote>{PRICE_ESTIMATE_NOTE}</EstimateFootnote>}
           <p className="mt-2 text-xs text-forma-muted lg:text-sm">
-            {priceRows.length} retailers compared • {alternatives.length} better alternatives found
+            {retailerCountLabel} • {alternativeCountLabel}
           </p>
           <div className="mt-4 flex justify-center gap-4 lg:justify-start lg:gap-6">
             <ScoreRing score={analysis.verdict.worthItScore} label="Worth it" />
@@ -372,27 +377,21 @@ export function AnalysisDetail({
           <AffiliateLinkNote className="mt-2" />
         </Card>
 
-        <Card title="AI review summary">
-          <div className="mb-2 flex items-center gap-1">
-            <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-            <span className="text-sm font-semibold">{analysis.reviewSummary.overallRating}</span>
-            {analysis.reviewSummary.totalReviews > 0 && (
-              <span className="text-[10px] text-forma-muted lg:text-xs">
-                from {analysis.reviewSummary.totalReviews.toLocaleString()} reviews
-              </span>
-            )}
-          </div>
-          <p className="text-[11px] leading-relaxed text-forma-muted lg:text-sm">{analysis.reviewSummary.summary}</p>
+        <Card title={reviewSignal.heading}>
+          <p className="mb-2 text-[11px] leading-relaxed text-forma-muted lg:text-xs">{reviewSignal.note}</p>
+          {reviewSignal.summary && (
+            <p className="text-[11px] leading-relaxed text-forma-muted lg:text-sm">{reviewSignal.summary}</p>
+          )}
           <div className="mt-3 grid grid-cols-2 gap-3">
             <ul className="space-y-1">
-              {analysis.reviewSummary.pros.slice(0, 2).map((pro) => (
+              {reviewSignal.pros.slice(0, 2).map((pro) => (
                 <li key={pro} className="text-[10px] text-emerald-700 lg:text-xs">
                   + {pro}
                 </li>
               ))}
             </ul>
             <ul className="space-y-1">
-              {analysis.reviewSummary.cons.slice(0, 2).map((con) => (
+              {reviewSignal.cons.slice(0, 2).map((con) => (
                 <li key={con} className="text-[10px] text-red-600 lg:text-xs">
                   − {con}
                 </li>
@@ -494,11 +493,13 @@ export function AnalysisDetail({
               key={outfit.name}
               className="w-44 shrink-0 rounded-2xl border border-forma-border bg-white p-3 lg:w-full lg:shrink"
             >
-              <ProductImage
-                src={outfit.imageUrl}
-                alt={outfit.name}
-                className="mb-2 h-24 w-full rounded-xl lg:h-32"
-              />
+              {outfit.imageUrl ? (
+                <ProductImage
+                  src={outfit.imageUrl}
+                  alt={outfit.name}
+                  className="mb-2 h-24 w-full rounded-xl lg:h-32"
+                />
+              ) : null}
               <p className="text-xs font-semibold text-gray-900 lg:text-sm">{outfit.name}</p>
               <p className="mt-1 text-[10px] text-forma-muted lg:text-xs">{outfit.reason}</p>
             </div>
@@ -536,18 +537,21 @@ export function AnalysisDetail({
           </Card>
         )}
 
+        {analysis.wardrobeMatches.length > 0 && (
         <Card title="Wardrobe compatibility">
           <p className="mb-2 text-xs font-semibold text-emerald-600 lg:text-sm">
-            Matches {analysis.wardrobeMatches.length} items in your wardrobe
+            Style pairings suggested with this piece
           </p>
           <div className="space-y-2">
             {analysis.wardrobeMatches.slice(0, 3).map((match) => (
               <div key={match.item} className="flex items-center gap-2">
-                <ProductImage
-                  src={match.imageUrl}
-                  alt={match.item}
-                  className="h-8 w-8 shrink-0 rounded-lg lg:h-10 lg:w-10"
-                />
+                {match.imageUrl ? (
+                  <ProductImage
+                    src={match.imageUrl}
+                    alt={match.item}
+                    className="h-8 w-8 shrink-0 rounded-lg lg:h-10 lg:w-10"
+                  />
+                ) : null}
                 <div className="min-w-0">
                   <p className="line-clamp-1 text-[10px] font-medium text-gray-900 lg:text-sm">{match.item}</p>
                   <p className="text-[10px] text-forma-muted lg:text-xs">{match.note}</p>
@@ -556,6 +560,7 @@ export function AnalysisDetail({
             ))}
           </div>
         </Card>
+        )}
       </div>
 
       {scanId && !profile.loading && !profile.isAuthenticated && (
