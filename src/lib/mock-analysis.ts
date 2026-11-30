@@ -1,7 +1,7 @@
 import type { ProductAnalysis } from "./types";
 import { resolveProductUrl, resolveAlternativeUrl, resolveSecondhandUrl } from "./product-links";
 import {
-  SAMPLE_DRESS_ALTERNATIVE,
+  SAMPLE_DRESS_ALTERNATIVES,
   SAMPLE_DRESS_OUTFITS,
   SAMPLE_DRESS_PRICES,
   SAMPLE_DRESS_PRODUCT,
@@ -9,6 +9,8 @@ import {
   SAMPLE_DRESS_SECONDHAND,
   SAMPLE_DRESS_TIPS,
   SAMPLE_DRESS_VERDICT,
+  SAMPLE_DRESS_WARDROBE,
+  SAMPLE_HERO_IMAGE,
 } from "./sample-verdict";
 
 const img = (id: string, w = 400, h = 500) =>
@@ -376,33 +378,40 @@ export function generateMockAnalysis(query?: string): ProductAnalysis {
 
   if (scenario !== "dress") return analysis;
 
-  const sampleProduct = { ...SAMPLE_DRESS_PRODUCT, imageUrl: images.hero };
+  const sampleProduct = { ...SAMPLE_DRESS_PRODUCT, imageUrl: SAMPLE_HERO_IMAGE };
   const samplePrices = SAMPLE_DRESS_PRICES.map((price) => ({
     ...price,
     url: resolveProductUrl("#", price.retailer, sampleProduct.brand, sampleProduct.name),
-    imageUrl: images.hero,
+    imageUrl: SAMPLE_HERO_IMAGE,
     priceVerified: false as const,
     estimated: true as const,
-  })).sort((a, b) => a.price - b.price);
+  }));
+  const listed = samplePrices.find((price) => price.retailer === "Revolve") ?? samplePrices[0]!;
 
   return {
     ...analysis,
     identifiedProduct: sampleProduct,
     verdict: { ...SAMPLE_DRESS_VERDICT },
     prices: samplePrices,
-    lowestPrice: samplePrices[0]!,
-    alternatives: [
-      {
-        ...SAMPLE_DRESS_ALTERNATIVE,
-        url: resolveAlternativeUrl("#", SAMPLE_DRESS_ALTERNATIVE.brand, SAMPLE_DRESS_ALTERNATIVE.name),
-        priceVerified: false,
-        estimated: true,
-      },
-    ],
+    lowestPrice: listed,
+    alternatives: SAMPLE_DRESS_ALTERNATIVES.map((alt) => ({
+      ...alt,
+      url: resolveAlternativeUrl("#", alt.brand, alt.name),
+      priceVerified: false,
+      estimated: true,
+    })),
     reviewSummary: { ...SAMPLE_DRESS_REVIEWS },
+    salePrediction: {
+      likelihood: "medium",
+      predictedDrop: "End of season",
+      estimatedSalePrice: 48,
+      reasoning:
+        "Slip dresses sometimes discount at the end of the season. This is a guess, not a scheduled sale.",
+      estimated: true,
+    },
     outfitSuggestions: SAMPLE_DRESS_OUTFITS.map((outfit) => ({ ...outfit })),
     stylingTips: [...SAMPLE_DRESS_TIPS],
-    wardrobeMatches: [],
+    wardrobeMatches: SAMPLE_DRESS_WARDROBE.map((match) => ({ ...match })),
     secondhand: {
       available: true,
       platforms: SAMPLE_DRESS_SECONDHAND.map((platform) => ({

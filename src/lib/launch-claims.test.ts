@@ -6,12 +6,8 @@ import { generateMockAnalysis } from "./mock-analysis";
 import { FORMA_PLUS_PERKS } from "./plus-perks";
 import { publicReviewSignal } from "./review-signal";
 import { FREE_SCANS_PER_MONTH, GUEST_SCANS_PER_MONTH } from "./scan-quota";
-import {
-  SAMPLE_ALT_PHOTO_ID,
-  SAMPLE_DRESS_PRODUCT,
-  SAMPLE_HERO_PHOTO_ID,
-  sampleVerdictPreview,
-} from "./sample-verdict";
+import { sanitizeProductAnalysis } from "./scan-validation";
+import { SAMPLE_DRESS_PRODUCT, SAMPLE_HERO_IMAGE, sampleVerdictPreview } from "./sample-verdict";
 
 const root = process.cwd();
 
@@ -39,48 +35,64 @@ describe("launch claims", () => {
     assert.equal(FREE_SCANS_PER_MONTH, 8);
   });
 
-  it("makes the public sample a red ball gown that matches its photo", () => {
-    const analysis = generateMockAnalysis("dress");
+  it("uses the burgundy cowl launch scan as the public sample", () => {
+    const analysis = sanitizeProductAnalysis(generateMockAnalysis("dress"));
     const preview = sampleVerdictPreview();
+    const amazon = analysis.alternatives.find((alt) => alt.brand === "Amazon");
+    const hm = analysis.alternatives.find((alt) => alt.brand === "H&M");
 
-    assert.equal(analysis.identifiedProduct.name, "Red Satin Ball Gown");
-    assert.equal(analysis.identifiedProduct.brand, "");
-    assert.match(analysis.identifiedProduct.description, /bright red satin ball gown/i);
-    assert.equal(/burgundy|cowl|reformation|juliette/i.test(analysis.identifiedProduct.description), false);
-    assert.match(analysis.identifiedProduct.imageUrl ?? "", new RegExp(SAMPLE_HERO_PHOTO_ID));
+    assert.equal(analysis.identifiedProduct.name, "Burgundy Cowl Neck Slip Dress");
+    assert.match(analysis.identifiedProduct.description, /burgundy/i);
+    assert.match(analysis.identifiedProduct.description, /cowl/i);
+    assert.equal(/ball gown|reformation|juliette/i.test(analysis.identifiedProduct.description), false);
+    assert.equal(analysis.identifiedProduct.imageUrl, SAMPLE_HERO_IMAGE);
     assert.equal(analysis.identifiedProduct.confidence, SAMPLE_DRESS_PRODUCT.confidence);
+    assert.equal(analysis.verdict.recommendation, "buy");
 
-    assert.equal(analysis.prices.length, 3);
     assert.deepEqual(
       analysis.prices.map((price) => [price.retailer, price.price]),
       [
-        ["ASOS", 148],
-        ["Revolve", 189],
-        ["Bloomingdale's", 210],
+        ["ASOS", 68],
+        ["Revolve", 85],
       ]
     );
     assert.equal(analysis.prices.every((price) => price.estimated === true && price.priceVerified === false), true);
-    assert.equal(analysis.lowestPrice.retailer, "ASOS");
-    assert.equal(analysis.lowestPrice.price, 148);
+    assert.equal(analysis.prices.some((price) => price.retailer === "Amazon"), false);
+    assert.equal(analysis.lowestPrice.retailer, "Revolve");
+    assert.equal(analysis.lowestPrice.price, 85);
     assert.equal(analysis.lowestPrice.estimated, true);
 
-    assert.equal(analysis.alternatives.length, 1);
-    assert.equal(analysis.alternatives[0]?.name, "Off-Shoulder Evening Gown");
-    assert.match(analysis.alternatives[0]?.imageUrl ?? "", new RegExp(SAMPLE_ALT_PHOTO_ID));
-    assert.equal(analysis.alternatives[0]?.estimated, true);
+    assert.equal(amazon?.price, 62);
+    assert.equal(amazon?.tier, "similar");
+    assert.match(amazon?.reason ?? "", /same look/i);
+    assert.match(amazon?.reason ?? "", /78%/);
+    assert.match(amazon?.reason ?? "", /not the identical dress/i);
+    assert.equal(hm?.price, 45);
+    assert.equal(hm?.tier, "dupe");
+    assert.deepEqual(
+      analysis.secondhand.platforms.map((platform) => [platform.name, platform.price]),
+      [
+        ["Depop", 35],
+        ["Vestiaire Collective", 40],
+        ["Poshmark", 38],
+      ]
+    );
+    assert.match(analysis.secondhand.platforms[1]?.url ?? "", /vestiairecollective\.com/);
     assert.equal(analysis.secondhand.platforms.every((platform) => platform.estimated === true), true);
+    assert.equal(analysis.stylingTips.some((tip) => /sample photo/i.test(tip)), false);
+    assert.equal(analysis.outfitSuggestions.some((outfit) => /sample photo/i.test(outfit.reason)), false);
 
     assert.equal(analysis.reviewSummary.overallRating, 0);
     assert.equal(analysis.reviewSummary.totalReviews, 0);
-    assert.match(analysis.reviewSummary.summary, /not a verified retailer rating/i);
-    assert.equal(/\d(?:\.\d+)?\s+from\s+\d[\d,]*\s+reviews/i.test(analysis.reviewSummary.summary), false);
+    assert.equal(/\d(?:\.\d+)?\s+from\s+\d[\d,]*\s+reviews/i.test(JSON.stringify(analysis.reviewSummary)), false);
+    assert.match(analysis.verdict.reasoning, /\$62\.00/);
+    assert.match(analysis.verdict.reasoning, /\$85\.00/);
 
     assert.equal(preview.title, analysis.identifiedProduct.name);
-    assert.equal(preview.price, analysis.lowestPrice.price);
-    assert.equal(preview.retailer, analysis.lowestPrice.retailer);
-    assert.match(preview.imageUrl, new RegExp(SAMPLE_HERO_PHOTO_ID));
-    assert.equal(preview.footnote.includes("18"), false);
-    assert.equal(preview.footnote.includes("dupe"), false);
+    assert.equal(preview.price, 85);
+    assert.equal(preview.retailer, "Revolve");
+    assert.equal(preview.imageUrl, SAMPLE_HERO_IMAGE);
+    assert.equal(preview.matchPercent, 78);
   });
 
   it("does not present a model review count as a verified rating", () => {
@@ -110,6 +122,10 @@ describe("launch claims", () => {
     assert.match(source("src/components/scan-quota-banner.tsx"), /Go unlimited with Forma Plus/);
     assert.match(source("src/app/(app)/profile/page.tsx"), /<FormaPlusBanner/);
     assert.equal(source("src/app/(app)/profile/page.tsx").includes("Add in Forma Plus"), false);
+    const auth = source("src/components/auth-ui.tsx");
+    assert.equal(auth.includes("AUTH.md"), false);
+    assert.equal(auth.includes("env vars"), false);
+    assert.match(auth, /if \(!configured\)/);
   });
 
   it("drops the unverified speed and retailer-count claims from public pages", () => {
@@ -120,6 +136,10 @@ describe("launch claims", () => {
       /retailers compared/i,
       /Reformation Juliette/i,
       /Silk Slip Midi/i,
+      /Red Satin Ball Gown/i,
+      /ball gown/i,
+      /sample photo does not show/i,
+      /AUTH\.md/,
       /\$178/,
       /4 dupes/i,
       /from \{analysis\.reviewSummary\.totalReviews/,
@@ -134,7 +154,7 @@ describe("launch claims", () => {
     }
 
     assert.match(source("src/app/page.tsx"), /sampleVerdictPreview/);
-    assert.match(source("src/components/analysis-detail.tsx"), /Sample verdict/);
+    assert.match(source("src/components/analysis-detail.tsx"), /Sample of a real scan/);
     assert.match(source("src/components/analysis-detail.tsx"), /publicReviewSignal/);
     assert.match(source("src/components/shared-verdict-view.tsx"), /publicReviewSignal/);
   });

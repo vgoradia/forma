@@ -205,7 +205,7 @@ export function AnalysisDetail({
       {!scanId && (
         <div className="mb-4 rounded-2xl border border-indigo-200 bg-indigo-50/80 px-4 py-3 text-center lg:mb-6">
           <p className="text-sm font-medium text-gray-900">
-            Sample verdict. The photo, title, and prices on this page belong together. Prices are AI estimates, not live listings.
+            Sample of a real scan. Prices are AI estimates, not live listings.
           </p>
           <Link
             href="/scan"
@@ -545,11 +545,13 @@ export function AnalysisDetail({
           <div className="space-y-2">
             {analysis.wardrobeMatches.slice(0, 3).map((match) => (
               <div key={match.item} className="flex items-center gap-2">
-                <ProductImage
-                  src={match.imageUrl}
-                  alt={match.item}
-                  className="h-8 w-8 shrink-0 rounded-lg lg:h-10 lg:w-10"
-                />
+                {match.imageUrl ? (
+                  <ProductImage
+                    src={match.imageUrl}
+                    alt={match.item}
+                    className="h-8 w-8 shrink-0 rounded-lg lg:h-10 lg:w-10"
+                  />
+                ) : null}
                 <div className="min-w-0">
                   <p className="line-clamp-1 text-[10px] font-medium text-gray-900 lg:text-sm">{match.item}</p>
                   <p className="text-[10px] text-forma-muted lg:text-xs">{match.note}</p>

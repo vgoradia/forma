@@ -61,7 +61,7 @@ function AnalysisContent({ id }: { id: string }) {
   }, [id]);
 
   useEffect(() => {
-    if (!analysis || backfillAttempted.current) return;
+    if (id === "demo" || !analysis || backfillAttempted.current) return;
 
     const hero = getAnalysisHeroImage(analysis, imagePreview);
     const missingAltIndexes = analysis.alternatives
