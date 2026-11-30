@@ -83,7 +83,7 @@ function normalizeAnalysis(
     prices,
     alternatives,
     reviewSummary: {
-      overallRating: raw.reviewSummary?.overallRating ?? 4,
+      overallRating: raw.reviewSummary?.overallRating ?? 0,
       totalReviews: raw.reviewSummary?.totalReviews ?? 0,
       summary: raw.reviewSummary?.summary ?? "",
       qualityScore: raw.reviewSummary?.qualityScore ?? 80,

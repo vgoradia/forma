@@ -5,6 +5,7 @@ import { GoogleSignInButton } from "@/components/auth-ui";
 import { useScanQuota } from "@/hooks/use-scan-quota";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
 import { trackEvent } from "@/lib/analytics";
+import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import { cn } from "@/lib/utils";
 
 export function ScanQuotaBanner({
@@ -21,6 +22,7 @@ export function ScanQuotaBanner({
 
   const { remaining, limit, isGuest } = quota;
   const atLimit = remaining === 0;
+  const price = getFormaPlusPriceLabel();
 
   return (
     <div
@@ -53,11 +55,11 @@ export function ScanQuotaBanner({
       ) : (
         showUpgradeLink && (
           <Link
-            href="/profile"
+            href="/profile#forma-plus"
             onClick={() => trackEvent("upgrade_clicked", { source: "quota_banner" })}
             className="mt-2 inline-block text-xs font-semibold text-forma-primary hover:underline"
           >
-            {atLimit ? "Get Forma Plus" : "Go unlimited with Forma Plus →"}
+            {atLimit ? `Get Forma Plus · ${price}` : `Go unlimited with Forma Plus · ${price} →`}
           </Link>
         )
       )}

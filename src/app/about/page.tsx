@@ -15,9 +15,9 @@ export const metadata: Metadata = pageMetadata({
 });
 
 const stats = [
-  { label: "Analysis time", value: "10–20 sec" },
-  { label: "Retailers compared", value: "18+" },
   { label: "Cost to try", value: "Free" },
+  { label: "Account required", value: "No" },
+  { label: "Verdict", value: "Buy, wait, skip" },
 ];
 
 const stack = [
@@ -58,7 +58,7 @@ export default function AboutPage() {
         <p className="mt-5 text-lg leading-relaxed text-forma-muted">
           Forma is a consumer app for one moment: you found something cute on social, and you need to know
           if you should actually buy it. Scan the screenshot or link — get prices, dupes, review signal, and a
-          buy / wait / skip verdict in seconds.
+          buy / wait / skip verdict.
         </p>
 
         <div className="mt-8 grid grid-cols-3 gap-3">
@@ -139,7 +139,7 @@ export default function AboutPage() {
 
         <div className="mt-12 rounded-2xl bg-forma-primary px-6 py-8 text-center text-white">
           <h2 className="text-xl font-bold">Try it on something you&apos;re thinking about buying</h2>
-          <p className="mt-2 text-sm text-white">Upload a screenshot. Get your verdict in under 20 seconds.</p>
+          <p className="mt-2 text-sm text-white">Upload a screenshot. Get a buy, wait, or skip verdict.</p>
           <Link
             href="/scan"
             className="mt-5 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3 text-sm font-semibold text-forma-primary hover:shadow-lg"

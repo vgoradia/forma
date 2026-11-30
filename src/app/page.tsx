@@ -13,11 +13,8 @@ import {
   ArrowRight,
   CheckCircle2,
   Users,
-  Zap,
 } from "lucide-react";
-
-const DEMO_IMAGE =
-  "https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=600&h=800&fit=crop&auto=format&q=80";
+import { sampleVerdictPreview } from "@/lib/sample-verdict";
 
 const features = [
   {
@@ -44,7 +41,7 @@ const steps = [
 ];
 
 const proof = [
-  { icon: Zap, label: "10–20 sec", detail: "Average analysis time" },
+  { icon: Tag, label: "Estimates labeled", detail: "When a price is not live" },
   { icon: Users, label: "Free to start", detail: "No account required" },
   { icon: CheckCircle2, label: "Buy / Wait / Skip", detail: "Clear AI verdict" },
 ];
@@ -56,6 +53,7 @@ export const metadata: Metadata = {
 
 export default function LandingPage() {
   const appUrl = getAppUrl();
+  const sample = sampleVerdictPreview();
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -136,7 +134,7 @@ export default function LandingPage() {
                 </h1>
                 <p className="mt-6 max-w-xl text-lg leading-relaxed text-forma-muted">
                   Before you checkout on impulse — scan the screenshot. One verdict: buy, wait, or skip.
-                  Prices, dupes, and why, in under 20 seconds.
+                  Prices, dupes, and why.
                 </p>
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                   <Link
@@ -179,34 +177,30 @@ export default function LandingPage() {
                 <div className="grid gap-4 sm:grid-cols-5">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={getDisplayImageSrc(DEMO_IMAGE)}
-                    alt=""
+                    src={getDisplayImageSrc(sample.imageUrl)}
+                    alt={sample.title}
                     className="h-40 w-full rounded-2xl object-cover sm:col-span-2 sm:h-full sm:min-h-[220px]"
                   />
                   <div className="space-y-3 sm:col-span-3">
                     <div>
-                      <p className="text-xs text-forma-muted">Reformation Juliette Knit Dress</p>
+                      <p className="text-xs text-forma-muted">{sample.title}</p>
                       <p className="text-xs text-forma-muted">Sample estimated price</p>
-                      <p className="text-2xl font-bold text-emerald-600">about $178</p>
-                      <p className="text-sm text-gray-600">at Nordstrom</p>
-                      <p className="text-[11px] text-forma-muted">AI sample — not a real Nordstrom price</p>
+                      <p className="text-2xl font-bold text-emerald-600">{sample.priceLabel}</p>
+                      <p className="text-sm text-gray-600">at {sample.retailer}</p>
+                      <p className="text-[11px] text-forma-muted">AI sample — not a live {sample.retailer} price</p>
                     </div>
                     <div className="rounded-xl bg-emerald-50 px-3 py-2 text-sm font-medium text-emerald-700">
-                      92% match • Buy recommended
+                      {sample.matchPercent}% match • Sample buy
                     </div>
                     <div className="grid grid-cols-3 gap-2 text-center">
-                      {[
-                        { label: "Worth it", score: "88" },
-                        { label: "Quality", score: "91" },
-                        { label: "Value", score: "84" },
-                      ].map((s) => (
+                      {sample.scores.map((s) => (
                         <div key={s.label} className="rounded-xl bg-gray-50 p-2">
                           <p className="text-lg font-semibold text-gray-900">{s.score}</p>
                           <p className="text-[10px] text-forma-muted">{s.label}</p>
                         </div>
                       ))}
                     </div>
-                    <p className="text-xs text-forma-muted">18 retailers • 4 dupes • secondhand options</p>
+                    <p className="text-xs text-forma-muted">{sample.footnote}</p>
                   </div>
                 </div>
               </Link>

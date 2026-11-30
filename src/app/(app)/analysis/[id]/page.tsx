@@ -12,12 +12,19 @@ import { PageContainer } from "@/components/page-container";
 import { getAnalysisHeroImage, fetchProductImageUrl } from "@/lib/product-images";
 import { trackEvent } from "@/lib/analytics";
 
+const DEMO_ANALYZED_AT = "2026-11-30T00:00:00.000Z";
+
+function demoAnalysis(): ProductAnalysis {
+  const analysis = sanitizeProductAnalysis(generateMockAnalysis("dress"));
+  return { ...analysis, id: "demo", analyzedAt: DEMO_ANALYZED_AT };
+}
+
 function loadScan(id: string): {
   analysis: ProductAnalysis | null;
   imagePreview?: string;
 } {
   if (id === "demo") {
-    return { analysis: sanitizeProductAnalysis(generateMockAnalysis("dress")) };
+    return { analysis: demoAnalysis() };
   }
   if (typeof window === "undefined") {
     return { analysis: null };
@@ -30,12 +37,14 @@ function loadScan(id: string): {
 }
 
 function AnalysisContent({ id }: { id: string }) {
-  const [analysis, setAnalysis] = useState<ProductAnalysis | null>(null);
+  const isDemo = id === "demo";
+  const [analysis, setAnalysis] = useState<ProductAnalysis | null>(() => (isDemo ? demoAnalysis() : null));
   const [imagePreview, setImagePreview] = useState<string | undefined>();
-  const [hydrated, setHydrated] = useState(false);
+  const [hydrated, setHydrated] = useState(isDemo);
   const backfillAttempted = useRef(false);
 
   useEffect(() => {
+    if (id === "demo") return;
     const loaded = loadScan(id);
     startTransition(() => {
       setAnalysis(loaded.analysis);

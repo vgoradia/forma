@@ -1,5 +1,15 @@
 import type { ProductAnalysis } from "./types";
 import { resolveProductUrl, resolveAlternativeUrl, resolveSecondhandUrl } from "./product-links";
+import {
+  SAMPLE_DRESS_ALTERNATIVE,
+  SAMPLE_DRESS_OUTFITS,
+  SAMPLE_DRESS_PRICES,
+  SAMPLE_DRESS_PRODUCT,
+  SAMPLE_DRESS_REVIEWS,
+  SAMPLE_DRESS_SECONDHAND,
+  SAMPLE_DRESS_TIPS,
+  SAMPLE_DRESS_VERDICT,
+} from "./sample-verdict";
 
 const img = (id: string, w = 400, h = 500) =>
   `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&auto=format&q=80`;
@@ -47,18 +57,7 @@ const DEMO_SCENARIOS: Record<string, Partial<ProductAnalysis>> = {
     },
   },
   dress: {
-    identifiedProduct: {
-      name: "Silk Slip Midi Dress",
-      brand: "Reformation",
-      category: "Dresses",
-      description:
-        "A bias-cut silk slip dress in deep burgundy with a cowl neckline and delicate adjustable straps. Falls to mid-calf with a subtle side slit.",
-      estimatedRetailPrice: 248,
-      colors: ["Burgundy", "Deep Red"],
-      materials: ["100% Silk"],
-      style: ["Romantic", "Minimal", "Evening"],
-      confidence: 0.88,
-    },
+    identifiedProduct: { ...SAMPLE_DRESS_PRODUCT },
   },
   sneakers: {
     identifiedProduct: {
@@ -247,7 +246,7 @@ export function generateMockAnalysis(query?: string): ProductAnalysis {
     })),
   };
 
-  return {
+  const analysis: ProductAnalysis = {
     id: crypto.randomUUID(),
     identifiedProduct: product,
     verdict: {
@@ -266,8 +265,8 @@ export function generateMockAnalysis(query?: string): ProductAnalysis {
     lowestPrice: lowestWithImage,
     alternatives: resolvedAlternatives,
     reviewSummary: {
-      overallRating: 4.3,
-      totalReviews: 847,
+      overallRating: 0,
+      totalReviews: 0,
       pros:
         scenario === "sneakers"
           ? [
@@ -373,5 +372,44 @@ export function generateMockAnalysis(query?: string): ProductAnalysis {
     ],
     secondhand: resolvedSecondhand,
     analyzedAt: new Date().toISOString(),
+  };
+
+  if (scenario !== "dress") return analysis;
+
+  const sampleProduct = { ...SAMPLE_DRESS_PRODUCT, imageUrl: images.hero };
+  const samplePrices = SAMPLE_DRESS_PRICES.map((price) => ({
+    ...price,
+    url: resolveProductUrl("#", price.retailer, sampleProduct.brand, sampleProduct.name),
+    imageUrl: images.hero,
+    priceVerified: false as const,
+    estimated: true as const,
+  })).sort((a, b) => a.price - b.price);
+
+  return {
+    ...analysis,
+    identifiedProduct: sampleProduct,
+    verdict: { ...SAMPLE_DRESS_VERDICT },
+    prices: samplePrices,
+    lowestPrice: samplePrices[0]!,
+    alternatives: [
+      {
+        ...SAMPLE_DRESS_ALTERNATIVE,
+        url: resolveAlternativeUrl("#", SAMPLE_DRESS_ALTERNATIVE.brand, SAMPLE_DRESS_ALTERNATIVE.name),
+        priceVerified: false,
+        estimated: true,
+      },
+    ],
+    reviewSummary: { ...SAMPLE_DRESS_REVIEWS },
+    outfitSuggestions: SAMPLE_DRESS_OUTFITS.map((outfit) => ({ ...outfit })),
+    stylingTips: [...SAMPLE_DRESS_TIPS],
+    wardrobeMatches: [],
+    secondhand: {
+      available: true,
+      platforms: SAMPLE_DRESS_SECONDHAND.map((platform) => ({
+        ...platform,
+        url: resolveSecondhandUrl("#", platform.name, sampleProduct.brand, sampleProduct.name),
+        estimated: true,
+      })),
+    },
   };
 }

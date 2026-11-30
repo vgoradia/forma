@@ -73,8 +73,8 @@ export const onboardingShowcase = [
   {
     tag: "Exact match",
     tagColor: "bg-violet-100 text-violet-700",
-    name: "Reformation Juliette Knit Dress",
-    detail: "92% match • 18 retailers compared",
+    name: "Red Satin Ball Gown",
+    detail: "Sample verdict • estimated prices",
     imageUrl: img("1595777457583-95e059d581b8"),
   },
   {

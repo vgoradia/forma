@@ -7,7 +7,7 @@ export const metadata: Metadata = pageMetadata({
   path: "/scan",
   title: "Scan a find — Forma",
   description:
-    "Upload a screenshot, paste a product link, or describe a piece. Get prices, dupes, and a buy, wait, or skip verdict in seconds.",
+    "Upload a screenshot, paste a product link, or describe a piece. Get prices, dupes, and a buy, wait, or skip verdict.",
 });
 
 export default function ScanPage() {

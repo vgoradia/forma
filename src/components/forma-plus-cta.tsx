@@ -4,14 +4,10 @@ import { ArrowRight, Sparkles, Zap } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { useFormaPlusCheckout } from "@/hooks/use-forma-plus-checkout";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
+import { FORMA_PLUS_PERKS } from "@/lib/plus-perks";
 import { cn } from "@/lib/utils";
 
-const perks = [
-  "Unlimited scans (fair use)",
-  "Saved verdicts across devices",
-  "Dupes and alternatives",
-  "Cancel anytime",
-];
+const perks = FORMA_PLUS_PERKS;
 
 function RenewalDisclosure({ className }: { className?: string }) {
   return (
@@ -23,7 +19,7 @@ function RenewalDisclosure({ className }: { className?: string }) {
 
 function PlusPerkGrid({ light = false }: { light?: boolean }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-2.5 sm:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-x-4 gap-y-2.5 sm:grid-cols-2">
       {perks.map((perk) => (
         <li
           key={perk}
@@ -97,7 +93,8 @@ export function FormaPlusBanner({
   }
 
   return (
-    <div
+      <div
+      id="forma-plus"
       className={cn(
         "relative overflow-hidden rounded-3xl border-2 border-indigo-300/30 bg-gradient-to-br from-[#1A1B26] via-indigo-950 to-violet-900 p-7 text-white shadow-2xl shadow-indigo-900/30 lg:p-10",
         className
@@ -114,7 +111,7 @@ export function FormaPlusBanner({
           </div>
           <h2 className="text-2xl font-bold leading-tight lg:text-3xl">{title}</h2>
           <p className="mt-3 text-base leading-relaxed text-indigo-100 lg:text-lg">
-            When viral finds pile up, Forma Plus gives you unlimited scans (fair use) and keeps your verdicts.
+            When viral finds pile up, Forma Plus removes the free monthly scan cap. Fair use still applies.
           </p>
           <div className="mt-5">
             <PlusPerkGrid light />
@@ -194,7 +191,7 @@ export function FormaPlusAnalysisUpsell({ className }: { className?: string }) {
               Stop guessing. Start deciding smarter.
             </h2>
             <p className="mt-3 text-base leading-relaxed text-indigo-100 sm:text-lg">
-              Get unlimited scans (fair use) and keep every verdict with{" "}
+              Get unlimited scans (fair use) with{" "}
               <span className="font-semibold text-white">Forma Plus</span>.
             </p>
             <div className="mt-5">

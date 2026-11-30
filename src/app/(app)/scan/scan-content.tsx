@@ -166,7 +166,7 @@ export function ScanContent() {
       <UploadZone
         onAnalyze={handleAnalyze}
         isLoading={isLoading}
-        loadingMessage={isLoading ? `${LOADING_STEPS[loadingStep]} Usually 10–20 seconds.` : undefined}
+        loadingMessage={isLoading ? LOADING_STEPS[loadingStep] : undefined}
         initialMode={
           initialMode === "link" ? "link" : initialMode === "upload" ? "upload" : initialQuery ? "search" : undefined
         }
