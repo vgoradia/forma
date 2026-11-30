@@ -68,14 +68,17 @@ describe("launch claims", () => {
     assert.equal(analysis.lowestPrice.price, 85);
     assert.equal(analysis.lowestPrice.estimated, true);
 
+    assert.equal(analysis.alternatives.length, 2);
+    assert.equal(analysis.alternatives.some((alt) => /lulus|silk laundry/i.test(alt.brand)), false);
     assert.equal(amazon?.price, 62);
-    assert.equal(analysis.alternatives.find((alt) => alt.brand === "Lulus")?.price, 78);
     assert.equal(amazon?.tier, "similar");
     assert.match(amazon?.reason ?? "", /same look/i);
     assert.match(amazon?.reason ?? "", /78%/);
     assert.match(amazon?.reason ?? "", /not the identical dress/i);
     assert.equal(hm?.price, 45);
     assert.equal(hm?.tier, "dupe");
+    assert.equal(hm?.reason, "Similar slip silhouette at a lower price. Good for a budget-conscious buy.");
+    assert.equal(/cowl/i.test(hm?.reason ?? ""), false);
     assert.deepEqual(
       analysis.secondhand.platforms.map((platform) => [platform.name, platform.price]),
       [
@@ -101,12 +104,38 @@ describe("launch claims", () => {
     assert.equal(preview.imageUrl, SAMPLE_HERO_IMAGE);
     assert.equal(preview.matchPercent, 78);
 
-    assert.equal(analysis.alternatives.length, 4);
+    assert.deepEqual(
+      analysis.alternatives.map((alt) => alt.brand).sort(),
+      ["Amazon", "H&M"]
+    );
     for (const alt of analysis.alternatives) {
       assert.equal(typeof alt.imageUrl, "string");
       assert.match(alt.imageUrl ?? "", /^\/sample-alt-.+\.webp$/);
       assert.equal(alt.imageUrl?.startsWith("http"), false);
       assert.equal(existsSync(path.join(root, "public", alt.imageUrl!.slice(1))), true, alt.imageUrl);
+    }
+    assert.equal(existsSync(path.join(root, "public/sample-alt-lulus.webp")), false);
+    assert.equal(existsSync(path.join(root, "public/sample-alt-silk.webp")), false);
+
+    const hostOf = (url: string) => new URL(url).hostname.replace(/^www\d?\./, "");
+    const hostFor: Record<string, string> = {
+      Amazon: "amazon.com",
+      "H&M": "hm.com",
+      ASOS: "asos.com",
+      Revolve: "revolve.com",
+      Depop: "depop.com",
+      "Vestiaire Collective": "vestiairecollective.com",
+      Poshmark: "poshmark.com",
+    };
+    for (const price of analysis.prices) {
+      assert.equal(hostOf(price.url), hostFor[price.retailer], price.retailer);
+    }
+    assert.equal(hostOf(analysis.lowestPrice.url), "revolve.com");
+    for (const alt of analysis.alternatives) {
+      assert.equal(hostOf(alt.url), hostFor[alt.brand], alt.brand);
+    }
+    for (const platform of analysis.secondhand.platforms) {
+      assert.equal(hostOf(platform.url), hostFor[platform.name], platform.name);
     }
   });
 
