@@ -1,6 +1,10 @@
 export function ScoreRing({ score, label }: { score: number; label: string }) {
   const circumference = 2 * Math.PI * 36;
-  const offset = circumference - (Math.min(100, Math.max(0, score)) / 100) * circumference;
+  const numeric = Number.isFinite(score) ? Math.max(0, score) : 0;
+  // New verdicts are 0–10. Stored scans from before that scale are 0–100.
+  const fraction = numeric > 10 ? Math.min(numeric, 100) / 100 : numeric / 10;
+  const offset = circumference - fraction * circumference;
+  const shown = Number.isInteger(numeric) ? String(numeric) : numeric.toFixed(1);
 
   return (
     <div className="flex flex-col items-center">
@@ -20,7 +24,7 @@ export function ScoreRing({ score, label }: { score: number; label: string }) {
           />
         </svg>
         <span className="absolute inset-0 flex items-center justify-center text-base font-semibold text-gray-900 lg:text-lg">
-          {score}
+          {shown}
         </span>
       </div>
       <span className="mt-1 text-[10px] text-forma-muted lg:text-xs">{label}</span>

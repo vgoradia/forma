@@ -1,5 +1,5 @@
-const MAX_IMAGE_DIMENSION = 1280;
-const JPEG_QUALITY = 0.82;
+const MAX_IMAGE_DIMENSION = 1024;
+const JPEG_QUALITY = 0.72;
 
 export async function compressImageFile(file: File): Promise<File> {
   if (!file.type.startsWith("image/")) return file;

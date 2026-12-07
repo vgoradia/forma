@@ -1,9 +1,33 @@
 import { NextRequest, NextResponse } from "next/server";
+import { IMAGE_PLACEHOLDER_SVG, toHttpsUrl } from "@/lib/image-proxy";
 import { checkRateLimit, denyRateLimit, getClientIp, MAX_IMAGE_LOOKUP_REQUESTS } from "@/lib/rate-limit";
 import { fetchPublicHttp, ResponseTooLargeError, UnsafeUrlError } from "@/lib/safe-public-fetch";
 import { isAllowedProxyImageUrl } from "@/lib/security";
 
+function placeholderImage() {
+  return new NextResponse(IMAGE_PLACEHOLDER_SVG, {
+    status: 200,
+    headers: {
+      "Content-Type": "image/svg+xml; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Forma-Image": "placeholder",
+    },
+  });
+}
+
+function logProxy(started: number, ok: boolean, host: string, status?: number) {
+  console.info(
+    `[image-proxy] ${JSON.stringify({
+      ms: Math.round(performance.now() - started),
+      ok,
+      host,
+      ...(status !== undefined ? { status } : {}),
+    })}`
+  );
+}
+
 export async function GET(request: NextRequest) {
+  const started = performance.now();
   const ip = getClientIp(request);
   const limit = await checkRateLimit(`image-proxy:${ip}`, MAX_IMAGE_LOOKUP_REQUESTS);
 
@@ -16,42 +40,55 @@ export async function GET(request: NextRequest) {
   }
 
   const raw = request.nextUrl.searchParams.get("url");
-  if (!raw || !isAllowedProxyImageUrl(raw)) {
-    return NextResponse.json({ error: "Invalid image URL" }, { status: 400 });
+  const target = raw ? toHttpsUrl(raw) : "";
+  let host = "";
+  try {
+    host = target ? new URL(target).host : "";
+  } catch {
+    host = "";
+  }
+
+  if (!target || !isAllowedProxyImageUrl(target)) {
+    logProxy(started, false, host, 400);
+    return placeholderImage();
   }
 
   try {
     let referer = "https://www.google.com/";
     try {
-      referer = new URL(raw).origin + "/";
+      referer = new URL(target).origin + "/";
     } catch {
       // keep default referer
     }
 
-    const upstream = await fetchPublicHttp(raw, {
+    const upstream = await fetchPublicHttp(target, {
       headers: {
         "User-Agent":
           "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
         Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
         Referer: referer,
       },
-      signal: AbortSignal.timeout(12_000),
+      signal: AbortSignal.timeout(8_000),
     });
 
     if (!upstream.ok) {
-      return NextResponse.json({ error: "Image fetch failed" }, { status: upstream.status });
+      logProxy(started, false, host, upstream.status);
+      return placeholderImage();
     }
 
     const contentType = upstream.headers.get("content-type") ?? "image/jpeg";
     if (!contentType.startsWith("image/") && contentType !== "application/octet-stream") {
-      return NextResponse.json({ error: "Not an image" }, { status: 415 });
+      logProxy(started, false, host, 415);
+      return placeholderImage();
     }
 
     const buffer = await upstream.arrayBuffer();
     if (buffer.byteLength > 10 * 1024 * 1024) {
-      return NextResponse.json({ error: "Image too large" }, { status: 413 });
+      logProxy(started, false, host, 413);
+      return placeholderImage();
     }
 
+    logProxy(started, true, host, upstream.status);
     return new NextResponse(buffer, {
       headers: {
         "Content-Type": contentType.startsWith("image/") ? contentType : "image/jpeg",
@@ -59,12 +96,8 @@ export async function GET(request: NextRequest) {
       },
     });
   } catch (error) {
-    if (error instanceof UnsafeUrlError) {
-      return NextResponse.json({ error: "Invalid image URL" }, { status: 400 });
-    }
-    if (error instanceof ResponseTooLargeError) {
-      return NextResponse.json({ error: "Image too large" }, { status: 413 });
-    }
-    return NextResponse.json({ error: "Image fetch failed" }, { status: 502 });
+    const status = error instanceof UnsafeUrlError ? 400 : error instanceof ResponseTooLargeError ? 413 : 502;
+    logProxy(started, false, host, status);
+    return placeholderImage();
   }
 }

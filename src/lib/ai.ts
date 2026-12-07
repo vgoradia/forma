@@ -7,12 +7,16 @@ import { resolveProductUrl, resolveAlternativeUrl, resolveSecondhandUrl } from "
 import { sanitizeLabel, sanitizeProductName, stripPlaceholderMentions } from "./product-label";
 import { coercePrice, stripDuplicateBrand } from "./utils";
 import { ANALYSIS_SYSTEM_PROMPT } from "./analysis-prompt";
+import { createEarlyEnrichment, type EarlyEnrichment } from "./early-enrich";
+import { compressImageForModel } from "./prepare-image";
 import {
   asUnverifiedEstimate,
   flagModelPriceHistory,
   flagModelSalePrediction,
   normalizePriceTrend,
 } from "./price-estimates";
+import { normalizeRingScores } from "./ring-scores";
+import { recordTiming, runWithScanTiming, timeStage } from "./scan-timing";
 
 const ANTHROPIC_MODEL = "claude-haiku-4-5-20251001";
 
@@ -67,6 +71,12 @@ function normalizeAnalysis(
     })
   );
 
+  const ringScores = normalizeRingScores(
+    raw.verdict?.worthItScore,
+    raw.reviewSummary?.qualityScore,
+    raw.reviewSummary?.valueScore
+  );
+
   return {
     ...raw,
     identifiedProduct: {
@@ -86,8 +96,8 @@ function normalizeAnalysis(
       overallRating: raw.reviewSummary?.overallRating ?? 0,
       totalReviews: raw.reviewSummary?.totalReviews ?? 0,
       summary: raw.reviewSummary?.summary ?? "",
-      qualityScore: raw.reviewSummary?.qualityScore ?? 80,
-      valueScore: raw.reviewSummary?.valueScore ?? 75,
+      qualityScore: ringScores.qualityScore,
+      valueScore: ringScores.valueScore,
       pros: toStringArray(raw.reviewSummary?.pros),
       cons: toStringArray(raw.reviewSummary?.cons),
     },
@@ -99,6 +109,7 @@ function normalizeAnalysis(
       ...raw.verdict,
       headline: stripPlaceholderMentions(raw.verdict?.headline ?? ""),
       reasoning: stripPlaceholderMentions(raw.verdict?.reasoning ?? ""),
+      worthItScore: ringScores.worthItScore,
     },
     stylingTips: toStringArray(raw.stylingTips),
     wardrobeMatches: Array.isArray(raw.wardrobeMatches) ? raw.wardrobeMatches : [],
@@ -201,7 +212,54 @@ function finalizeAnalysis(
   };
 }
 
-async function analyzeWithAnthropic(input: AnalyzeInput, apiKey: string): Promise<ProductAnalysis> {
+async function streamAnthropicAnalysis(
+  client: Anthropic,
+  content: Anthropic.MessageCreateParams["messages"][0]["content"],
+  early: ReturnType<typeof createEarlyEnrichment>
+): Promise<ProductAnalysis> {
+  const started = performance.now();
+  let firstTokenAt: number | undefined;
+  const stream = await client.messages.create({
+    model: ANTHROPIC_MODEL,
+    max_tokens: 3072,
+    system: ANALYSIS_SYSTEM_PROMPT,
+    messages: [{ role: "user", content }],
+    stream: true,
+  });
+
+  let text = "";
+  let inputTokens: number | undefined;
+  let outputTokens: number | undefined;
+
+  for await (const event of stream) {
+    if (event.type === "message_start") {
+      inputTokens = event.message.usage?.input_tokens;
+    } else if (event.type === "content_block_delta" && event.delta.type === "text_delta") {
+      if (firstTokenAt === undefined) firstTokenAt = performance.now();
+      text += event.delta.text;
+      early.push(text);
+    } else if (event.type === "message_delta") {
+      outputTokens = event.usage.output_tokens;
+    }
+  }
+
+  if (firstTokenAt !== undefined) {
+    recordTiming({ stage: "model.haiku.ttft", ms: Math.round(firstTokenAt - started) });
+  }
+  recordTiming({
+    stage: "model.haiku",
+    ms: Math.round(performance.now() - started),
+    detail: `in=${inputTokens ?? "?"} out=${outputTokens ?? "?"}`,
+  });
+
+  if (!text.trim()) throw new Error("No response from AI");
+  return finalizeAnalysis(parseAnalysis(text));
+}
+
+async function analyzeWithAnthropic(
+  input: AnalyzeInput,
+  apiKey: string
+): Promise<{ analysis: ProductAnalysis; prefetch: EarlyEnrichment }> {
   const client = new Anthropic({ apiKey });
   const userText = buildUserText(input);
 
@@ -223,24 +281,17 @@ async function analyzeWithAnthropic(input: AnalyzeInput, apiKey: string): Promis
   let lastError: unknown;
 
   for (let attempt = 0; attempt < 2; attempt++) {
+    const early = createEarlyEnrichment(input);
     try {
-      const response = await client.messages.create({
-        model: ANTHROPIC_MODEL,
-        max_tokens: 4096,
-        system: ANALYSIS_SYSTEM_PROMPT,
-        messages: [{ role: "user", content }],
-      });
-
-      const textBlock = response.content.find((block) => block.type === "text");
-      if (!textBlock || textBlock.type !== "text") {
-        throw new Error("No response from AI");
-      }
-
-      return finalizeAnalysis(parseAnalysis(textBlock.text));
+      const analysis = await streamAnthropicAnalysis(client, content, early);
+      return { analysis, prefetch: early.state };
     } catch (error) {
       lastError = error;
       if (attempt === 0) {
-        console.warn("Anthropic analysis attempt failed, retrying once:", error);
+        console.warn(
+          "Anthropic analysis attempt failed, retrying once:",
+          error instanceof Error ? error.message : "analysis failed"
+        );
       }
     }
   }
@@ -281,29 +332,49 @@ async function analyzeWithOpenAI(input: AnalyzeInput, apiKey: string): Promise<P
   return finalizeAnalysis(parseAnalysis(content));
 }
 
-export async function analyzeProduct(input: AnalyzeInput): Promise<ProductAnalysis> {
+async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis> {
   const apiKey = getApiKey();
+  const prepared =
+    input.type === "image"
+      ? await timeStage("image.preprocess", async () => {
+          const before = input.base64.length;
+          const next = await compressImageForModel(input);
+          recordTiming({
+            stage: "image.preprocess.bytes",
+            ms: 0,
+            detail: `${before}→${next.base64.length} b64`,
+          });
+          return next;
+        })
+      : input;
 
   let analysis: ProductAnalysis;
+  let prefetch: EarlyEnrichment | undefined;
 
   try {
     if (!apiKey || apiKey === "sk-your-key-here") {
       const query =
-        input.type === "text" ? input.query : input.type === "url" ? input.url : undefined;
+        prepared.type === "text" ? prepared.query : prepared.type === "url" ? prepared.url : undefined;
       analysis = generateMockAnalysis(query);
     } else if (isAnthropicKey(apiKey)) {
-      analysis = await analyzeWithAnthropic(input, apiKey);
+      const anthropic = await analyzeWithAnthropic(prepared, apiKey);
+      analysis = anthropic.analysis;
+      prefetch = anthropic.prefetch;
     } else {
-      analysis = await analyzeWithOpenAI(input, apiKey);
+      analysis = await timeStage("model.openai", () => analyzeWithOpenAI(prepared, apiKey));
     }
   } catch (error) {
-    console.error("Core analysis failed:", error);
+    console.error("Core analysis failed:", error instanceof Error ? error.message : "analysis failed");
     throw new Error(
-      input.type === "image"
+      prepared.type === "image"
         ? "We couldn't analyze that image. Try a clearer photo or describe the product instead."
         : "We couldn't analyze that product right now. Please try again in a moment."
     );
   }
 
-  return enrichAnalysisLinks(analysis, input);
+  return timeStage("enrich", () => enrichAnalysisLinks(analysis, prepared, prefetch));
+}
+
+export async function analyzeProduct(input: AnalyzeInput): Promise<ProductAnalysis> {
+  return runWithScanTiming({ input: input.type }, () => analyzeProductTimed(input));
 }

@@ -60,11 +60,74 @@ export function retailerNameFromUrl(url: string | undefined | null): string {
   return prettyRetailerKey(sld.replace(/[-_]+/g, " "));
 }
 
-/** A store name safe to render, using the hostname when the label is blank. */
+const GENERIC_RETAILER_TOKENS = new Set([
+  "us",
+  "uk",
+  "eu",
+  "ca",
+  "au",
+  "de",
+  "fr",
+  "es",
+  "it",
+  "nl",
+  "jp",
+  "cn",
+  "gb",
+  "ie",
+  "en",
+  "shop",
+  "store",
+  "www",
+  "web",
+  "m",
+  "co",
+  "the",
+  "com",
+  "net",
+  "org",
+  "online",
+  "official",
+  "global",
+  "intl",
+  "international",
+  "app",
+  "mobile",
+  "marketplace",
+  "google",
+  "shopping",
+]);
+
+/** Real short names. A 2-letter token is otherwise a country code or a bad hostname slice. */
+const SHORT_RETAILER_ALLOW = new Set(["h&m", "hm"]);
+
+/** "Us", "UK", "Shop", and other labels that are not a store. */
+export function isJunkRetailerLabel(value: string): boolean {
+  const key = value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!key) return true;
+  if (SHORT_RETAILER_ALLOW.has(key)) return false;
+  const letters = key.replace(/[^a-z]/g, "");
+  if (letters.length <= 2) return true;
+  return GENERIC_RETAILER_TOKENS.has(key) || GENERIC_RETAILER_TOKENS.has(letters);
+}
+
+/**
+ * A store name safe to render. Junk labels such as "Us" fall back to the
+ * hostname's brand, then to the fallback, and otherwise to "".
+ */
+export function retailerLabelFromSource(source: unknown, url?: string | null, fallback?: unknown): string {
+  const fromName = sanitizeLabel(source);
+  if (fromName && !isJunkRetailerLabel(fromName)) return fromName;
+  const fromUrl = retailerNameFromUrl(url);
+  if (fromUrl && !isJunkRetailerLabel(fromUrl)) return fromUrl;
+  const fromFallback = sanitizeLabel(fallback);
+  if (fromFallback && !isJunkRetailerLabel(fromFallback)) return fromFallback;
+  return "";
+}
+
+/** A store name safe to render, using the hostname when the label is blank or junk. */
 export function resolveRetailerLabel(retailer: unknown, url?: unknown): string {
-  const fromName = sanitizeLabel(retailer);
-  if (fromName) return fromName;
-  return retailerNameFromUrl(typeof url === "string" ? url : undefined);
+  return retailerLabelFromSource(retailer, typeof url === "string" ? url : undefined);
 }
 
 function preferredRetailerLabel(labels: string[]): string {

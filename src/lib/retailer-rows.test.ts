@@ -4,6 +4,7 @@ import { generateMockAnalysis } from "./mock-analysis";
 import {
   collapseRetailerPrices,
   formatRetailerPrice,
+  isJunkRetailerLabel,
   retailerNameFromUrl,
   resolveRetailerLabel,
 } from "./retailer-rows";
@@ -64,6 +65,27 @@ describe("retailer price rows", () => {
       ["Nordstrom", "Revolve"]
     );
     assert.equal(prices.some((price) => !price.retailer.trim()), false);
+  });
+
+  it("replaces a junk retailer like Us with the domain brand, or drops the row", () => {
+    assert.equal(isJunkRetailerLabel("Us"), true);
+    assert.equal(isJunkRetailerLabel("UK"), true);
+    assert.equal(isJunkRetailerLabel("Shop"), true);
+    assert.equal(isJunkRetailerLabel("H&M"), false);
+    assert.equal(resolveRetailerLabel("Us", "https://us.asos.com/prd/cowl-dress"), "ASOS");
+    assert.equal(resolveRetailerLabel("US", "https://www.nordstrom.com/s/dress"), "Nordstrom");
+    assert.equal(resolveRetailerLabel("Us", ""), "");
+
+    const prices = collapseRetailerPrices([
+      row({ retailer: "Us", price: 28, url: "https://us.asos.com/prd/cowl-dress" }),
+      row({ retailer: "Us", price: 30, url: "" }),
+      row({ retailer: "Revolve", price: 40, url: "https://www.revolve.com/dress" }),
+    ]);
+    assert.deepEqual(
+      prices.map((price) => price.retailer),
+      ["ASOS", "Revolve"]
+    );
+    assert.equal(prices.some((price) => price.retailer === "Us"), false);
   });
 
   it("sanitizes stored scans so the result card never repeats or blanks a store", () => {
