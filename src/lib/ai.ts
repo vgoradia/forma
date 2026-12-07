@@ -15,6 +15,7 @@ import {
   flagModelSalePrediction,
   normalizePriceTrend,
 } from "./price-estimates";
+import { normalizeRingScores } from "./ring-scores";
 import { recordTiming, runWithScanTiming, timeStage } from "./scan-timing";
 
 const ANTHROPIC_MODEL = "claude-haiku-4-5-20251001";
@@ -70,6 +71,12 @@ function normalizeAnalysis(
     })
   );
 
+  const ringScores = normalizeRingScores(
+    raw.verdict?.worthItScore,
+    raw.reviewSummary?.qualityScore,
+    raw.reviewSummary?.valueScore
+  );
+
   return {
     ...raw,
     identifiedProduct: {
@@ -89,8 +96,8 @@ function normalizeAnalysis(
       overallRating: raw.reviewSummary?.overallRating ?? 0,
       totalReviews: raw.reviewSummary?.totalReviews ?? 0,
       summary: raw.reviewSummary?.summary ?? "",
-      qualityScore: raw.reviewSummary?.qualityScore ?? 80,
-      valueScore: raw.reviewSummary?.valueScore ?? 75,
+      qualityScore: ringScores.qualityScore,
+      valueScore: ringScores.valueScore,
       pros: toStringArray(raw.reviewSummary?.pros),
       cons: toStringArray(raw.reviewSummary?.cons),
     },
@@ -102,6 +109,7 @@ function normalizeAnalysis(
       ...raw.verdict,
       headline: stripPlaceholderMentions(raw.verdict?.headline ?? ""),
       reasoning: stripPlaceholderMentions(raw.verdict?.reasoning ?? ""),
+      worthItScore: ringScores.worthItScore,
     },
     stylingTips: toStringArray(raw.stylingTips),
     wardrobeMatches: Array.isArray(raw.wardrobeMatches) ? raw.wardrobeMatches : [],

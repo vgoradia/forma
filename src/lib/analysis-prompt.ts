@@ -8,8 +8,8 @@ Emit keys in this order: identifiedProduct, prices, alternatives, outfitSuggesti
   "outfitSuggestions": [{ "name", "category", "reason" }],
   "wardrobeMatches": [{ "item", "compatibility": "high"|"medium"|"low", "note" }],
   "secondhand": { "available", "platforms": [{ "name", "price", "url", "estimated": true }] },
-  "verdict": { "recommendation": "buy"|"wait"|"skip"|"consider-alternatives", "headline", "reasoning", "worthItScore" },
-  "reviewSummary": { "overallRating": 0, "totalReviews": 0, "pros", "cons", "summary", "qualityScore", "valueScore" },
+  "verdict": { "recommendation": "buy"|"wait"|"skip"|"consider-alternatives", "headline", "reasoning", "worthItScore": "0-10" },
+  "reviewSummary": { "overallRating": 0, "totalReviews": 0, "pros", "cons", "summary", "qualityScore": "0-10", "valueScore": "0-10" },
   "priceTrend": { "direction": "falling"|"stable"|"rising"|"unknown", "summary", "typicalMarkdown", "estimated": true },
   "salePrediction": { "likelihood": "high"|"medium"|"low", "predictedDrop", "estimatedSalePrice", "reasoning", "estimated": true },
   "stylingTips": string[],
@@ -27,5 +27,6 @@ priceHistory must be an empty array. Do not invent past prices, months, or a pri
 priceTrend is qualitative only. "summary" must not include dollar amounts, calendar dates, or claims that you checked historical prices. "typicalMarkdown" is a rough percent band like "10-20%" or "".
 salePrediction is a guess, not a scheduled sale. "predictedDrop" is a season or "unclear", never a specific date presented as fact. Do not say you reviewed historical price data. Set "estimated" to true.
 reviewSummary.overallRating and reviewSummary.totalReviews must be 0. Do not invent a star rating, a review count, or a line like "4.3 from 142 reviews". "summary", "pros", and "cons" are an AI read of review signal, not a verified retailer rating.
+worthItScore, qualityScore, and valueScore are numbers from 0 to 10, where 10 is best. Use 8, not 0.8 and not 80. Never return a 0–1 fraction or a 0–100 score.
 For prices and alternatives, set "url" to an empty string — real product links are added automatically after analysis.
 Respond with a single JSON object only. No markdown, no code fences, no text before or after the JSON.`;

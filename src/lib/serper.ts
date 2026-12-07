@@ -1,4 +1,5 @@
 import { sanitizeLabel, sanitizeProductName } from "./product-label";
+import { retailerLabelFromSource } from "./retailer-rows";
 import { isGenericSearchUrl, isProductDetailUrl, resolveRetailerDomain, resolveRetailerLink } from "./product-links";
 import { recordTiming } from "./scan-timing";
 import { coercePrice } from "./utils";
@@ -258,7 +259,7 @@ function itemToListing(
     url,
     price,
     title,
-    source: item.source ?? product.brand,
+    source: retailerLabelFromSource(item.source, url, product.brand),
     imageUrl: extractItemImageUrl(item),
   };
 }
@@ -271,7 +272,7 @@ function rawItemToListing(item: SerperShoppingItem, product: ProductMatchInfo): 
     url,
     price: parseSerperPrice(item.price),
     title: item.title ?? product.name,
-    source: item.source ?? product.brand,
+    source: retailerLabelFromSource(item.source, url, product.brand),
     imageUrl: extractItemImageUrl(item),
   };
 }
@@ -447,13 +448,7 @@ function scoreOrganicProductLink(
 }
 
 function sourceFromUrl(url: string, fallback: string): string {
-  try {
-    const hostname = new URL(url).hostname.replace(/^www\./, "");
-    const label = hostname.split(".")[0];
-    return label ? label.charAt(0).toUpperCase() + label.slice(1) : fallback;
-  } catch {
-    return fallback;
-  }
+  return retailerLabelFromSource(undefined, url, fallback);
 }
 
 function rankOrganicListings(
