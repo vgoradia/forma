@@ -163,6 +163,15 @@ describe("proxy URL policy", () => {
         safeRedirectTarget(PUBLIC_IMAGE, "http://169.254.169.254/latest/meta-data/"),
         null,
       );
+      assert.equal(safeRedirectTarget(PUBLIC_IMAGE, "http://images.example.com/b.jpg"), null);
+      assert.equal(
+        safeRedirectTarget(PUBLIC_IMAGE, "http://images.example.com/b.jpg", { allowHttp: true }),
+        "http://images.example.com/b.jpg",
+      );
+      assert.equal(
+        safeRedirectTarget(PUBLIC_IMAGE, "http://169.254.169.254/latest/meta-data/", { allowHttp: true }),
+        null,
+      );
     });
   });
 });
@@ -247,6 +256,39 @@ describe("redirect hops", () => {
 
     assert.deepEqual(calls, [PUBLIC_IMAGE, "https://images.example.com/final.jpg"]);
     assert.equal(response.status, 200);
+
+    const httpCalls: string[] = [];
+    const httpResponse = await fetchPublicHttp(
+      PUBLIC_IMAGE,
+      { allowHttp: true },
+      {
+        resolve: async () => ["8.8.8.8"],
+        request: async (url) => {
+          httpCalls.push(url.href);
+          if (url.href === PUBLIC_IMAGE) return redirect("http://images.example.com/b.jpg");
+          return {
+            status: 200,
+            headers: new Headers({ "content-type": "image/jpeg" }),
+            body: Uint8Array.from([1, 2, 3]),
+          };
+        },
+      },
+    );
+    assert.deepEqual(httpCalls, [PUBLIC_IMAGE, "http://images.example.com/b.jpg"]);
+    assert.equal(httpResponse.status, 200);
+
+    await assert.rejects(
+      () =>
+        fetchPublicHttp(
+          PUBLIC_IMAGE,
+          { allowHttp: true },
+          {
+            resolve: async () => ["8.8.8.8"],
+            request: async () => redirect("http://169.254.169.254/latest/meta-data/"),
+          },
+        ),
+      UnsafeUrlError,
+    );
     assert.equal(response.headers.get("content-type"), "image/jpeg");
     assert.deepEqual(Array.from(new Uint8Array(await response.arrayBuffer())), [1, 2, 3]);
   });

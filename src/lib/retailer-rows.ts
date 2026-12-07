@@ -1,5 +1,5 @@
 import { RETAILER_DOMAINS } from "./product-links";
-import { sanitizeLabel } from "./product-label";
+import { isJunkRetailerLabel, sanitizeLabel } from "./product-label";
 import { formatPrice } from "./utils";
 
 const PRETTY_NAMES: Record<string, string> = {
@@ -55,61 +55,14 @@ export function retailerNameFromUrl(url: string | undefined | null): string {
   }
 
   const labels = host.split(".").filter(Boolean);
-  const sld = labels.length >= 2 ? labels[labels.length - 2] : labels[0];
-  if (!sld || /^(com|net|org|co|shop|store|www|m)$/.test(sld)) return "";
+  // Drop country codes, TLDs, and generic slices (us.brand.co.uk -> brand).
+  const meaningful = labels.filter((label) => !isJunkRetailerLabel(label.replace(/[-_]+/g, " ")));
+  const sld = meaningful[meaningful.length - 1];
+  if (!sld) return "";
   return prettyRetailerKey(sld.replace(/[-_]+/g, " "));
 }
 
-const GENERIC_RETAILER_TOKENS = new Set([
-  "us",
-  "uk",
-  "eu",
-  "ca",
-  "au",
-  "de",
-  "fr",
-  "es",
-  "it",
-  "nl",
-  "jp",
-  "cn",
-  "gb",
-  "ie",
-  "en",
-  "shop",
-  "store",
-  "www",
-  "web",
-  "m",
-  "co",
-  "the",
-  "com",
-  "net",
-  "org",
-  "online",
-  "official",
-  "global",
-  "intl",
-  "international",
-  "app",
-  "mobile",
-  "marketplace",
-  "google",
-  "shopping",
-]);
-
-/** Real short names. A 2-letter token is otherwise a country code or a bad hostname slice. */
-const SHORT_RETAILER_ALLOW = new Set(["h&m", "hm"]);
-
-/** "Us", "UK", "Shop", and other labels that are not a store. */
-export function isJunkRetailerLabel(value: string): boolean {
-  const key = value.trim().toLowerCase().replace(/\s+/g, " ");
-  if (!key) return true;
-  if (SHORT_RETAILER_ALLOW.has(key)) return false;
-  const letters = key.replace(/[^a-z]/g, "");
-  if (letters.length <= 2) return true;
-  return GENERIC_RETAILER_TOKENS.has(key) || GENERIC_RETAILER_TOKENS.has(letters);
-}
+export { isJunkRetailerLabel } from "./product-label";
 
 /**
  * A store name safe to render. Junk labels such as "Us" fall back to the

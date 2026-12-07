@@ -1,8 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
-import { IMAGE_PLACEHOLDER_SVG, toHttpsUrl } from "@/lib/image-proxy";
-import { checkRateLimit, denyRateLimit, getClientIp, MAX_IMAGE_LOOKUP_REQUESTS } from "@/lib/rate-limit";
+import {
+  acceptedImageContentType,
+  canonicalImageUrl,
+  IMAGE_PLACEHOLDER_SVG,
+  imageFetchHeaders,
+} from "@/lib/image-proxy";
+import { checkRateLimit, getClientIp, MAX_IMAGE_LOOKUP_REQUESTS } from "@/lib/rate-limit";
 import { fetchPublicHttp, ResponseTooLargeError, UnsafeUrlError } from "@/lib/safe-public-fetch";
 import { isAllowedProxyImageUrl } from "@/lib/security";
+
+const ATTEMPTS = 3;
 
 function placeholderImage() {
   return new NextResponse(IMAGE_PLACEHOLDER_SVG, {
@@ -26,78 +33,109 @@ function logProxy(started: number, ok: boolean, host: string, status?: number) {
   );
 }
 
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "";
+  }
+}
+
+async function fetchImageBytes(target: string): Promise<{ bytes: Uint8Array; contentType: string; status: number } | null> {
+  let sawAuthFailure = false;
+
+  for (let attempt = 0; attempt < ATTEMPTS; attempt += 1) {
+    if (attempt > 0 && !sawAuthFailure) return null;
+
+    const upstream = await fetchPublicHttp(target, {
+      headers: imageFetchHeaders(target, attempt),
+      allowHttp: true,
+      signal: AbortSignal.timeout(6_000),
+    });
+
+    if (upstream.status === 401 || upstream.status === 403 || upstream.status === 429) {
+      sawAuthFailure = true;
+      if (attempt < ATTEMPTS - 1) continue;
+    }
+
+    if (!upstream.ok) return null;
+
+    const bytes = new Uint8Array(await upstream.arrayBuffer());
+    if (bytes.byteLength > 10 * 1024 * 1024) return null;
+    const contentType = acceptedImageContentType(upstream.headers.get("content-type"), bytes);
+    if (!contentType) {
+      // An HTML challenge often arrives as 200. Try the next referer once.
+      sawAuthFailure = true;
+      if (attempt < ATTEMPTS - 1) continue;
+      return null;
+    }
+    return { bytes, contentType, status: upstream.status };
+  }
+
+  return null;
+}
+
 export async function GET(request: NextRequest) {
   const started = performance.now();
   const ip = getClientIp(request);
   const limit = await checkRateLimit(`image-proxy:${ip}`, MAX_IMAGE_LOOKUP_REQUESTS);
 
   if (!limit.ok) {
-    return denyRateLimit(
-      limit,
-      (seconds) => `Too many requests. Try again in ${seconds}s.`,
-      "Try again in a minute."
-    );
+    logProxy(started, false, "", "retryAfter" in limit ? 429 : 503);
+    return placeholderImage();
   }
 
-  const raw = request.nextUrl.searchParams.get("url");
-  const target = raw ? toHttpsUrl(raw) : "";
-  let host = "";
-  try {
-    host = target ? new URL(target).host : "";
-  } catch {
-    host = "";
-  }
+  const raw = request.nextUrl.searchParams.get("url")?.trim() ?? "";
+  const httpsTarget = raw ? canonicalImageUrl(raw) : "";
+  const host = hostOf(httpsTarget);
 
-  if (!target || !isAllowedProxyImageUrl(target)) {
+  if (!httpsTarget || !isAllowedProxyImageUrl(httpsTarget)) {
     logProxy(started, false, host, 400);
     return placeholderImage();
   }
 
+  const httpTarget =
+    raw.startsWith("http://") && raw !== httpsTarget && isAllowedProxyImageUrl(raw, { allowHttp: true })
+      ? raw
+      : "";
+
   try {
-    let referer = "https://www.google.com/";
+    let httpsFailedOpen = false;
     try {
-      referer = new URL(target).origin + "/";
-    } catch {
-      // keep default referer
+      const image = await fetchImageBytes(httpsTarget);
+      if (image) {
+        logProxy(started, true, host, image.status);
+        return imageResponse(image.bytes, image.contentType);
+      }
+    } catch (error) {
+      if (error instanceof ResponseTooLargeError) throw error;
+      httpsFailedOpen = true;
+      if (!httpTarget || error instanceof UnsafeUrlError) throw error;
     }
 
-    const upstream = await fetchPublicHttp(target, {
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
-        Accept: "image/avif,image/webp,image/apng,image/svg+xml,image/*,*/*;q=0.8",
-        Referer: referer,
-      },
-      signal: AbortSignal.timeout(8_000),
-    });
-
-    if (!upstream.ok) {
-      logProxy(started, false, host, upstream.status);
-      return placeholderImage();
+    if (httpTarget && httpsFailedOpen) {
+      const image = await fetchImageBytes(httpTarget);
+      if (image) {
+        logProxy(started, true, hostOf(httpTarget), image.status);
+        return imageResponse(image.bytes, image.contentType);
+      }
     }
 
-    const contentType = upstream.headers.get("content-type") ?? "image/jpeg";
-    if (!contentType.startsWith("image/") && contentType !== "application/octet-stream") {
-      logProxy(started, false, host, 415);
-      return placeholderImage();
-    }
-
-    const buffer = await upstream.arrayBuffer();
-    if (buffer.byteLength > 10 * 1024 * 1024) {
-      logProxy(started, false, host, 413);
-      return placeholderImage();
-    }
-
-    logProxy(started, true, host, upstream.status);
-    return new NextResponse(buffer, {
-      headers: {
-        "Content-Type": contentType.startsWith("image/") ? contentType : "image/jpeg",
-        "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
-      },
-    });
+    logProxy(started, false, host, 502);
+    return placeholderImage();
   } catch (error) {
     const status = error instanceof UnsafeUrlError ? 400 : error instanceof ResponseTooLargeError ? 413 : 502;
     logProxy(started, false, host, status);
     return placeholderImage();
   }
+}
+
+function imageResponse(bytes: Uint8Array, contentType: string) {
+  return new NextResponse(Buffer.from(bytes), {
+    headers: {
+      "Content-Type": contentType,
+      "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }

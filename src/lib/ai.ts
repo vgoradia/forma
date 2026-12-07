@@ -5,6 +5,7 @@ import { generateMockAnalysis } from "./mock-analysis";
 import { enrichAnalysisLinks } from "./enrich-links";
 import { resolveProductUrl, resolveAlternativeUrl, resolveSecondhandUrl } from "./product-links";
 import { sanitizeLabel, sanitizeProductName, stripPlaceholderMentions } from "./product-label";
+import { resolveRetailerLabel } from "./retailer-rows";
 import { coercePrice, stripDuplicateBrand } from "./utils";
 import { ANALYSIS_SYSTEM_PROMPT } from "./analysis-prompt";
 import { createEarlyEnrichment, type EarlyEnrichment } from "./early-enrich";
@@ -44,7 +45,7 @@ function normalizeAnalysis(
   const prices = (Array.isArray(raw.prices) ? raw.prices : []).map((p) =>
     asUnverifiedEstimate({
       ...p,
-      retailer: sanitizeLabel(p.retailer),
+      retailer: resolveRetailerLabel(p.retailer, p.url),
       price: coercePrice(p.price) ?? 0,
       url: resolveProductUrl(p.url, sanitizeLabel(p.retailer), brand, name),
     })

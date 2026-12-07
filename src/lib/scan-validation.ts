@@ -7,7 +7,7 @@ import {
 import { orderAlternatives } from "./alternatives";
 import { isPlaceholderLabel, sanitizeLabel, sanitizeProductName, stripPlaceholderMentions } from "./product-label";
 import { alignVerdictCopy, normalizePriceTrend, syncEstimateFlag } from "./price-estimates";
-import { collapseRetailerPrices, resolveRetailerLabel } from "./retailer-rows";
+import { collapseRetailerPrices, resolveRetailerLabel, retailerLabelFromSource } from "./retailer-rows";
 import { stripDuplicateBrand } from "./utils";
 
 function hasObject(value: unknown): value is Record<string, unknown> {
@@ -97,11 +97,18 @@ export function sanitizeProductAnalysis(analysis: ProductAnalysis): ProductAnaly
       })
     : [];
 
-  const secondhandPlatforms = (analysis.secondhand?.platforms ?? []).map((platform) => ({
-    ...platform,
-    url: resolveSecondhandUrl(platform.url, platform.name, brand, name),
-    estimated: true,
-  }));
+  const secondhandPlatforms = (analysis.secondhand?.platforms ?? []).flatMap((platform) => {
+    const platformName = retailerLabelFromSource(platform.name, platform.url, platform.name);
+    if (!platformName) return [];
+    return [
+      {
+        ...platform,
+        name: platformName,
+        url: resolveSecondhandUrl(platform.url, platformName, brand, name),
+        estimated: true,
+      },
+    ];
+  });
 
   const orderedAlternatives = orderAlternatives(alternatives, lowestPrice?.price ?? 0);
   const shownPrices = [
@@ -134,8 +141,8 @@ export function sanitizeProductAnalysis(analysis: ProductAnalysis): ProductAnaly
     },
     verdict: {
       ...analysis.verdict,
-      headline: verdict.headline,
-      reasoning: verdict.reasoning,
+      headline: stripPlaceholderMentions(verdict.headline),
+      reasoning: stripPlaceholderMentions(verdict.reasoning),
     },
     lowestPrice,
     prices,

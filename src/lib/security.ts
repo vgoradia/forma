@@ -262,7 +262,11 @@ export function isBlockedHostname(hostname: string): boolean {
  * Absolute URL of one redirect hop when that hop is still a public http(s) URL.
  * Relative and protocol-relative Location values are resolved against the current URL.
  */
-export function safeRedirectTarget(currentUrl: string, location: string): string | null {
+export function safeRedirectTarget(
+  currentUrl: string,
+  location: string,
+  options?: { allowHttp?: boolean }
+): string | null {
   const trimmed = location.trim();
   if (!trimmed || trimmed.length > MAX_REDIRECT_LENGTH) return null;
 
@@ -274,14 +278,16 @@ export function safeRedirectTarget(currentUrl: string, location: string): string
   }
 
   if (next.href.length > MAX_REDIRECT_LENGTH) return null;
-  if (!isAllowedProxyImageUrl(next.href)) return null;
+  if (!isAllowedProxyImageUrl(next.href, options)) return null;
   return next.href;
 }
 
-export function isAllowedProxyImageUrl(url: string): boolean {
+export function isAllowedProxyImageUrl(url: string, options?: { allowHttp?: boolean }): boolean {
   try {
     const parsed = new URL(url);
-    if (process.env.NODE_ENV === "production" && parsed.protocol !== "https:") {
+    // The browser never sees http. Production rejects it unless the image proxy
+    // is fetching a public host server-side (allowHttp) after an https miss.
+    if (!options?.allowHttp && process.env.NODE_ENV === "production" && parsed.protocol !== "https:") {
       return false;
     }
     if (!["http:", "https:"].includes(parsed.protocol)) {

@@ -5,7 +5,8 @@ const WINDOW_SECONDS = 60;
 
 /** Burst cap for /api/analyze, applied per IP and per signed-in user id. */
 export const ANALYZE_REQUESTS_PER_MINUTE = 6;
-export const MAX_IMAGE_LOOKUP_REQUESTS = 30;
+/** Image proxy and product-image lookups per IP per minute. Not a scan quota. */
+export const MAX_IMAGE_LOOKUP_REQUESTS = 120;
 export const RATE_LIMIT_WINDOW_SECONDS = WINDOW_SECONDS;
 
 export type RateLimitResult =

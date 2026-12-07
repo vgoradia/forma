@@ -26,6 +26,14 @@ const EXACT_PLACEHOLDERS = new Set([
   "generic retailer",
   "brand unknown",
   "retailer unknown",
+  // Country codes copied off a storefront. "Us" is not a brand or a store.
+  "us",
+  "uk",
+  "eu",
+  "usa",
+  "gb",
+  "u.s",
+  "u.s.a",
 ]);
 
 /** "Unknown", "N/A", "null", "Generic", empty, and the same words with light punctuation. */
@@ -64,10 +72,67 @@ export function sanitizeProductName(value: unknown): string {
   return name;
 }
 
-/** "at Nordstrom", or "" when the retailer is unknown. */
+/** Real short names. A 2-letter token is otherwise a country code or a bad hostname slice. */
+const SHORT_RETAILER_ALLOW = new Set(["h&m", "hm"]);
+
+/**
+ * Labels that are not a store. "Us" is the country subdomain on us.asos.com,
+ * not a retailer.
+ */
+const GENERIC_RETAILER_TOKENS = new Set([
+  "us",
+  "uk",
+  "eu",
+  "ca",
+  "au",
+  "de",
+  "fr",
+  "es",
+  "it",
+  "nl",
+  "jp",
+  "cn",
+  "gb",
+  "ie",
+  "en",
+  "shop",
+  "store",
+  "www",
+  "web",
+  "m",
+  "co",
+  "the",
+  "com",
+  "net",
+  "org",
+  "io",
+  "online",
+  "official",
+  "global",
+  "intl",
+  "international",
+  "app",
+  "mobile",
+  "marketplace",
+  "google",
+  "shopping",
+]);
+
+/** "Us", "UK", "Shop", and other labels that are not a store. */
+export function isJunkRetailerLabel(value: string): boolean {
+  const key = value.trim().toLowerCase().replace(/\s+/g, " ");
+  if (!key) return true;
+  if (SHORT_RETAILER_ALLOW.has(key)) return false;
+  const letters = key.replace(/[^a-z]/g, "");
+  if (letters.length <= 2) return true;
+  return GENERIC_RETAILER_TOKENS.has(key) || GENERIC_RETAILER_TOKENS.has(letters);
+}
+
+/** "at Nordstrom", or "" when the retailer is unknown or not a store name. */
 export function formatAtRetailer(retailer: unknown): string {
   const label = sanitizeLabel(retailer);
-  return label ? `at ${label}` : "";
+  if (!label || isJunkRetailerLabel(label)) return "";
+  return `at ${label}`;
 }
 
 /**
@@ -81,6 +146,9 @@ export function stripPlaceholderMentions(text: string): string {
       /\b(?:at|from|by|via)\s+(?:an?\s+)?(?:unknown|n\/a|n\.a\.|null|undefined|generic|unbranded)\b/gi,
       ""
     )
+    // "Us" here is a storefront country code written as a proper name.
+    // Lowercase "us" is the pronoun and stays ("a note from us").
+    .replace(/\b(?:at|from|by|via|on)\s+(?:the\s+)?(?:Us|UK|EU|USA|GB)\b/g, "")
     .replace(/\b(?:unknown|generic|unbranded|n\/a)\s+(?:brand|retailer|store|label)\b/gi, "")
     .replace(/\b(?:Unknown|unknown|UNKNOWN|N\/A|n\/a)\s+(?=[A-Z])/g, "");
 

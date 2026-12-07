@@ -89,7 +89,6 @@ export function SharedVerdictView({ verdict }: { verdict: SharedVerdict }) {
               src={verdict.product.imageUrl}
               alt={productTitle}
               fit="contain"
-              fallbackClassName="from-indigo-100 to-violet-100"
               className="h-56 w-full md:col-span-2 md:h-full md:min-h-[280px]"
             />
             <div className="p-5 md:col-span-3 md:p-7">
