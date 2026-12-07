@@ -70,9 +70,11 @@ async function resolveToProductUrl(
     (label, index, arr) => label && arr.indexOf(label) === index
   );
 
+  let sawPrefetch = false;
   for (const label of retailersToTry) {
     const pending = retailerLinks?.get(label.toLowerCase());
     if (!pending) continue;
+    sawPrefetch = true;
     const listing = await pending;
     if (listing && isProductDetailUrl(listing.url)) {
       const listingPrice = validPrice(listing.price);
@@ -87,6 +89,8 @@ async function resolveToProductUrl(
       };
     }
   }
+  // The stream already ran the site search and the broader fallback.
+  if (sawPrefetch) return current;
 
   const retailerHits = await Promise.all(
     retailersToTry.map((label) =>

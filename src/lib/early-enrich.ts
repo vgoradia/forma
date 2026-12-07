@@ -117,11 +117,16 @@ export function createEarlyEnrichment(input: AnalyzeInput): {
               listing?.title,
               query
             );
-            if (resolved && isProductDetailUrl(resolved.url)) {
+            const broadened =
+              resolved && isProductDetailUrl(resolved.url)
+                ? resolved
+                : await findProductLinkViaWebSearch(apiKey, product, query, alt.second || alt.name);
+            const chosen = broadened && isProductDetailUrl(broadened.url) ? broadened : resolved;
+            if (chosen && isProductDetailUrl(chosen.url)) {
               return {
-                ...resolved,
-                price: resolved.price ?? listing?.price,
-                imageUrl: resolved.imageUrl ?? listing?.imageUrl,
+                ...chosen,
+                price: chosen.price ?? listing?.price,
+                imageUrl: chosen.imageUrl ?? listing?.imageUrl,
               };
             }
             return listing;
@@ -146,13 +151,26 @@ export function createEarlyEnrichment(input: AnalyzeInput): {
             labels.push(product.brand);
           }
           const query = userQuery(input);
+          const listings = state.listings;
           state.retailerLinks = new Map(
             labels.slice(0, 4).map((retailer) => [
               retailer.toLowerCase(),
-              findRetailerLinkViaWebSearch(apiKey, retailer, product, undefined, query).then(async (listing) => {
+              (async () => {
+                const lookup = listings ? await listings : undefined;
+                const needle = retailer.toLowerCase();
+                const titled =
+                  lookup?.withPrice.find((item) => item.source.toLowerCase().includes(needle)) ??
+                  lookup?.relaxed.find((item) => item.source.toLowerCase().includes(needle));
+                const listing = await findRetailerLinkViaWebSearch(
+                  apiKey,
+                  retailer,
+                  product,
+                  titled?.title,
+                  query
+                );
                 if (listing && isProductDetailUrl(listing.url)) return listing;
                 return (await findProductLinkViaWebSearch(apiKey, product, query, retailer)) ?? listing;
-              }),
+              })(),
             ])
           );
         }
