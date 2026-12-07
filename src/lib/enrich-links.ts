@@ -19,6 +19,7 @@ import {
   mergeListingImage,
   normalizeImageUrl,
   pickDirectShoppingListings,
+  type SerperListing,
   type ShoppingLookupResult,
 } from "./serper";
 import { RETAILER_DOMAINS } from "./product-links";
@@ -59,7 +60,8 @@ async function resolveToProductUrl(
   retailer: string,
   product: ProductAnalysis["identifiedProduct"] | { brand: string; name: string; colors: string[]; category: string },
   userQuery: string | undefined,
-  current: RetailerPrice
+  current: RetailerPrice,
+  retailerLinks?: Map<string, Promise<SerperListing | null>>
 ): Promise<RetailerPrice> {
   if (isProductDetailUrl(current.url)) return current;
 
@@ -67,6 +69,24 @@ async function resolveToProductUrl(
   const retailersToTry = [retailer, product.brand].filter(
     (label, index, arr) => label && arr.indexOf(label) === index
   );
+
+  for (const label of retailersToTry) {
+    const pending = retailerLinks?.get(label.toLowerCase());
+    if (!pending) continue;
+    const listing = await pending;
+    if (listing && isProductDetailUrl(listing.url)) {
+      const listingPrice = validPrice(listing.price);
+      return {
+        ...current,
+        url: listing.url,
+        retailer: listing.source || label,
+        listingTitle: listing.title ?? listingTitle,
+        price: listingPrice ?? current.price,
+        priceVerified: listingPrice !== undefined ? true : current.priceVerified,
+        imageUrl: listing.imageUrl ?? current.imageUrl,
+      };
+    }
+  }
 
   const retailerHits = await Promise.all(
     retailersToTry.map((label) =>
@@ -200,15 +220,16 @@ async function applyWebSearchLinks(
   product: ProductAnalysis["identifiedProduct"],
   userQuery: string | undefined,
   lowestPrice: RetailerPrice,
-  prices: RetailerPrice[]
+  prices: RetailerPrice[],
+  retailerLinks?: Map<string, Promise<SerperListing | null>>
 ): Promise<{ lowestPrice: RetailerPrice; prices: RetailerPrice[]; matchedListingTitle?: string }> {
   const [nextLowest, nextPrices] = await Promise.all([
-    resolveToProductUrl(apiKey, lowestPrice.retailer, product, userQuery, lowestPrice),
+    resolveToProductUrl(apiKey, lowestPrice.retailer, product, userQuery, lowestPrice, retailerLinks),
     Promise.all(
       prices.map(async (priceRow, index) => {
         if (isProductDetailUrl(priceRow.url)) return priceRow;
         if (index >= 3) return priceRow;
-        return resolveToProductUrl(apiKey, priceRow.retailer, product, userQuery, priceRow);
+        return resolveToProductUrl(apiKey, priceRow.retailer, product, userQuery, priceRow, retailerLinks);
       })
     ),
   ]);
@@ -316,7 +337,8 @@ async function linkRetailerPrices(
   analysis: ProductAnalysis,
   input: AnalyzeInput | undefined,
   serperKey: string | undefined,
-  listingsPromise?: Promise<ShoppingLookupResult>
+  listingsPromise?: Promise<ShoppingLookupResult>,
+  retailerLinks?: Map<string, Promise<SerperListing | null>>
 ): Promise<LinkedRetailerPrices> {
   const product = analysis.identifiedProduct;
   const userQuery = getUserQuery(input);
@@ -415,7 +437,8 @@ async function linkRetailerPrices(
         product,
         userQuery,
         lowestPrice,
-        prices
+        prices,
+        retailerLinks
       );
       lowestPrice = webLinked.lowestPrice;
       prices = webLinked.prices;
@@ -592,7 +615,7 @@ async function enrichAnalysisLinksInternal(
 
   const [linked, alternatives, outfitSuggestions, wardrobeMatches] = await Promise.all([
     timeStage("enrich.prices", () =>
-      linkRetailerPrices(analysis, input, serperKey, listingsPromise)
+      linkRetailerPrices(analysis, input, serperKey, listingsPromise, prefetch?.retailerLinks)
     ),
     timeStage("enrich.alternatives", () =>
       enrichAlternativeLinks(analysis, serperKey, prefetch?.alternativeListings)

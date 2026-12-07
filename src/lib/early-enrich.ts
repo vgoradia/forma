@@ -1,8 +1,10 @@
 import type { AnalyzeInput } from "./types";
 import { parseCompletedJson } from "./json-partial";
+import { isProductDetailUrl } from "./product-links";
 import {
   findBestListing,
   findImageForQuery,
+  findRetailerLinkViaWebSearch,
   getSerperApiKey,
   lookupProductListings,
   type SerperListing,
@@ -14,6 +16,8 @@ export type EarlyEnrichment = {
   alternativeListings?: Array<Promise<SerperListing | null>>;
   outfitImages?: Promise<Array<string | undefined>>;
   wardrobeImages?: Promise<Array<string | undefined>>;
+  /** In-flight product-page searches keyed by retailer label. */
+  retailerLinks?: Map<string, Promise<SerperListing | null>>;
 };
 
 type ProductSeed = {
@@ -73,6 +77,7 @@ export function createEarlyEnrichment(input: AnalyzeInput): {
     alternatives: false,
     outfits: false,
     wardrobe: false,
+    prices: false,
   };
 
   return {
@@ -94,18 +99,56 @@ export function createEarlyEnrichment(input: AnalyzeInput): {
         if (alternatives) {
           started.alternatives = true;
           const colors = readProduct(parseCompletedJson(buffer, "identifiedProduct"))?.colors ?? [];
-          state.alternativeListings = alternatives.map((alt) =>
-            findBestListing(
+          state.alternativeListings = alternatives.map(async (alt) => {
+            const product = {
+              brand: alt.second,
+              name: alt.name,
+              colors,
+              category: "",
+            };
+            const query = `${alt.second} ${alt.name}`.trim();
+            const listing = await findBestListing(apiKey, product, alt.second || alt.name, query);
+            if (listing?.url && isProductDetailUrl(listing.url)) return listing;
+            const resolved = await findRetailerLinkViaWebSearch(
               apiKey,
-              {
-                brand: alt.second,
-                name: alt.name,
-                colors,
-                category: "",
-              },
               alt.second || alt.name,
-              `${alt.second} ${alt.name}`.trim()
-            )
+              product,
+              listing?.title,
+              query
+            );
+            if (resolved && isProductDetailUrl(resolved.url)) {
+              return {
+                ...resolved,
+                price: resolved.price ?? listing?.price,
+                imageUrl: resolved.imageUrl ?? listing?.imageUrl,
+              };
+            }
+            return listing;
+          });
+        }
+      }
+
+      if (!started.prices) {
+        const prices = parseCompletedJson(buffer, "prices");
+        const product = readProduct(parseCompletedJson(buffer, "identifiedProduct"));
+        if (Array.isArray(prices) && product) {
+          started.prices = true;
+          const labels: string[] = [];
+          for (const row of prices.slice(0, 4)) {
+            if (!row || typeof row !== "object") continue;
+            const retailer = asString((row as Record<string, unknown>).retailer);
+            if (retailer && !labels.some((label) => label.toLowerCase() === retailer.toLowerCase())) {
+              labels.push(retailer);
+            }
+          }
+          if (product.brand && !labels.some((label) => label.toLowerCase() === product.brand.toLowerCase())) {
+            labels.push(product.brand);
+          }
+          state.retailerLinks = new Map(
+            labels.slice(0, 4).map((retailer) => [
+              retailer.toLowerCase(),
+              findRetailerLinkViaWebSearch(apiKey, retailer, product, undefined, userQuery(input)),
+            ])
           );
         }
       }

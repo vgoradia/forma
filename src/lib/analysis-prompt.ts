@@ -15,7 +15,7 @@ Emit keys in this order: identifiedProduct, prices, alternatives, outfitSuggesti
   "stylingTips": string[],
   "priceHistory": []
 }
-Keep text concise. description is one sentence, headline is at most 12 words, reasoning is at most 40 words, priceTrend.summary and salePrediction.reasoning are one short sentence each, and each pro, con, reason, and tip is at most 12 words. Stay specific to this product. colors, materials, and style must be JSON arrays of strings. Include 3 alternatives, 3 outfit ideas, 3 wardrobe matches, 3 styling tips, and 3-4 prices.
+Keep text concise. description is one sentence, headline is at most 12 words, reasoning is at most 40 words, priceTrend.summary and salePrediction.reasoning are one short sentence each, and each pro, con, reason, and tip is at most 12 words. Stay specific to this product. colors, materials, and style must be JSON arrays of strings. pros and cons are 2 items each. materials and style are at most 2 items. Include exactly 3 prices, 3 alternatives, 3 outfit ideas, 3 wardrobe matches, and 3 styling tips.
 When a plausible cheaper option exists, include at least one alternative priced below this item and set its tier to "dupe". Do not use tier "dupe" for anything that costs more than the item. Put cheaper alternatives before premium ones.
 Put the brand in "brand" only — "name" must NOT repeat the brand (e.g. brand: "Nike", name: "Air Force 1 Low", not "Nike Air Force 1 Low").
 If you cannot identify the brand, set "brand" to null. If you cannot identify a retailer, set that "retailer" to null. The same applies to alternative brands. Never write "Unknown", "N/A", "NA", "null", "Generic", or "unbranded" as a brand, retailer, or product name, and never write "at Unknown".
