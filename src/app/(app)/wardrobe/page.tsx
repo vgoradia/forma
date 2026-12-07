@@ -84,7 +84,7 @@ export default function WardrobePage() {
             />
             <div>
               <p className="font-medium text-gray-900">{item.name}</p>
-              <p className="text-sm text-emerald-600">Matches {item.matches} items in your wardrobe</p>
+              <p className="text-sm text-emerald-700">Matches {item.matches} items in your wardrobe</p>
             </div>
           </Link>
         ))}

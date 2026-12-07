@@ -209,13 +209,17 @@ export function UploadZone({
       )}
 
       <button
+        type="button"
         onClick={() => void handleSubmit()}
         disabled={!canSubmit || busy}
+        aria-busy={busy}
         className={cn(
           "mt-6 w-full rounded-2xl py-4 text-base font-medium transition-all",
-          canSubmit && !busy
-            ? "bg-forma-primary text-white hover:bg-forma-primary-dark hover:shadow-lg"
-            : "cursor-not-allowed bg-gray-200 text-gray-400"
+          busy
+            ? "cursor-wait bg-forma-primary text-white disabled:cursor-wait disabled:bg-forma-primary disabled:text-white disabled:opacity-100"
+            : canSubmit
+              ? "bg-forma-primary text-white hover:bg-forma-primary-dark hover:shadow-lg"
+              : "cursor-not-allowed bg-gray-200 text-gray-400"
         )}
       >
         {busy ? (

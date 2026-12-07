@@ -15,16 +15,23 @@ export function SiteFooter({ className }: { className?: string }) {
     <footer className={cn("border-t border-forma-border bg-white px-5 py-8 sm:px-8", className)}>
       <div className="mx-auto flex max-w-6xl flex-col gap-4">
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <Link href="/" className="shrink-0">
+          <Link href="/" className="inline-flex min-h-11 shrink-0 items-center">
             <LogoWordmark size="sm" />
           </Link>
-          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-sm text-forma-muted">
+          <nav className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-sm text-forma-muted">
             {links.map((link) => (
-              <Link key={link.href} href={link.href} className="hover:text-gray-900">
+              <Link
+                key={link.href}
+                href={link.href}
+                className="inline-flex min-h-11 items-center hover:text-gray-900"
+              >
                 {link.label}
               </Link>
             ))}
-            <a href={`mailto:${CONTACT_EMAIL}`} className="hover:text-gray-900">
+            <a
+              href={`mailto:${CONTACT_EMAIL}`}
+              className="inline-flex min-h-11 items-center hover:text-gray-900"
+            >
               {CONTACT_EMAIL}
             </a>
           </nav>

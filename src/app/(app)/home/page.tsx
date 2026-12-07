@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { Camera, ChevronRight, BadgeCheck } from "lucide-react";
 import { getRecentScanRows } from "@/lib/scan-helpers";
@@ -26,7 +26,20 @@ function getGreeting() {
   return "Good evening";
 }
 
+function subscribeGreeting() {
+  return () => {};
+}
+
+function getServerGreeting(): null {
+  return null;
+}
+
+function useGreeting(): string | null {
+  return useSyncExternalStore(subscribeGreeting, getGreeting, getServerGreeting);
+}
+
 export default function AppHomePage() {
+  const greeting = useGreeting();
   const lastScan = useLastScan();
   const scans = useScans();
   const profile = useUserProfile();
@@ -75,7 +88,10 @@ export default function AppHomePage() {
   return (
     <PageContainer>
       <div className="mb-8">
-        <p className="text-sm text-forma-muted">{getGreeting()}, {profile.displayName}</p>
+        <p className="text-sm text-forma-muted">
+          {greeting ? `${greeting}, ` : ""}
+          {profile.displayName}
+        </p>
         <h1 className="mt-1 text-2xl font-bold text-gray-900 lg:text-3xl">
           Should you buy it?
         </h1>
@@ -136,7 +152,7 @@ export default function AppHomePage() {
               </p>
               <p className="mt-2 text-sm text-gray-700 lg:text-base">
                 {isEstimatedPrice(lowest) ? "Estimated: about " : "Lowest: "}
-                <span className="font-bold text-emerald-600">{formatPrice(lowest.price)}</span>
+                <span className="font-bold text-emerald-700">{formatPrice(lowest.price)}</span>
                 {atRetailer ? ` ${atRetailer}` : ""}
                 {isEstimatedPrice(lowest) ? <EstimateBadge /> : " (verified)"}
               </p>

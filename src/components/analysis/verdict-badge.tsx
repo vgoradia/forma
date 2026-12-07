@@ -11,7 +11,7 @@ import { getVerdictLabel } from "@/lib/scan-helpers";
 const verdictConfig = {
   buy: {
     icon: CheckCircle2,
-    color: "text-emerald-600",
+    color: "text-emerald-700",
     bg: "bg-emerald-50",
     border: "border-emerald-200",
   },
