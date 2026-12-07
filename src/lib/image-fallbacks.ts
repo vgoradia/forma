@@ -16,7 +16,7 @@ export async function findWikipediaImage(query: string): Promise<string | undefi
     url.searchParams.set("origin", "*");
 
     const response = await fetch(url.toString(), {
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(3_000),
     });
     if (!response.ok) return undefined;
 
@@ -46,7 +46,7 @@ export async function findOpenGraphImage(pageUrl: string): Promise<string | unde
           "Mozilla/5.0 (compatible; FormaBot/1.0; +https://forma.app)",
         Accept: "text/html",
       },
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(4_000),
     });
     if (!response.ok) return undefined;
 

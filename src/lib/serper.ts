@@ -1,5 +1,6 @@
 import { sanitizeLabel, sanitizeProductName } from "./product-label";
 import { isGenericSearchUrl, isProductDetailUrl, resolveRetailerDomain, resolveRetailerLink } from "./product-links";
+import { recordTiming } from "./scan-timing";
 import { coercePrice } from "./utils";
 
 export interface SerperListing {
@@ -46,29 +47,87 @@ const COLOR_WORDS = [
   "olive", "khaki", "charcoal", "ivory", "tan", "maroon", "teal",
 ];
 
-async function serperPost<T>(endpoint: string, body: object, apiKey: string): Promise<T | null> {
-  try {
-    const response = await fetch(`https://google.serper.dev/${endpoint}`, {
-      method: "POST",
-      headers: {
-        "X-API-KEY": apiKey.trim(),
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({ gl: "us", hl: "en", num: 15, ...body }),
-      signal: AbortSignal.timeout(12_000),
-    });
+/** One slow query should not hold the scan. Typical Serper responses return in 1–2s. */
+export const SERPER_TIMEOUT_MS = 5_000;
 
-    if (!response.ok) {
-      const detail = await response.text().catch(() => "");
-      console.error(`Serper ${endpoint} failed:`, response.status, detail.slice(0, 200));
+const SERPER_SUCCESS_TTL_MS = 120_000;
+const SERPER_FAILURE_TTL_MS = 10_000;
+const SERPER_CACHE_LIMIT = 200;
+
+type SerperCacheEntry = {
+  expires: number;
+  promise: Promise<unknown>;
+};
+
+const serperCache = new Map<string, SerperCacheEntry>();
+
+export function clearSerperCache(): void {
+  serperCache.clear();
+}
+
+function serperCacheKey(endpoint: string, body: object): string {
+  const record = body as Record<string, unknown>;
+  return `${endpoint}|${String(record.q ?? "")}|${String(record.num ?? "")}`;
+}
+
+function rememberSerper<T>(key: string, promise: Promise<T | null>): Promise<T | null> {
+  serperCache.set(key, { expires: Date.now() + SERPER_SUCCESS_TTL_MS, promise });
+  if (serperCache.size > SERPER_CACHE_LIMIT) {
+    const oldest = serperCache.keys().next().value;
+    if (oldest) serperCache.delete(oldest);
+  }
+  void promise.then((value) => {
+    const current = serperCache.get(key);
+    if (current?.promise !== promise) return;
+    current.expires = Date.now() + (value == null ? SERPER_FAILURE_TTL_MS : SERPER_SUCCESS_TTL_MS);
+  });
+  return promise;
+}
+
+async function serperPost<T>(endpoint: string, body: object, apiKey: string): Promise<T | null> {
+  const key = serperCacheKey(endpoint, body);
+  const cached = serperCache.get(key);
+  if (cached && cached.expires > Date.now()) {
+    recordTiming({ stage: `serper.${endpoint}`, ms: 0, detail: "cache" });
+    return cached.promise as Promise<T | null>;
+  }
+
+  const query = String((body as { q?: unknown }).q ?? "").slice(0, 60);
+  const started = performance.now();
+  const promise = (async () => {
+    try {
+      const response = await fetch(`https://google.serper.dev/${endpoint}`, {
+        method: "POST",
+        headers: {
+          "X-API-KEY": apiKey.trim(),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ gl: "us", hl: "en", num: 15, ...body }),
+        signal: AbortSignal.timeout(SERPER_TIMEOUT_MS),
+      });
+
+      if (!response.ok) {
+        const detail = await response.text().catch(() => "");
+        console.error(`Serper ${endpoint} failed:`, response.status, detail.slice(0, 200));
+        return null;
+      }
+
+      return (await response.json()) as T;
+    } catch (error) {
+      console.error(`Serper ${endpoint} error:`, error instanceof Error ? error.message : "request failed");
       return null;
     }
+  })();
 
-    return (await response.json()) as T;
-  } catch (error) {
-    console.error(`Serper ${endpoint} error:`, error);
-    return null;
-  }
+  rememberSerper(key, promise);
+  const value = await promise;
+  recordTiming({
+    stage: `serper.${endpoint}`,
+    ms: Math.round(performance.now() - started),
+    ok: value != null,
+    detail: query,
+  });
+  return value;
 }
 
 export function parseSerperPrice(priceStr?: string | number): number | undefined {
@@ -79,7 +138,10 @@ export function normalizeImageUrl(url?: string): string | undefined {
   if (!url?.trim()) return undefined;
   try {
     const parsed = new URL(url.trim());
-    if (parsed.protocol === "http:" || parsed.protocol === "https:") return parsed.toString();
+    // Verdict pages are HTTPS. An http image is blocked as mixed content, and
+    // production will not proxy it. Upgrade before it is stored or rendered.
+    if (parsed.protocol === "http:") parsed.protocol = "https:";
+    if (parsed.protocol === "https:") return parsed.toString();
   } catch {
     return undefined;
   }
@@ -394,12 +456,12 @@ function sourceFromUrl(url: string, fallback: string): string {
   }
 }
 
-function pickBestOrganicListing(
+function rankOrganicListings(
   organic: SerperOrganicResult[] | undefined,
   product: ProductMatchInfo,
   userQuery?: string,
   preferredSource?: string
-): SerperListing | null {
+): { listing: SerperListing; score: number } | null {
   if (!organic?.length) return null;
 
   const preferredDomain = preferredSource ? getDomainForLabel(preferredSource) : undefined;
@@ -423,8 +485,54 @@ function pickBestOrganicListing(
     .sort((a, b) => b.score - a.score);
 
   const best = ranked[0];
-  if (!best) return null;
-  return isProductDetailUrl(best.listing.url) ? best.listing : null;
+  if (!best || !isProductDetailUrl(best.listing.url)) return null;
+  return best;
+}
+
+async function searchOrganicQueries(
+  apiKey: string,
+  queries: string[],
+  product: ProductMatchInfo,
+  userQuery?: string,
+  preferredSource?: string
+): Promise<SerperListing | null> {
+  const unique = queries.filter((query, index, all) => query && all.indexOf(query) === index);
+  if (unique.length === 0) return null;
+
+  // Start every query now, but keep the old preference order: the first query
+  // that yields a product page wins, and later queries are not awaited once it has.
+  const found: Array<SerperListing | null> = unique.map(() => null);
+  const done: boolean[] = unique.map(() => false);
+
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (listing: SerperListing | null) => {
+      if (settled) return;
+      settled = true;
+      resolve(listing);
+    };
+
+    const consider = () => {
+      for (let index = 0; index < unique.length; index++) {
+        if (!done[index]) return;
+        if (found[index]) {
+          finish(found[index]);
+          return;
+        }
+      }
+      finish(null);
+    };
+
+    unique.forEach((query, index) => {
+      void serperPost<{ organic?: SerperOrganicResult[] }>("search", { q: query, num: 8 }, apiKey).then(
+        (page) => {
+          found[index] = rankOrganicListings(page?.organic, product, userQuery, preferredSource)?.listing ?? null;
+          done[index] = true;
+          consider();
+        }
+      );
+    });
+  });
 }
 
 export async function findProductLinkViaWebSearch(
@@ -433,33 +541,16 @@ export async function findProductLinkViaWebSearch(
   userQuery?: string,
   preferredSource?: string
 ): Promise<SerperListing | null> {
-  if (preferredSource && getDomainForLabel(preferredSource)) {
-    const brandListing = await findRetailerLinkViaWebSearch(
-      apiKey,
-      preferredSource,
-      product,
-      undefined,
-      userQuery
-    );
-    if (brandListing) return brandListing;
-  }
-
   const queries = [
     buildSearchQuery(product, userQuery),
     `${product.brand} ${product.name}`.trim(),
-  ].filter((q, i, arr) => q && arr.indexOf(q) === i);
-
-  for (const query of queries) {
-    const data = await serperPost<{ organic?: SerperOrganicResult[] }>(
-      "search",
-      { q: query, num: 10 },
-      apiKey
-    );
-    const listing = pickBestOrganicListing(data?.organic, product, userQuery, preferredSource);
-    if (listing) return listing;
+  ];
+  const domain = preferredSource ? getDomainForLabel(preferredSource) : undefined;
+  if (domain) {
+    queries.unshift(`${buildSearchQuery(product, userQuery)} site:${domain}`);
   }
 
-  return null;
+  return searchOrganicQueries(apiKey, queries, product, userQuery, preferredSource);
 }
 
 export async function findRetailerLinkViaWebSearch(
@@ -485,20 +576,7 @@ export async function findRetailerLinkViaWebSearch(
     queries.push(`${baseQuery} site:footlocker.com/product`);
   }
 
-  const uniqueQueries = queries.filter((q, i, arr) => q && arr.indexOf(q) === i);
-
-  for (const query of uniqueQueries) {
-    const data = await serperPost<{ organic?: SerperOrganicResult[] }>(
-      "search",
-      { q: query, num: 10 },
-      apiKey
-    );
-
-    const listing = pickBestOrganicListing(data?.organic, product, userQuery, retailer);
-    if (listing) return listing;
-  }
-
-  return null;
+  return searchOrganicQueries(apiKey, queries, product, userQuery, retailer);
 }
 
 export async function findImageViaWebSearch(
@@ -533,22 +611,19 @@ export async function findImageForQuery(
   const trimmed = query.trim();
   if (!trimmed) return undefined;
 
-  const data = await serperPost<{ images?: SerperImageItem[] }>(
-    "images",
-    { q: trimmed, num: 10 },
-    apiKey
-  );
+  const imagesPromise = serperPost<{ images?: SerperImageItem[] }>("images", { q: trimmed, num: 8 }, apiKey);
+  const shoppingPromise = fetchShoppingItems(apiKey, trimmed);
 
-  for (const item of data?.images ?? []) {
+  const images = await imagesPromise;
+  for (const item of images?.images ?? []) {
     const url = extractSerperImageItem(item);
     if (url) return url;
   }
 
-  const webImage = await findImageViaWebSearch(apiKey, trimmed);
-  if (webImage) return webImage;
+  const shoppingImage = findFirstShoppingImage(await shoppingPromise);
+  if (shoppingImage) return shoppingImage;
 
-  const shoppingItems = await fetchShoppingItems(apiKey, trimmed);
-  return findFirstShoppingImage(shoppingItems);
+  return findImageViaWebSearch(apiKey, trimmed);
 }
 
 export async function findProductImage(

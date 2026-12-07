@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { getDisplayImageSrc } from "@/lib/image-proxy";
+import { getDisplayImageSrc, toHttpsUrl } from "@/lib/image-proxy";
 
 function ProductImageInner({
   src,
@@ -21,15 +21,17 @@ function ProductImageInner({
   const [useDirect, setUseDirect] = useState(false);
 
   const trimmed = src?.trim();
+  const safeRemote = trimmed ? toHttpsUrl(trimmed) : "";
   const isLocal = Boolean(trimmed?.startsWith("data:") || trimmed?.startsWith("/"));
-  const isRemote = Boolean(trimmed?.startsWith("http://") || trimmed?.startsWith("https://"));
+  const isRemote = safeRemote.startsWith("https://");
 
   let displaySrc: string | undefined;
   if (trimmed && !failed) {
     if (isLocal) {
       displaySrc = trimmed;
     } else if (isRemote) {
-      displaySrc = useDirect ? trimmed : getDisplayImageSrc(trimmed);
+      // Direct fallback stays https. An http URL is mixed content and is blocked by CSP.
+      displaySrc = useDirect ? safeRemote : getDisplayImageSrc(safeRemote);
     } else {
       displaySrc = trimmed;
     }
