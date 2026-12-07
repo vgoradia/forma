@@ -4,6 +4,7 @@ import { isProductDetailUrl } from "./product-links";
 import {
   findBestListing,
   findImageForQuery,
+  findProductLinkViaWebSearch,
   findRetailerLinkViaWebSearch,
   getSerperApiKey,
   lookupProductListings,
@@ -144,10 +145,14 @@ export function createEarlyEnrichment(input: AnalyzeInput): {
           if (product.brand && !labels.some((label) => label.toLowerCase() === product.brand.toLowerCase())) {
             labels.push(product.brand);
           }
+          const query = userQuery(input);
           state.retailerLinks = new Map(
             labels.slice(0, 4).map((retailer) => [
               retailer.toLowerCase(),
-              findRetailerLinkViaWebSearch(apiKey, retailer, product, undefined, userQuery(input)),
+              findRetailerLinkViaWebSearch(apiKey, retailer, product, undefined, query).then(async (listing) => {
+                if (listing && isProductDetailUrl(listing.url)) return listing;
+                return (await findProductLinkViaWebSearch(apiKey, product, query, retailer)) ?? listing;
+              }),
             ])
           );
         }

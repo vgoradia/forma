@@ -60,6 +60,18 @@ export async function runWithScanTiming<T>(
     return await storage.run(store, fn);
   } finally {
     const totalMs = Math.round(performance.now() - store.started);
+    const model = store.events.find((event) => event.stage === "model.haiku" || event.stage === "model.openai");
+    const enrich = store.events.find((event) => event.stage === "enrich");
+    console.info(
+      `[scan-summary] ${JSON.stringify({
+        input: meta.input,
+        totalMs,
+        modelMs: model?.ms ?? null,
+        modelAt: model?.at ?? null,
+        enrichMs: enrich?.ms ?? null,
+        detail: model?.detail ?? null,
+      })}`
+    );
     console.info(
       `[scan-timing] ${JSON.stringify({ input: meta.input, totalMs, events: store.events })}`
     );
