@@ -2,13 +2,31 @@
 
 import { useState } from "react";
 import { cn } from "@/lib/utils";
-import { getDisplayImageSrc, toHttpsUrl } from "@/lib/image-proxy";
+import { canonicalImageUrl, getDisplayImageSrc, IMAGE_PLACEHOLDER_DATA_URI } from "@/lib/image-proxy";
+
+function ImageFallback({ alt, className }: { alt: string; className?: string }) {
+  return (
+    <div
+      className={cn("flex items-center justify-center bg-[#eef0ff]", className)}
+      role="img"
+      aria-label={alt}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={IMAGE_PLACEHOLDER_DATA_URI}
+        alt=""
+        aria-hidden="true"
+        className="h-full w-full object-contain p-[8%]"
+      />
+    </div>
+  );
+}
 
 function ProductImageInner({
   src,
   alt,
   className,
-  fallbackClassName = "from-gray-100 to-gray-200",
+  fallbackClassName = "bg-[#eef0ff]",
   fit = "cover",
 }: {
   src?: string | null;
@@ -18,43 +36,30 @@ function ProductImageInner({
   fit?: "cover" | "contain";
 }) {
   const [failed, setFailed] = useState(false);
-  const [useDirect, setUseDirect] = useState(false);
 
-  const trimmed = src?.trim();
-  const safeRemote = trimmed ? toHttpsUrl(trimmed) : "";
-  const isLocal = Boolean(trimmed?.startsWith("data:") || trimmed?.startsWith("/"));
-  const isRemote = safeRemote.startsWith("https://");
+  const trimmed = src?.trim() ?? "";
+  const isLocal = trimmed.startsWith("data:") || trimmed.startsWith("/");
+  const remote = !isLocal && trimmed ? canonicalImageUrl(trimmed) : "";
+  const isRemote = remote.startsWith("https://");
 
   let displaySrc: string | undefined;
   if (trimmed && !failed) {
-    if (isLocal) {
-      displaySrc = trimmed;
-    } else if (isRemote) {
-      // Direct fallback stays https. An http URL is mixed content and is blocked by CSP.
-      displaySrc = useDirect ? safeRemote : getDisplayImageSrc(safeRemote);
-    } else {
-      displaySrc = trimmed;
-    }
+    if (isLocal) displaySrc = trimmed;
+    else if (isRemote) displaySrc = getDisplayImageSrc(remote);
   }
 
-  const isScreenshot = trimmed?.startsWith("data:") ?? false;
+  const isScreenshot = trimmed.startsWith("data:");
   const objectFit = isScreenshot ? "contain" : fit;
 
   if (!displaySrc) {
-    return (
-      <div
-        className={cn("bg-gradient-to-br", fallbackClassName, className)}
-        role="img"
-        aria-label={alt}
-      />
-    );
+    return <ImageFallback alt={alt} className={cn(fallbackClassName, className)} />;
   }
 
   return (
     <div
       className={cn(
         "overflow-hidden",
-        objectFit === "contain" && "flex items-center justify-center bg-gray-50",
+        objectFit === "contain" && "flex items-center justify-center bg-[#eef0ff]",
         className
       )}
     >
@@ -69,13 +74,7 @@ function ProductImageInner({
         loading="lazy"
         decoding="async"
         referrerPolicy="no-referrer"
-        onError={() => {
-          if (isRemote && !useDirect) {
-            setUseDirect(true);
-            return;
-          }
-          setFailed(true);
-        }}
+        onError={() => setFailed(true)}
       />
     </div>
   );

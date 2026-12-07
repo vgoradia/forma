@@ -36,7 +36,8 @@ export async function resolveProductImageUrl(
 
   if (analyzeInput?.type === "url") {
     const ogImage = await findOpenGraphImage(analyzeInput.url);
-    if (ogImage) return ogImage;
+    const normalizedOg = normalizeImageUrl(ogImage);
+    if (normalizedOg) return normalizedOg;
   }
 
   const productInfo = {

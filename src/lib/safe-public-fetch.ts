@@ -57,6 +57,8 @@ type FetchInit = {
   signal?: AbortSignal;
   maxRedirects?: number;
   maxBytes?: number;
+  /** Follow public http URLs. Private hosts stay blocked. Used by the image proxy. */
+  allowHttp?: boolean;
 };
 
 function blockedLookupError(): NodeJS.ErrnoException {
@@ -228,9 +230,10 @@ export async function fetchPublicHttp(
       defaultRequest(nextUrl, nextHeaders, nextSignal, maxBytes));
 
   let current = url;
+  const allowHttp = init.allowHttp === true;
 
   for (let redirects = 0; ; redirects += 1) {
-    if (!isAllowedProxyImageUrl(current)) {
+    if (!isAllowedProxyImageUrl(current, { allowHttp })) {
       throw new UnsafeUrlError();
     }
 
@@ -256,7 +259,7 @@ export async function fetchPublicHttp(
       throw new UnsafeUrlError("Redirect missing location");
     }
 
-    const next = safeRedirectTarget(current, location);
+    const next = safeRedirectTarget(current, location, { allowHttp });
     if (!next) {
       throw new UnsafeUrlError();
     }

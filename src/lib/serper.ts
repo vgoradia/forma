@@ -1,3 +1,4 @@
+import { canonicalImageUrl } from "./image-proxy";
 import { sanitizeLabel, sanitizeProductName } from "./product-label";
 import { retailerLabelFromSource } from "./retailer-rows";
 import { isGenericSearchUrl, isProductDetailUrl, resolveRetailerDomain, resolveRetailerLink } from "./product-links";
@@ -137,11 +138,11 @@ export function parseSerperPrice(priceStr?: string | number): number | undefined
 
 export function normalizeImageUrl(url?: string): string | undefined {
   if (!url?.trim()) return undefined;
+  // Verdict pages are HTTPS. Upgrade http and protocol-relative URLs, and
+  // unwrap Google imgurl values, before the URL is stored or rendered.
+  const canonical = canonicalImageUrl(url);
   try {
-    const parsed = new URL(url.trim());
-    // Verdict pages are HTTPS. An http image is blocked as mixed content, and
-    // production will not proxy it. Upgrade before it is stored or rendered.
-    if (parsed.protocol === "http:") parsed.protocol = "https:";
+    const parsed = new URL(canonical);
     if (parsed.protocol === "https:") return parsed.toString();
   } catch {
     return undefined;

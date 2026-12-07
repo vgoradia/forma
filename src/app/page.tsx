@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { getDisplayImageSrc } from "@/lib/image-proxy";
 import { LogoWordmark, LogoMark } from "@/components/logo";
+import { ProductImage } from "@/components/product-image";
 import { SiteFooter } from "@/components/site-footer";
 import { EmailSignupForm } from "@/components/email-signup-form";
 import { absoluteUrl } from "@/lib/seo";
@@ -175,11 +175,11 @@ export default function LandingPage() {
                   <span className="text-xs text-forma-muted">Illustrative estimate, not a live price →</span>
                 </div>
                 <div className="grid gap-4 sm:grid-cols-5">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={getDisplayImageSrc(sample.imageUrl)}
+                  <ProductImage
+                    src={sample.imageUrl}
                     alt={sample.title}
-                    className="h-40 w-full rounded-2xl object-cover sm:col-span-2 sm:h-full sm:min-h-[220px]"
+                    fit="cover"
+                    className="h-40 w-full rounded-2xl sm:col-span-2 sm:h-full sm:min-h-[220px]"
                   />
                   <div className="space-y-3 sm:col-span-3">
                     <div>

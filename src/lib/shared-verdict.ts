@@ -1,7 +1,7 @@
 import { orderAlternatives } from "./alternatives";
 import type { ProductAnalysis } from "./types";
 import { alignVerdictCopy } from "./price-estimates";
-import { collapseRetailerPrices, resolveRetailerLabel } from "./retailer-rows";
+import { collapseRetailerPrices, resolveRetailerLabel, retailerLabelFromSource } from "./retailer-rows";
 import {
   formatAtRetailer,
   isPlaceholderLabel,
@@ -429,13 +429,14 @@ function readSecondhand(value: unknown, isHostBlocked: HostBlocker): SharedVerdi
   const items: SharedVerdict["secondhand"] = [];
   for (const platform of platforms) {
     if (!isRecord(platform)) continue;
-    const name = scrubText(platform.name, 80);
+    const url = sanitizePublicUrl(platform.url, isHostBlocked);
+    const name = retailerLabelFromSource(scrubText(platform.name, 80), url);
     const price = coercePrice(platform.price);
     if (!name || price === undefined) continue;
     items.push({
       name,
       price,
-      url: sanitizePublicUrl(platform.url, isHostBlocked),
+      url,
       estimated: true,
     });
     if (items.length >= 3) break;

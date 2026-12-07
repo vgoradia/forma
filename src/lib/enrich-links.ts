@@ -27,6 +27,7 @@ import { resolveProductImageUrl, resolveQueryImageUrl } from "./resolve-image";
 import { coercePrice } from "./utils";
 import { safeAsync, withTimeout } from "./resilience";
 import { isPlaceholderLabel } from "./product-label";
+import { resolveRetailerLabel } from "./retailer-rows";
 import { normalizePriceTrend, syncEstimateFlag } from "./price-estimates";
 import type { EarlyEnrichment } from "./early-enrich";
 import { timeStage } from "./scan-timing";
@@ -81,7 +82,7 @@ async function resolveToProductUrl(
       return {
         ...current,
         url: listing.url,
-        retailer: listing.source || label,
+        retailer: storeName(listing.source, listing.url, label),
         listingTitle: listing.title ?? listingTitle,
         price: listingPrice ?? current.price,
         priceVerified: listingPrice !== undefined ? true : current.priceVerified,
@@ -105,7 +106,7 @@ async function resolveToProductUrl(
       return {
         ...current,
         url: listing.url,
-        retailer: listing.source || label,
+        retailer: storeName(listing.source, listing.url, label),
         listingTitle: listing.title ?? listingTitle,
         price: listingPrice ?? current.price,
         priceVerified: listingPrice !== undefined ? true : current.priceVerified,
@@ -120,7 +121,7 @@ async function resolveToProductUrl(
     return {
       ...current,
       url: fallback.url,
-      retailer: fallback.source || current.retailer,
+      retailer: storeName(fallback.source, fallback.url, current.retailer),
       listingTitle: fallback.title ?? listingTitle,
       price: listingPrice ?? current.price,
       priceVerified: listingPrice !== undefined ? true : current.priceVerified,
@@ -129,6 +130,11 @@ async function resolveToProductUrl(
   }
 
   return current;
+}
+
+/** Listing source when it is a real store, otherwise the name on the product URL. */
+function storeName(source: string | undefined, url: string | undefined, fallback?: string): string {
+  return resolveRetailerLabel(source, url) || resolveRetailerLabel(fallback, url);
 }
 
 function retailerDomain(label: string): string | undefined {
@@ -177,7 +183,7 @@ function applyDirectShoppingLinks(
   const nextLowest: RetailerPrice = {
     ...lowestPrice,
     url: isProductDetailUrl(best.url) ? best.url : lowestPrice.url,
-    retailer: best.source || lowestPrice.retailer,
+    retailer: storeName(best.source, best.url, lowestPrice.retailer),
     price: bestPrice ?? lowestPrice.price,
     priceVerified: bestPrice !== undefined ? true : lowestPrice.priceVerified,
     listingTitle: best.title,
@@ -366,7 +372,7 @@ async function linkRetailerPrices(
       heroImageFromListing = best.imageUrl;
 
       lowestPrice = {
-        retailer: best.source || retailer,
+        retailer: storeName(best.source, best.url, retailer),
         price: bestPrice,
         url: isProductDetailUrl(best.url) ? best.url : lowestPrice.url,
         inStock: true,
@@ -380,7 +386,7 @@ async function linkRetailerPrices(
         const merged =
           i === 0 ? best : mergeListingImage(listing, validListings, lookup.items);
         return {
-          retailer: merged.source,
+          retailer: storeName(merged.source, merged.url, product.brand),
           price: validPrice(merged.price)!,
           url: isProductDetailUrl(merged.url) ? merged.url : buildProductSearchUrl(merged.source, product.brand, product.name),
           inStock: true,
@@ -421,7 +427,7 @@ async function linkRetailerPrices(
           price: fallbackPrice ?? lowestPrice.price,
           priceVerified: fallbackPrice !== undefined,
           listingTitle: merged.title,
-          retailer: merged.source || lowestPrice.retailer,
+          retailer: storeName(merged.source, merged.url, lowestPrice.retailer),
           imageUrl: merged.imageUrl,
         };
         matchedListingTitle = merged.title;

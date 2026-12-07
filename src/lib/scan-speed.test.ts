@@ -30,7 +30,12 @@ describe("partial model JSON", () => {
 describe("https image urls", () => {
   it("upgrades http images before they are stored or proxied", () => {
     expect(toHttpsUrl("http://cdn.example.com/a.jpg")).toBe("https://cdn.example.com/a.jpg");
+    expect(toHttpsUrl("//cdn.example.com/a.jpg")).toBe("https://cdn.example.com/a.jpg");
     expect(normalizeImageUrl("http://cdn.example.com/a.jpg")).toBe("https://cdn.example.com/a.jpg");
+    expect(normalizeImageUrl("//cdn.example.com/a.jpg")).toBe("https://cdn.example.com/a.jpg");
+    const wrapped =
+      "https://www.google.com/imgres?imgurl=http%3A%2F%2Fcdn.example.com%2Fa.jpg&imgrefurl=https%3A%2F%2Fshop.example.com";
+    expect(normalizeImageUrl(wrapped)).toBe("https://cdn.example.com/a.jpg");
     const src = getDisplayImageSrc("http://cdn.example.com/a.jpg");
     expect(src.startsWith("/api/image?url=")).toBe(true);
     expect(src.includes("http%3A%2F%2F")).toBe(false);

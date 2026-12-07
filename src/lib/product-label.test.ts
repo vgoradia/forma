@@ -49,7 +49,14 @@ describe("product label sanitizer", () => {
     assert.equal(formatAtRetailer("null"), "");
     assert.equal(formatAtRetailer(""), "");
     assert.equal(formatAtRetailer("Nordstrom"), "at Nordstrom");
+    assert.equal(formatAtRetailer("Us"), "");
+    assert.equal(formatAtRetailer("Shop"), "");
+    assert.equal(sanitizeLabel("Us"), "");
+    assert.equal(sanitizeLabel("On"), "On");
+    assert.equal(formatProductTitle("Us", "Wool Poncho"), "Wool Poncho");
     assert.equal(stripPlaceholderMentions("Shop it at Unknown."), "Shop it.");
+    assert.equal(stripPlaceholderMentions("Skip it at Us."), "Skip it.");
+    assert.equal(stripPlaceholderMentions("A note from us in the fall."), "A note from us in the fall.");
     assert.equal(stripPlaceholderMentions("Available at Unknown today."), "Available today.");
     assert.equal(stripPlaceholderMentions("Buy it at Nordstrom."), "Buy it at Nordstrom.");
     assert.equal(stripPlaceholderMentions("Unknown"), "");

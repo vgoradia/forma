@@ -75,6 +75,10 @@ describe("retailer price rows", () => {
     assert.equal(resolveRetailerLabel("Us", "https://us.asos.com/prd/cowl-dress"), "ASOS");
     assert.equal(resolveRetailerLabel("US", "https://www.nordstrom.com/s/dress"), "Nordstrom");
     assert.equal(resolveRetailerLabel("Us", ""), "");
+    assert.equal(retailerNameFromUrl("https://us.boutique.co.uk/products/poncho"), "Boutique");
+    assert.equal(retailerNameFromUrl("https://us.com/item"), "");
+    assert.equal(retailerNameFromUrl("https://www.calvinklein.us/en/poncho"), "Calvin Klein");
+    assert.equal(resolveRetailerLabel("Us", "https://us.shein.com/poncho"), "Shein");
 
     const prices = collapseRetailerPrices([
       row({ retailer: "Us", price: 28, url: "https://us.asos.com/prd/cowl-dress" }),
@@ -86,6 +90,34 @@ describe("retailer price rows", () => {
       ["ASOS", "Revolve"]
     );
     assert.equal(prices.some((price) => price.retailer === "Us"), false);
+  });
+
+  it("does not leave Us on a poncho scan's price, headline, or secondhand row", () => {
+    const analysis = generateMockAnalysis("poncho");
+    analysis.lowestPrice = {
+      ...analysis.lowestPrice,
+      retailer: "Us",
+      url: "https://us.asos.com/prd/poncho",
+      price: 48,
+    };
+    analysis.prices = [row({ retailer: "Us", price: 48, url: "https://us.asos.com/prd/poncho" })];
+    analysis.verdict = {
+      ...analysis.verdict,
+      headline: "Skip it at Us",
+      reasoning: "The poncho at Us is easy to skip.",
+    };
+    analysis.secondhand = {
+      available: true,
+      platforms: [{ name: "Us", price: 20, url: "https://www.depop.com/search/?q=poncho", estimated: true }],
+    };
+
+    const clean = sanitizeProductAnalysis(analysis);
+    assert.equal(clean.lowestPrice.retailer, "ASOS");
+    assert.equal(clean.prices[0]?.retailer, "ASOS");
+    assert.equal(clean.prices.some((price) => price.retailer === "Us"), false);
+    assert.equal(clean.verdict.headline.includes("Us"), false);
+    assert.equal(clean.verdict.reasoning.includes("Us"), false);
+    assert.equal(clean.secondhand.platforms[0]?.name, "Depop");
   });
 
   it("sanitizes stored scans so the result card never repeats or blanks a store", () => {
