@@ -185,7 +185,7 @@ export default function LandingPage() {
                     <div>
                       <p className="text-xs text-forma-muted">{sample.title}</p>
                       <p className="text-xs text-forma-muted">Sample estimated price</p>
-                      <p className="text-2xl font-bold text-emerald-600">{sample.priceLabel}</p>
+                      <p className="text-2xl font-bold text-emerald-700">{sample.priceLabel}</p>
                       <p className="text-sm text-gray-600">at {sample.retailer}</p>
                       <p className="text-[11px] text-forma-muted">AI sample — not a live {sample.retailer} price</p>
                     </div>

@@ -2,6 +2,20 @@ import type { StoredScan } from "@/lib/storage";
 import { getScans } from "@/lib/storage";
 import { isValidStoredScan, sanitizeProductAnalysis } from "@/lib/scan-validation";
 import { notifyStorageChange } from "@/lib/storage-events";
+import { createClient } from "@/lib/supabase/client";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+
+/** Local session only. The scans API still authorizes the request. */
+async function hasSignedInUser(): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  try {
+    const supabase = createClient();
+    const { data } = await supabase.auth.getSession();
+    return Boolean(data.session?.user);
+  } catch {
+    return false;
+  }
+}
 
 function mergeScans(local: StoredScan[], remote: StoredScan[]): StoredScan[] {
   const byId = new Map<string, StoredScan>();
@@ -46,6 +60,7 @@ export async function pullCloudScansIntoLocal(): Promise<boolean> {
 
 export async function pushScanToCloud(scan: StoredScan): Promise<void> {
   try {
+    if (!(await hasSignedInUser())) return;
     await fetch("/api/scans", {
       method: "POST",
       credentials: "include",
@@ -62,6 +77,7 @@ export async function pushAllLocalScansToCloud(): Promise<void> {
   if (scans.length === 0) return;
 
   try {
+    if (!(await hasSignedInUser())) return;
     await fetch("/api/scans", {
       method: "POST",
       credentials: "include",

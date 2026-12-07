@@ -25,7 +25,7 @@ export function ProductCard({
       />
       <p className="line-clamp-2 text-sm font-medium text-gray-900">{name}</p>
       {price !== undefined ? (
-        <p className="mt-1 text-sm font-semibold text-emerald-600">{formatPrice(price)}</p>
+        <p className="mt-1 text-sm font-semibold text-emerald-700">{formatPrice(price)}</p>
       ) : null}
       <p className="mt-1 line-clamp-2 text-xs text-forma-muted">{subtitle}</p>
     </div>

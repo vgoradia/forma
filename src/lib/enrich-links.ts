@@ -28,7 +28,8 @@ import { safeAsync, withTimeout } from "./resilience";
 import { isPlaceholderLabel } from "./product-label";
 import { normalizePriceTrend, syncEstimateFlag } from "./price-estimates";
 
-const ENRICH_TIMEOUT_MS = 50_000;
+// Leave room under the 60s route limit so a slow model still returns a baseline verdict.
+const ENRICH_TIMEOUT_MS = 32_000;
 
 function getUserQuery(input?: AnalyzeInput): string | undefined {
   if (!input) return undefined;
@@ -199,18 +200,22 @@ async function applyWebSearchLinks(
   lowestPrice: RetailerPrice,
   prices: RetailerPrice[]
 ): Promise<{ lowestPrice: RetailerPrice; prices: RetailerPrice[]; matchedListingTitle?: string }> {
-  const nextLowest = await resolveToProductUrl(apiKey, lowestPrice.retailer, product, userQuery, lowestPrice);
-  const matchedListingTitle = nextLowest.listingTitle;
+  const [nextLowest, nextPrices] = await Promise.all([
+    resolveToProductUrl(apiKey, lowestPrice.retailer, product, userQuery, lowestPrice),
+    Promise.all(
+      prices.map(async (priceRow, index) => {
+        if (isProductDetailUrl(priceRow.url)) return priceRow;
+        if (index >= 3) return priceRow;
+        return resolveToProductUrl(apiKey, priceRow.retailer, product, userQuery, priceRow);
+      })
+    ),
+  ]);
 
-  const nextPrices = await Promise.all(
-    prices.map(async (priceRow, index) => {
-      if (isProductDetailUrl(priceRow.url)) return priceRow;
-      if (index >= 3) return priceRow;
-      return resolveToProductUrl(apiKey, priceRow.retailer, product, userQuery, priceRow);
-    })
-  );
-
-  return { lowestPrice: nextLowest, prices: nextPrices, matchedListingTitle };
+  return {
+    lowestPrice: nextLowest,
+    prices: nextPrices,
+    matchedListingTitle: nextLowest.listingTitle,
+  };
 }
 
 async function enrichImages(
@@ -222,74 +227,84 @@ async function enrichImages(
   const product = analysis.identifiedProduct;
   const userQuery = getUserQuery(input);
 
-  let productImage =
-    normalizeImageUrl(heroImageFromListing) ?? normalizeImageUrl(product.imageUrl);
-
-  if (!productImage) {
-    const lookup = await lookupProductListings(
-      serperKey,
-      product,
-      analysis.lowestPrice.retailer,
-      userQuery
-    );
-    productImage =
-      lookup.heroImage ??
-      normalizeImageUrl(lookup.withPrice[0]?.imageUrl) ??
-      normalizeImageUrl(lookup.relaxed[0]?.imageUrl);
-  }
-
-  if (!productImage) {
-    productImage = await resolveProductImageUrl(
-      {
-        brand: product.brand,
-        name: product.name,
-        colors: product.colors,
-        category: product.category,
-        retailer: analysis.lowestPrice.retailer,
-        query: userQuery,
-      },
-      input
-    );
-  }
-
   const alternatives = analysis.alternatives.map((alt) => {
     const existing = normalizeImageUrl(alt.imageUrl);
     return existing ? { ...alt, imageUrl: existing } : alt;
   });
 
-  const outfitSuggestions = [...analysis.outfitSuggestions];
-  await Promise.all(
-    outfitSuggestions.slice(0, 3).map(async (outfit, index) => {
-      const existing = normalizeImageUrl(outfit.imageUrl);
-      if (existing) {
-        outfitSuggestions[index] = { ...outfit, imageUrl: existing };
-        return;
-      }
-      const imageUrl =
-        (await findImageForQuery(serperKey, outfit.name)) ??
-        (await resolveQueryImageUrl(outfit.name));
-      outfitSuggestions[index] = { ...outfit, imageUrl };
-    })
-  );
+  const [resolvedProductImage, outfitSuggestions, wardrobeMatches] = await Promise.all([
+    (async () => {
+      let productImage =
+        normalizeImageUrl(heroImageFromListing) ?? normalizeImageUrl(product.imageUrl);
 
-  const wardrobeMatches = [...analysis.wardrobeMatches];
-  await Promise.all(
-    wardrobeMatches.slice(0, 3).map(async (match, index) => {
-      const existing = normalizeImageUrl(match.imageUrl);
-      if (existing) {
-        wardrobeMatches[index] = { ...match, imageUrl: existing };
-        return;
+      if (!productImage) {
+        const lookup = await lookupProductListings(
+          serperKey,
+          product,
+          analysis.lowestPrice.retailer,
+          userQuery
+        );
+        productImage =
+          lookup.heroImage ??
+          normalizeImageUrl(lookup.withPrice[0]?.imageUrl) ??
+          normalizeImageUrl(lookup.relaxed[0]?.imageUrl);
       }
-      const imageUrl =
-        (await findImageForQuery(serperKey, match.item)) ??
-        (await resolveQueryImageUrl(match.item));
-      wardrobeMatches[index] = { ...match, imageUrl };
-    })
-  );
 
-  if (!productImage && alternatives[0]?.imageUrl) {
-    productImage = normalizeImageUrl(alternatives[0].imageUrl);
-  }
+      if (!productImage) {
+        productImage = await resolveProductImageUrl(
+          {
+            brand: product.brand,
+            name: product.name,
+            colors: product.colors,
+            category: product.category,
+            retailer: analysis.lowestPrice.retailer,
+            query: userQuery,
+          },
+          input
+        );
+      }
+
+      return productImage;
+    })(),
+    (async () => {
+      const outfits = [...analysis.outfitSuggestions];
+      await Promise.all(
+        outfits.slice(0, 3).map(async (outfit, index) => {
+          const existing = normalizeImageUrl(outfit.imageUrl);
+          if (existing) {
+            outfits[index] = { ...outfit, imageUrl: existing };
+            return;
+          }
+          const imageUrl =
+            (await findImageForQuery(serperKey, outfit.name)) ??
+            (await resolveQueryImageUrl(outfit.name));
+          outfits[index] = { ...outfit, imageUrl };
+        })
+      );
+      return outfits;
+    })(),
+    (async () => {
+      const matches = [...analysis.wardrobeMatches];
+      await Promise.all(
+        matches.slice(0, 3).map(async (match, index) => {
+          const existing = normalizeImageUrl(match.imageUrl);
+          if (existing) {
+            matches[index] = { ...match, imageUrl: existing };
+            return;
+          }
+          const imageUrl =
+            (await findImageForQuery(serperKey, match.item)) ??
+            (await resolveQueryImageUrl(match.item));
+          matches[index] = { ...match, imageUrl };
+        })
+      );
+      return matches;
+    })(),
+  ]);
+
+  const productImage =
+    resolvedProductImage ??
+    (alternatives[0]?.imageUrl ? normalizeImageUrl(alternatives[0].imageUrl) : undefined);
 
   return applyProductImage(analysis, productImage, alternatives, outfitSuggestions, wardrobeMatches);
 }
@@ -301,51 +316,51 @@ async function enrichImagesWithoutSerper(
   const product = analysis.identifiedProduct;
   const userQuery = getUserQuery(input);
 
-  let productImage = normalizeImageUrl(product.imageUrl);
-  if (!productImage) {
-    productImage = await resolveProductImageUrl(
-      {
-        brand: product.brand,
-        name: product.name,
-        colors: product.colors,
-        category: product.category,
-        retailer: analysis.lowestPrice.retailer,
-        query: userQuery,
-      },
-      input
-    );
-  }
+  const [resolvedProductImage, alternatives, outfitSuggestions, wardrobeMatches] = await Promise.all([
+    (async () => {
+      const existing = normalizeImageUrl(product.imageUrl);
+      if (existing) return existing;
+      return resolveProductImageUrl(
+        {
+          brand: product.brand,
+          name: product.name,
+          colors: product.colors,
+          category: product.category,
+          retailer: analysis.lowestPrice.retailer,
+          query: userQuery,
+        },
+        input
+      );
+    })(),
+    Promise.all(
+      analysis.alternatives.map(async (alt) => {
+        const existing = normalizeImageUrl(alt.imageUrl);
+        if (existing) return { ...alt, imageUrl: existing };
+        const imageUrl = await resolveQueryImageUrl(`${alt.brand} ${alt.name}`);
+        return { ...alt, imageUrl: imageUrl || undefined };
+      })
+    ),
+    Promise.all(
+      analysis.outfitSuggestions.map(async (outfit) => {
+        const existing = normalizeImageUrl(outfit.imageUrl);
+        if (existing) return { ...outfit, imageUrl: existing };
+        const imageUrl = await resolveQueryImageUrl(outfit.name);
+        return { ...outfit, imageUrl };
+      })
+    ),
+    Promise.all(
+      analysis.wardrobeMatches.map(async (match) => {
+        const existing = normalizeImageUrl(match.imageUrl);
+        if (existing) return { ...match, imageUrl: existing };
+        const imageUrl = await resolveQueryImageUrl(match.item);
+        return { ...match, imageUrl };
+      })
+    ),
+  ]);
 
-  const alternatives = await Promise.all(
-    analysis.alternatives.map(async (alt) => {
-      const existing = normalizeImageUrl(alt.imageUrl);
-      if (existing) return { ...alt, imageUrl: existing };
-      const imageUrl = await resolveQueryImageUrl(`${alt.brand} ${alt.name}`);
-      return { ...alt, imageUrl: imageUrl || undefined };
-    })
-  );
-
-  const outfitSuggestions = await Promise.all(
-    analysis.outfitSuggestions.map(async (outfit) => {
-      const existing = normalizeImageUrl(outfit.imageUrl);
-      if (existing) return { ...outfit, imageUrl: existing };
-      const imageUrl = await resolveQueryImageUrl(outfit.name);
-      return { ...outfit, imageUrl };
-    })
-  );
-
-  const wardrobeMatches = await Promise.all(
-    analysis.wardrobeMatches.map(async (match) => {
-      const existing = normalizeImageUrl(match.imageUrl);
-      if (existing) return { ...match, imageUrl: existing };
-      const imageUrl = await resolveQueryImageUrl(match.item);
-      return { ...match, imageUrl };
-    })
-  );
-
-  if (!productImage && alternatives[0]?.imageUrl) {
-    productImage = normalizeImageUrl(alternatives[0].imageUrl);
-  }
+  const productImage =
+    resolvedProductImage ??
+    (alternatives[0]?.imageUrl ? normalizeImageUrl(alternatives[0].imageUrl) : undefined);
 
   return applyProductImage(analysis, productImage, alternatives, outfitSuggestions, wardrobeMatches);
 }
@@ -433,13 +448,21 @@ function applyBaselineEnrichment(analysis: ProductAnalysis): ProductAnalysis {
   };
 }
 
-async function enrichAnalysisLinksInternal(
+type LinkedRetailerPrices = {
+  lowestPrice: RetailerPrice;
+  prices: RetailerPrice[];
+  matchedListingTitle?: string;
+  pricesVerified: boolean;
+  heroImageFromListing?: string;
+};
+
+async function linkRetailerPrices(
   analysis: ProductAnalysis,
-  input?: AnalyzeInput
-): Promise<ProductAnalysis> {
+  input: AnalyzeInput | undefined,
+  serperKey: string | undefined
+): Promise<LinkedRetailerPrices> {
   const product = analysis.identifiedProduct;
   const userQuery = getUserQuery(input);
-  const serperKey = getSerperApiKey();
   const retailer = analysis.lowestPrice?.retailer ?? product.brand;
 
   const aiLowest = sanitizeRetailerPrice(analysis.lowestPrice);
@@ -568,7 +591,16 @@ async function enrichAnalysisLinksInternal(
     pricesVerified = false;
   }
 
-  const alternatives = await Promise.all(
+  return { lowestPrice, prices, matchedListingTitle, pricesVerified, heroImageFromListing };
+}
+
+async function enrichAlternativeLinks(
+  analysis: ProductAnalysis,
+  serperKey: string | undefined
+): Promise<ProductAnalysis["alternatives"]> {
+  const product = analysis.identifiedProduct;
+
+  return Promise.all(
     analysis.alternatives.map(async (alt, index) =>
       safeAsync(
         async () => {
@@ -642,13 +674,27 @@ async function enrichAnalysisLinksInternal(
     )
   );
 
+}
+
+async function enrichAnalysisLinksInternal(
+  analysis: ProductAnalysis,
+  input?: AnalyzeInput
+): Promise<ProductAnalysis> {
+  const product = analysis.identifiedProduct;
+  const serperKey = getSerperApiKey();
+
+  const [linked, alternatives] = await Promise.all([
+    linkRetailerPrices(analysis, input, serperKey),
+    enrichAlternativeLinks(analysis, serperKey),
+  ]);
+
   const platforms = analysis.secondhand.platforms.map((platform) => ({
     ...platform,
     price: validPrice(platform.price) ?? 0,
     url: buildSecondhandUrl(platform.name, product.brand, product.name),
   }));
 
-  const verifiedRetailPrice = validPrice(lowestPrice.price);
+  const verifiedRetailPrice = validPrice(linked.lowestPrice.price);
 
   let enriched: ProductAnalysis = {
     ...analysis,
@@ -656,16 +702,18 @@ async function enrichAnalysisLinksInternal(
       ...product,
       estimatedRetailPrice: verifiedRetailPrice ?? validPrice(product.estimatedRetailPrice) ?? 0,
     },
-    prices: pricesVerified ? prices : prices.map((p) => ({ ...p, priceVerified: false })),
-    lowestPrice,
+    prices: linked.pricesVerified
+      ? linked.prices
+      : linked.prices.map((price) => ({ ...price, priceVerified: false })),
+    lowestPrice: linked.lowestPrice,
     alternatives,
     secondhand: { ...analysis.secondhand, platforms },
-    matchedListingTitle,
-    pricesVerified,
+    matchedListingTitle: linked.matchedListingTitle,
+    pricesVerified: linked.pricesVerified,
   };
 
   if (serperKey) {
-    enriched = await enrichImages(enriched, input, serperKey, heroImageFromListing);
+    enriched = await enrichImages(enriched, input, serperKey, linked.heroImageFromListing);
   } else {
     enriched = await enrichImagesWithoutSerper(enriched, input);
   }

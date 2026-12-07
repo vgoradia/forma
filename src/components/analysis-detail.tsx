@@ -217,8 +217,12 @@ export function AnalysisDetail({
         </div>
       )}
       <div className="mb-4 flex items-center justify-between lg:mb-6">
-        <Link href={scanId ? "/home" : "/"} className="rounded-xl p-2 text-forma-muted hover:bg-white">
-          <ArrowLeft className="h-5 w-5" />
+        <Link
+          href={scanId ? "/home" : "/"}
+          aria-label={scanId ? "Back to home" : "Back to Forma"}
+          className="rounded-xl p-2 text-forma-muted hover:bg-white"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
         <LogoMark size="sm" className="lg:hidden" />
         <Link
@@ -258,7 +262,7 @@ export function AnalysisDetail({
           </p>
           <p className="mt-3 text-sm text-gray-700 lg:text-base">
             {lowestEstimated ? "Estimated price: about " : "Lowest price found: "}
-            <span className="font-bold text-emerald-600">{formatPrice(analysis.lowestPrice.price)}</span>
+            <span className="font-bold text-emerald-700">{formatPrice(analysis.lowestPrice.price)}</span>
             {atRetailer ? ` ${atRetailer}` : ""}
             {lowestEstimated ? <EstimateBadge /> : " (verified)"}
           </p>
@@ -354,7 +358,7 @@ export function AnalysisDetail({
                   <span className={cn("font-medium", i === 0 ? "text-gray-900" : "text-forma-muted")}>
                     {p.retailer}
                   </span>
-                  <span className={cn("font-semibold", i === 0 ? "text-emerald-600" : "text-gray-700")}>
+                  <span className={cn("font-semibold", i === 0 ? "text-emerald-700" : "text-gray-700")}>
                     {estimated ? `about ${figure}` : figure}
                     {!estimated && !p.priceHigh && (
                       <span className="ml-1 text-[10px] font-medium uppercase tracking-wide text-emerald-700">
@@ -539,7 +543,7 @@ export function AnalysisDetail({
 
         {analysis.wardrobeMatches.length > 0 && (
         <Card title="Wardrobe compatibility">
-          <p className="mb-2 text-xs font-semibold text-emerald-600 lg:text-sm">
+          <p className="mb-2 text-xs font-semibold text-emerald-700 lg:text-sm">
             Style pairings suggested with this piece
           </p>
           <div className="space-y-2">

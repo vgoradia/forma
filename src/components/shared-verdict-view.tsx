@@ -116,7 +116,7 @@ export function SharedVerdictView({ verdict }: { verdict: SharedVerdict }) {
               </p>
               <p className="mt-3 text-base text-gray-700">
                 {verdict.lowestPrice.estimated ? "Estimated price about " : "Lowest price "}
-                <span className="font-bold text-emerald-600">{formatPrice(verdict.lowestPrice.price)}</span>
+                <span className="font-bold text-emerald-700">{formatPrice(verdict.lowestPrice.price)}</span>
                 {atRetailer ? ` ${atRetailer}` : ""}
                 {verdict.lowestPrice.priceVerified ? " · verified" : ""}
                 {verdict.lowestPrice.estimated && <EstimateBadge />}
@@ -163,7 +163,7 @@ export function SharedVerdictView({ verdict }: { verdict: SharedVerdict }) {
                   <span className={index === 0 ? "font-medium text-gray-900" : "text-forma-muted"}>
                     {price.retailer}
                   </span>
-                  <span className={index === 0 ? "font-semibold text-emerald-600" : "font-medium text-gray-800"}>
+                  <span className={index === 0 ? "font-semibold text-emerald-700" : "font-medium text-gray-800"}>
                     {price.estimated ? `about ${figure}` : figure}
                   </span>
                 </li>
