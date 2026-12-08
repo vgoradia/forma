@@ -27,6 +27,12 @@ const PUBLIC_COPY = [
   "src/components/forma-plus-cta.tsx",
   "src/components/scan-quota-banner.tsx",
   "src/components/shared-verdict-view.tsx",
+  "src/app/pricing/page.tsx",
+  "src/components/pricing-plans.tsx",
+  "src/components/product-hunt-banner.tsx",
+  "src/components/marketing-header.tsx",
+  "src/lib/pricing-copy.ts",
+  "src/lib/product-hunt.ts",
 ];
 
 describe("launch claims", () => {
