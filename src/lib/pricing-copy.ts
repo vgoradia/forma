@@ -11,7 +11,7 @@ export const FREE_PLAN_NAME = "Free";
 export const FREE_PLAN_PRICE = "$0";
 
 export function freePlanLead(): string {
-  return `Guests get ${GUEST_SCANS_PER_MONTH} free scans. Signing in gets you a few more free scans.`;
+  return `${GUEST_SCANS_PER_MONTH} free scans a month as a guest. Sign in with Google for more free scans.`;
 }
 
 export const FREE_PLAN_POINTS = [
@@ -21,18 +21,18 @@ export const FREE_PLAN_POINTS = [
 
 export const PLUS_PLAN_NAME = "Forma Plus";
 
-export const PLUS_PLAN_CARD = "Unlimited scans with generous fair-use.";
+export const PLUS_PLAN_CARD = `For when ${GUEST_SCANS_PER_MONTH} free scans a month isn't enough.`;
 
 export const PLUS_PLAN_POINTS = FORMA_PLUS_PERKS;
 
-export const PLUS_RENEWAL = "Renews monthly until you cancel. Cancel anytime in Profile.";
+export const PLUS_RENEWAL = "Renews monthly. Cancel anytime in Profile.";
 
 export const PRIMARY_SCAN_CTA = "Start a free scan";
 
-export const SECONDARY_UPGRADE_CTA = "Upgrade";
+export const SECONDARY_UPGRADE_CTA = "Upgrade to Forma Plus";
 
 export function pricingIntro(): string {
-  return `${freePlanLead()} Forma Plus is unlimited scans with generous fair-use.`;
+  return `Start free with ${GUEST_SCANS_PER_MONTH} guest scans a month. Sign in with Google to get more free scans. Go Plus when you want unlimited scans.`;
 }
 
 export function pricingMetaDescription(plusPrice: string): string {

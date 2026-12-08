@@ -1,5 +1,20 @@
 export const PRODUCT_HUNT_WELCOME =
-  "Hey Product Hunt 👋 Try your first scan free — no sign-up needed.";
+  "Hey Product Hunt 👋 Scan a find free. No sign-up needed.";
+
+export const PRODUCT_HUNT_GUEST_EMPTY =
+  "Hey Product Hunt 👋 Out of guest scans? Sign in with Google for more free scans.";
+
+/** Default welcome, or a sign-in prompt once a guest has no scans left. */
+export function productHuntBannerCopy(input: {
+  isGuest: boolean;
+  remaining: number;
+  quotaLoading: boolean;
+}): { message: string; href: string } {
+  if (!input.quotaLoading && input.isGuest && input.remaining === 0) {
+    return { message: PRODUCT_HUNT_GUEST_EMPTY, href: "/login?next=/scan" };
+  }
+  return { message: PRODUCT_HUNT_WELCOME, href: "/scan" };
+}
 
 export const PRODUCT_HUNT_SESSION_KEY = "forma_product_hunt_visit";
 

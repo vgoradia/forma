@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { trackEvent } from "@/lib/analytics";
+import { PLUS_CHECKOUT_LOGIN_PATH } from "@/lib/plus-checkout";
 
 export function useFormaPlusCheckout() {
   const router = useRouter();
@@ -21,7 +22,7 @@ export function useFormaPlusCheckout() {
     }
 
     if (!profile.isAuthenticated) {
-      router.push("/login?next=/profile");
+      router.push(PLUS_CHECKOUT_LOGIN_PATH);
       return;
     }
 
@@ -58,6 +59,7 @@ export function useFormaPlusCheckout() {
   return {
     plan,
     isPlus: plan === "plus",
+    isAuthenticated: profile.isAuthenticated,
     configured,
     loading,
     pending,

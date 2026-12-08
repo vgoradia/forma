@@ -9,6 +9,7 @@ import { EmailSignupForm } from "@/components/email-signup-form";
 import { absoluteUrl } from "@/lib/seo";
 import { getAppUrl } from "@/lib/app-url";
 import { formaPlusOfferAmount, pricingIntro } from "@/lib/pricing-copy";
+import { GUEST_SCANS_PER_MONTH } from "@/lib/scan-quota";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import {
   Camera,
@@ -45,8 +46,8 @@ const steps = [
 ];
 
 const proof = [
-  { icon: Tag, label: "Estimates labeled", detail: "When a price is not live" },
-  { icon: Users, label: "Free to start", detail: "No account required" },
+  { icon: Tag, label: "Prices & dupes", detail: "Compare stores side by side" },
+  { icon: Users, label: `${GUEST_SCANS_PER_MONTH} free guest scans`, detail: "No account required" },
   { icon: CheckCircle2, label: "Buy / Wait / Skip", detail: "Clear AI verdict" },
 ];
 
@@ -95,49 +96,51 @@ export default function LandingPage() {
       <MarketingHeader priority />
 
       <main>
-        <section className="relative overflow-hidden px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20 lg:pb-32">
+        <section className="relative overflow-hidden px-5 pb-10 pt-4 sm:px-8 sm:pb-24 sm:pt-20 lg:pb-32">
           <div className="pointer-events-none absolute inset-0 -z-10">
             <div className="absolute left-1/2 top-0 h-[480px] w-[720px] -translate-x-1/2 rounded-full bg-indigo-100/60 blur-3xl" />
           </div>
 
           <div className="mx-auto max-w-6xl">
-            <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-16">
+            <div className="grid items-center gap-4 sm:gap-12 lg:grid-cols-2 lg:gap-16">
               <div>
-                <p className="mb-4 inline-flex items-center gap-2.5 rounded-full border border-indigo-100 bg-white py-1.5 pl-1.5 pr-3.5 text-sm text-indigo-700">
+                <p className="mb-2 inline-flex items-center gap-2.5 rounded-full border border-indigo-100 bg-white py-1.5 pl-1.5 pr-3.5 text-sm text-indigo-700 sm:mb-4">
                   <LogoMark sizePx={28} className="!rounded-lg" priority />
                   The buy-or-skip button for viral fashion
                 </p>
                 <h1 className="text-4xl font-bold tracking-tight text-gray-900 sm:text-5xl lg:text-6xl">
                   Should you buy it?
-                  <span className="mt-2 block text-forma-primary">Forma decides.</span>
+                  <span className="mt-1 block text-forma-primary sm:mt-2">Forma decides.</span>
                 </h1>
-                <p className="mt-6 max-w-xl text-lg leading-relaxed text-forma-muted">
-                  Before you checkout on impulse — scan the screenshot. One verdict: buy, wait, or skip.
-                  Prices, dupes, and why.
+                <p className="mt-3 max-w-xl text-base leading-snug text-forma-muted sm:mt-6 sm:text-lg sm:leading-relaxed">
+                  Before you check out on impulse, scan the screenshot or paste the link. Get one verdict (buy, wait or
+                  skip) with prices, dupes and why.
                 </p>
-                <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+                <div className="mt-4 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:gap-3">
                   <Link
                     href="/scan"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-forma-primary px-6 py-4 text-base font-semibold text-white shadow-sm transition hover:bg-forma-primary-dark"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl bg-forma-primary px-6 py-3 text-base font-semibold text-white shadow-sm transition hover:bg-forma-primary-dark sm:py-4"
                   >
-                    Get my verdict
+                    Scan a find free
                     <ArrowRight className="h-4 w-4" />
                   </Link>
                   <Link
                     href="/analysis/demo"
-                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-forma-border bg-white px-6 py-4 text-base font-semibold text-gray-700 transition hover:bg-gray-50"
+                    className="inline-flex items-center justify-center gap-2 rounded-2xl border border-forma-border bg-white px-6 py-3 text-base font-semibold text-gray-700 transition hover:bg-gray-50 sm:py-4"
                   >
                     See a sample
                   </Link>
                 </div>
-                <p className="mt-4 text-sm text-forma-muted">Sign in with Google or try as guest • Works on mobile & desktop</p>
+                <p className="mt-2 text-sm leading-snug text-forma-muted sm:mt-4">
+                  Sign in with Google or try as guest • Works on mobile & desktop
+                </p>
 
-                <div className="mt-8 grid grid-cols-3 gap-3">
+                <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
                   {proof.map(({ icon: Icon, label, detail }) => (
-                    <div key={label} className="rounded-xl border border-forma-border bg-white p-3">
+                    <div key={label} className="min-w-0 rounded-xl border border-forma-border bg-white p-2 sm:p-3">
                       <Icon className="mb-1 h-4 w-4 text-forma-primary" />
-                      <p className="text-xs font-semibold text-gray-900">{label}</p>
-                      <p className="text-[10px] text-forma-muted">{detail}</p>
+                      <p className="text-xs font-semibold leading-snug text-gray-900">{label}</p>
+                      <p className="text-[10px] leading-snug text-forma-muted">{detail}</p>
                     </div>
                   ))}
                 </div>
@@ -145,26 +148,25 @@ export default function LandingPage() {
 
               <Link
                 href="/analysis/demo"
-                className="block rounded-3xl border border-forma-border bg-white p-6 shadow-lg shadow-indigo-100/50 transition hover:shadow-xl lg:p-8"
+                className="block rounded-3xl border border-forma-border bg-white p-3 shadow-lg shadow-indigo-100/50 transition hover:shadow-xl sm:p-6 lg:p-8"
               >
-                <div className="mb-4 flex items-center gap-2">
+                <div className="mb-2 flex flex-wrap items-center gap-x-2 gap-y-1 sm:mb-4">
                   <span className="rounded-full bg-violet-100 px-2.5 py-1 text-xs font-medium text-violet-700">
                     Sample verdict
                   </span>
-                  <span className="text-xs text-forma-muted">Illustrative estimate, not a live price →</span>
+                  <span className="text-xs text-forma-muted">Sample · estimated prices →</span>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-5">
+                <div className="flex items-start gap-3 sm:grid sm:grid-cols-5 sm:gap-4">
                   <ProductImage
                     src={sample.imageUrl}
                     alt={sample.title}
                     fit="cover"
-                    className="h-40 w-full rounded-2xl sm:col-span-2 sm:h-full sm:min-h-[220px]"
+                    className="h-28 w-28 shrink-0 rounded-2xl sm:col-span-2 sm:h-full sm:min-h-[220px] sm:w-full"
                   />
-                  <div className="space-y-3 sm:col-span-3">
+                  <div className="min-w-0 flex-1 space-y-2 sm:col-span-3 sm:space-y-3">
                     <div>
                       <p className="text-xs text-forma-muted">{sample.title}</p>
-                      <p className="text-xs text-forma-muted">Sample estimated price</p>
-                      <p className="text-2xl font-bold text-emerald-700">{sample.priceLabel}</p>
+                      <p className="text-xl font-bold text-emerald-700 sm:text-2xl">{sample.priceLabel}</p>
                       <p className="text-sm text-gray-600">at {sample.retailer}</p>
                       <p className="text-[11px] text-forma-muted">AI sample — not a live {sample.retailer} price</p>
                     </div>
@@ -252,21 +254,22 @@ export default function LandingPage() {
           <div className="mx-auto max-w-4xl rounded-3xl bg-forma-primary px-8 py-14 text-center text-white sm:px-12">
             <h2 className="text-3xl font-bold sm:text-4xl">Buy with confidence — or skip with confidence.</h2>
             <p className="mx-auto mt-4 max-w-2xl text-white">
-              Free every month. Scan a screenshot and share your verdict before anyone else checks out.
+              {GUEST_SCANS_PER_MONTH} free guest scans a month. Scan a screenshot and share your verdict before anyone
+              else checks out.
             </p>
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Link
                 href="/scan"
                 className="inline-flex items-center gap-2 rounded-2xl bg-white px-8 py-4 text-base font-semibold text-forma-primary transition hover:shadow-lg"
               >
-                Scan my find
+                Scan a find free
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/analysis/demo"
                 className="inline-flex items-center gap-2 rounded-2xl border border-white/30 px-8 py-4 text-base font-semibold text-white transition hover:bg-white/10"
               >
-                View demo analysis
+                See a sample verdict
               </Link>
             </div>
           </div>
