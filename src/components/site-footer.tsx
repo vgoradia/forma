@@ -4,6 +4,7 @@ import { CONTACT_EMAIL, FOOTER_AFFILIATE_DISCLOSURE } from "@/lib/legal";
 import { cn } from "@/lib/utils";
 
 const links = [
+  { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },

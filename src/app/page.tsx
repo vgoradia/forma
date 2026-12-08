@@ -1,11 +1,15 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { LogoWordmark, LogoMark } from "@/components/logo";
+import { LogoMark } from "@/components/logo";
+import { MarketingHeader } from "@/components/marketing-header";
+import { PricingPlans } from "@/components/pricing-plans";
 import { ProductImage } from "@/components/product-image";
 import { SiteFooter } from "@/components/site-footer";
 import { EmailSignupForm } from "@/components/email-signup-form";
 import { absoluteUrl } from "@/lib/seo";
 import { getAppUrl } from "@/lib/app-url";
+import { formaPlusOfferAmount, pricingIntro } from "@/lib/pricing-copy";
+import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import {
   Camera,
   Tag,
@@ -54,6 +58,7 @@ export const metadata: Metadata = {
 export default function LandingPage() {
   const appUrl = getAppUrl();
   const sample = sampleVerdictPreview();
+  const plusAmount = formaPlusOfferAmount(getFormaPlusPriceLabel());
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "WebApplication",
@@ -63,11 +68,22 @@ export default function LandingPage() {
       "Buy-or-skip for viral fashion. Scan a find and get prices, dupes, and a buy / wait / skip verdict.",
     applicationCategory: "ShoppingApplication",
     operatingSystem: "Web",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
+    offers: [
+      {
+        "@type": "Offer",
+        price: "0",
+        priceCurrency: "USD",
+      },
+      ...(plusAmount
+        ? [
+            {
+              "@type": "Offer",
+              price: plusAmount,
+              priceCurrency: "USD",
+            },
+          ]
+        : []),
+    ],
   };
 
   return (
@@ -76,44 +92,7 @@ export default function LandingPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <header className="sticky top-0 z-50 border-b border-forma-border bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-4 sm:px-8">
-          <Link href="/">
-            <LogoWordmark size="md" priority />
-          </Link>
-          <nav className="hidden items-center gap-8 md:flex">
-            <a href="#why-forma" className="text-sm text-forma-muted hover:text-gray-900">
-              Why Forma
-            </a>
-            <a href="#how-it-works" className="text-sm text-forma-muted hover:text-gray-900">
-              How it works
-            </a>
-            <Link href="/analysis/demo" className="text-sm text-forma-muted hover:text-gray-900">
-              Sample verdict
-            </Link>
-          </nav>
-          <div className="flex items-center gap-3">
-            <Link
-              href="/login"
-              className="hidden text-sm font-medium text-forma-muted hover:text-gray-900 sm:inline"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/scan"
-              className="hidden text-sm font-medium text-forma-muted hover:text-gray-900 md:inline"
-            >
-              Try now
-            </Link>
-            <Link
-              href="/scan"
-              className="rounded-xl bg-forma-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forma-primary-dark"
-            >
-              Scan free
-            </Link>
-          </div>
-        </div>
-      </header>
+      <MarketingHeader priority />
 
       <main>
         <section className="relative overflow-hidden px-5 pb-16 pt-12 sm:px-8 sm:pb-24 sm:pt-20 lg:pb-32">
@@ -208,7 +187,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="how-it-works" className="border-y border-forma-border bg-white px-5 py-16 sm:px-8 sm:py-20">
+        <section id="how-it-works" className="scroll-mt-24 border-y border-forma-border bg-white px-5 py-16 sm:px-8 sm:py-20">
           <div className="mx-auto max-w-6xl text-center">
             <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">How Forma works</h2>
             <p className="mt-3 text-forma-muted">Three steps. One decision.</p>
@@ -226,7 +205,7 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section id="why-forma" className="px-5 py-16 sm:px-8 sm:py-20">
+        <section id="why-forma" className="scroll-mt-24 px-5 py-16 sm:px-8 sm:py-20">
           <div className="mx-auto max-w-6xl">
             <div className="mb-12 text-center">
               <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">
@@ -250,6 +229,16 @@ export default function LandingPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section id="pricing" className="scroll-mt-24 border-y border-forma-border bg-white px-5 py-12 sm:px-8 sm:py-16">
+          <div className="mx-auto max-w-4xl">
+            <div className="mx-auto mb-8 max-w-2xl text-center">
+              <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl">Pricing</h2>
+              <p className="mt-3 text-forma-muted">{pricingIntro()}</p>
+            </div>
+            <PricingPlans />
           </div>
         </section>
 
