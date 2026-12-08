@@ -6,9 +6,8 @@ import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/home";
-  const safeNext = safeSameOriginPath(next, "/home");
   const origin = request.nextUrl.origin;
+  const safeNext = safeSameOriginPath(searchParams.get("next"), "/home", origin);
 
   if (!isSupabaseConfigured()) {
     return NextResponse.redirect(`${origin}/profile?auth=unconfigured`);

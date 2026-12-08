@@ -23,7 +23,7 @@ describe("Forma Plus checkout resume", () => {
   it("sends a signed-out upgrade through login back to pricing", () => {
     assert.equal(PLUS_CHECKOUT_LOGIN_PATH, "/login?next=%2Fpricing%3Fupgrade%3D1");
     const hook = source("src/hooks/use-forma-plus-checkout.ts");
-    assert.match(hook, /PLUS_CHECKOUT_LOGIN_PATH/);
+    assert.match(hook, /safeSameOriginPath\(PLUS_CHECKOUT_RETURN_PATH, "\/home"\)/);
     assert.equal(hook.includes("/login?next=/profile"), false);
     assert.equal(hook.includes("next=/profile"), false);
   });
@@ -50,7 +50,40 @@ describe("Forma Plus checkout resume", () => {
     assert.match(login, /safeSameOriginPath/);
     assert.match(login, /nextRequestsPlusCheckout/);
     assert.match(login, /Sign in with Google to continue to Forma Plus checkout/);
-    assert.match(source("src/app/auth/callback/route.ts"), /safeSameOriginPath/);
+    assert.match(source("src/app/auth/callback/route.ts"), /safeSameOriginPath\(searchParams\.get\("next"\), "\/home", origin\)/);
+    assert.match(source("src/components/auth-provider.tsx"), /safeSameOriginPath\(redirectTo, "\/home", origin\)/);
+  });
+
+  it("rejects open redirects, including control characters browsers ignore", () => {
+    const origin = "https://www.shopwithforma.com";
+    const fallback = "/home";
+    assert.equal(safeSameOriginPath("/pricing?upgrade=1", fallback, origin), "/pricing?upgrade=1");
+
+    const attacks = [
+      "/%09/evil.com",
+      "/%0A/evil.com",
+      "/%0D/evil.com",
+      decodeURIComponent("/%09/evil.com"),
+      decodeURIComponent("/%0A/evil.com"),
+      decodeURIComponent("/%0D/evil.com"),
+      "//evil.com",
+      "/\\evil.com",
+      "https://evil.com",
+      "javascript:alert(1)",
+    ];
+    for (const next of attacks) {
+      assert.equal(safeSameOriginPath(next, fallback, origin), fallback, next);
+    }
+
+    for (const encoded of ["/%09/evil.com", "/%0A/evil.com", "/%0D/evil.com"]) {
+      const fromQuery = new URL(`https://preview.example/login?next=${encoded}`).searchParams.get("next");
+      assert.equal(safeSameOriginPath(fromQuery, fallback, origin), fallback, encoded);
+    }
+
+    assert.equal(safeSameOriginPath("/foo\\bar", fallback, origin), fallback);
+    assert.equal(safeSameOriginPath("/foo\u007fbar", fallback, origin), fallback);
+    assert.equal(nextRequestsPlusCheckout("/%09/evil.com?upgrade=1"), false);
+    assert.equal(nextRequestsPlusCheckout(decodeURIComponent("/%09/evil.com") + "?upgrade=1"), false);
   });
 
   it("strips upgrade=1 without dropping other params", () => {

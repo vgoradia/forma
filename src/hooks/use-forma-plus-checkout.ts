@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { trackEvent } from "@/lib/analytics";
-import { PLUS_CHECKOUT_LOGIN_PATH } from "@/lib/plus-checkout";
+import { PLUS_CHECKOUT_RETURN_PATH, safeSameOriginPath } from "@/lib/plus-checkout";
 
 export function useFormaPlusCheckout() {
   const router = useRouter();
@@ -22,7 +22,8 @@ export function useFormaPlusCheckout() {
     }
 
     if (!profile.isAuthenticated) {
-      router.push(PLUS_CHECKOUT_LOGIN_PATH);
+      const next = safeSameOriginPath(PLUS_CHECKOUT_RETURN_PATH, "/home");
+      router.push(`/login?next=${encodeURIComponent(next)}`);
       return;
     }
 

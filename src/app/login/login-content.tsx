@@ -5,14 +5,16 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { GoogleSignInButton } from "@/components/auth-ui";
 import { useAuth } from "@/components/auth-provider";
+import { getAuthSiteOrigin } from "@/lib/app-url";
 import { nextRequestsPlusCheckout, safeSameOriginPath } from "@/lib/plus-checkout";
 
 export function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const rawNext = searchParams.get("next");
-  const next = safeSameOriginPath(rawNext, "/home");
-  const guestNext = safeSameOriginPath(rawNext, "/scan");
+  const origin = getAuthSiteOrigin();
+  const next = safeSameOriginPath(rawNext, "/home", origin);
+  const guestNext = safeSameOriginPath(rawNext, "/scan", origin);
   const continueToCheckout = nextRequestsPlusCheckout(rawNext);
   const { user, loading } = useAuth();
 

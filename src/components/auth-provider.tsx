@@ -10,6 +10,7 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getAuthSiteOrigin } from "@/lib/app-url";
+import { safeSameOriginPath } from "@/lib/plus-checkout";
 import { trackEvent } from "@/lib/analytics";
 import { createClient } from "@/lib/supabase/client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -92,10 +93,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
       const supabase = createClient();
       const origin = getAuthSiteOrigin();
+      const safeNext = safeSameOriginPath(redirectTo, "/home", origin);
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(redirectTo)}`,
+          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
         },
       });
 

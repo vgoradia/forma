@@ -23,12 +23,40 @@ export function claimPlusCheckoutAutoStart(claim: PlusCheckoutClaim = sharedClai
   return true;
 }
 
-/** Same-origin app path. Rejects protocol-relative values such as "//host". */
-export function safeSameOriginPath(next: string | null | undefined, fallback: string): string {
-  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+const UNSAFE_NEXT_CHAR = /[\u0000-\u001F\u007F\\]/;
+
+/** Raw controls/backslashes, or the same characters hidden in percent-encoding. */
+function hasUnsafeNextChar(value: string): boolean {
+  if (UNSAFE_NEXT_CHAR.test(value)) return true;
+  try {
+    const decoded = decodeURIComponent(value);
+    return decoded !== value && UNSAFE_NEXT_CHAR.test(decoded);
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Same-origin app path. Control characters and backslashes are rejected before
+ * URL parsing: a tab or newline is stripped and "/[tab]/evil.com" becomes
+ * protocol-relative "//evil.com". The result must still resolve on `origin`.
+ */
+export function safeSameOriginPath(
+  next: string | null | undefined,
+  fallback = "/home",
+  origin = "https://www.shopwithforma.com"
+): string {
+  if (!next || hasUnsafeNextChar(next) || !next.startsWith("/")) return fallback;
+
+  try {
+    const url = new URL(next, origin);
+    if (url.origin !== origin) return fallback;
+    const safe = `${url.pathname}${url.search}${url.hash}`;
+    if (!safe.startsWith("/") || hasUnsafeNextChar(safe)) return fallback;
+    return safe;
+  } catch {
     return fallback;
   }
-  return next;
 }
 
 export function nextRequestsPlusCheckout(next: string | null | undefined): boolean {
