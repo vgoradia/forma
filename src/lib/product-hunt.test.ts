@@ -2,11 +2,13 @@ import assert from "node:assert/strict";
 import { describe, it } from "vitest";
 import {
   PRODUCT_HUNT_DISMISS_KEY,
+  PRODUCT_HUNT_GUEST_EMPTY,
   PRODUCT_HUNT_SESSION_KEY,
   PRODUCT_HUNT_WELCOME,
   dismissProductHuntBanner,
   isAppShellPath,
   isProductHuntVisit,
+  productHuntBannerCopy,
   productHuntBannerVisible,
   readProductHuntBannerVisible,
   rememberProductHuntVisit,
@@ -27,11 +29,33 @@ describe("Product Hunt welcome", () => {
   it("uses the launch line and does not offer a discount", () => {
     assert.equal(
       PRODUCT_HUNT_WELCOME,
-      "Hey Product Hunt 👋 Try your first scan free — no sign-up needed."
+      "Hey Product Hunt 👋 Scan a find free. No sign-up needed."
     );
-    assert.equal(/discount|coupon|% off|promo/i.test(PRODUCT_HUNT_WELCOME), false);
-    assert.equal(PRODUCT_HUNT_WELCOME.includes("300"), false);
-    assert.equal(/\b8\b/.test(PRODUCT_HUNT_WELCOME), false);
+    assert.equal(
+      PRODUCT_HUNT_GUEST_EMPTY,
+      "Hey Product Hunt 👋 Out of guest scans? Sign in with Google for more free scans."
+    );
+    for (const line of [PRODUCT_HUNT_WELCOME, PRODUCT_HUNT_GUEST_EMPTY]) {
+      assert.equal(/discount|coupon|% off|promo/i.test(line), false);
+      assert.equal(line.includes("300"), false);
+      assert.equal(/\b8\b/.test(line), false);
+    }
+    assert.deepEqual(productHuntBannerCopy({ isGuest: true, remaining: 3, quotaLoading: false }), {
+      message: PRODUCT_HUNT_WELCOME,
+      href: "/scan",
+    });
+    assert.deepEqual(productHuntBannerCopy({ isGuest: true, remaining: 0, quotaLoading: true }), {
+      message: PRODUCT_HUNT_WELCOME,
+      href: "/scan",
+    });
+    assert.deepEqual(productHuntBannerCopy({ isGuest: false, remaining: 0, quotaLoading: false }), {
+      message: PRODUCT_HUNT_WELCOME,
+      href: "/scan",
+    });
+    assert.deepEqual(productHuntBannerCopy({ isGuest: true, remaining: 0, quotaLoading: false }), {
+      message: PRODUCT_HUNT_GUEST_EMPTY,
+      href: "/login?next=/scan",
+    });
   });
 
   it("matches only ref=producthunt or utm_source=producthunt", () => {

@@ -66,7 +66,7 @@ export function MarketingHeader({
           </Link>
           <Link
             href="/scan"
-            className="rounded-xl bg-forma-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forma-primary-dark"
+            className="inline-flex min-h-11 items-center justify-center rounded-xl bg-forma-primary px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-forma-primary-dark"
           >
             Scan free
           </Link>

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { PricingUpgradeResume } from "@/components/pricing-upgrade-resume";
 import { useFormaPlusCheckout } from "@/hooks/use-forma-plus-checkout";
 import {
   FREE_PLAN_NAME,
@@ -25,21 +26,34 @@ function Check() {
 }
 
 function UpgradeButton() {
-  const { isPlus, loading, pending, message, startCheckout } = useFormaPlusCheckout();
+  const { isPlus, isAuthenticated, loading, pending, message, startCheckout } = useFormaPlusCheckout();
+
+  const resume = (
+    <PricingUpgradeResume
+      loading={loading}
+      isAuthenticated={isAuthenticated}
+      isPlus={isPlus}
+      startCheckout={startCheckout}
+    />
+  );
 
   if (!loading && isPlus) {
     return (
-      <Link
-        href="/profile"
-        className="inline-flex w-full items-center justify-center rounded-2xl border border-forma-primary bg-white px-6 py-4 text-center text-base font-semibold text-forma-primary transition hover:bg-indigo-50"
-      >
-        You&apos;re on Forma Plus
-      </Link>
+      <div>
+        {resume}
+        <Link
+          href="/profile"
+          className="inline-flex w-full items-center justify-center rounded-2xl border border-forma-primary bg-white px-6 py-4 text-center text-base font-semibold text-forma-primary transition hover:bg-indigo-50"
+        >
+          You&apos;re on Forma Plus
+        </Link>
+      </div>
     );
   }
 
   return (
     <div>
+      {resume}
       <button
         type="button"
         onClick={() => void startCheckout()}

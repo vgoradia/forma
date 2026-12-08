@@ -37,24 +37,35 @@ const PUBLIC_PRICING_FILES = [
 ];
 
 describe("public pricing copy", () => {
-  it("describes guest scans and a few more after sign-in, without the signed-in cap", () => {
+  it("describes guest scans and more free scans after Google sign-in, without the signed-in cap", () => {
     const lead = freePlanLead();
     assert.equal(
       lead,
-      `Guests get ${GUEST_SCANS_PER_MONTH} free scans. Signing in gets you a few more free scans.`
+      `${GUEST_SCANS_PER_MONTH} free scans a month as a guest. Sign in with Google for more free scans.`
+    );
+    assert.equal(
+      pricingIntro(),
+      `Start free with ${GUEST_SCANS_PER_MONTH} guest scans a month. Sign in with Google to get more free scans. Go Plus when you want unlimited scans.`
     );
     assert.equal(GUEST_SCANS_PER_MONTH, 3);
     assert.match(lead, /3 free scans/);
-    assert.match(lead, /few more free scans/);
+    assert.match(lead, /Sign in with Google/);
+    assert.match(lead, /more free scans/);
     assert.equal(/\b8\b/.test(lead), false);
     assert.equal(lead.includes("300"), false);
+    assert.equal(/\b8\b/.test(pricingIntro()), false);
+    assert.equal(pricingIntro().includes("300"), false);
   });
 
-  it("describes Plus as unlimited with generous fair-use and only the perks the product delivers", () => {
-    assert.equal(PLUS_PLAN_CARD, "Unlimited scans with generous fair-use.");
+  it("describes Plus as unlimited with generous fair use and only the perks the product delivers", () => {
+    assert.equal(PLUS_PLAN_CARD, `For when ${GUEST_SCANS_PER_MONTH} free scans a month isn't enough.`);
     assert.deepEqual([...PLUS_PLAN_POINTS], [...FORMA_PLUS_PERKS]);
+    assert.equal(PLUS_PLAN_POINTS.length, 3);
+    assert.equal(PLUS_RENEWAL, "Renews monthly. Cancel anytime in Profile.");
+    const card = [PLUS_PLAN_CARD, ...PLUS_PLAN_POINTS].join("\n");
+    assert.equal(card.match(/Unlimited scans/g)?.length, 1);
     const plus = [PLUS_PLAN_CARD, ...PLUS_PLAN_POINTS, PLUS_RENEWAL, pricingIntro()].join("\n");
-    assert.match(plus, /generous fair-use/);
+    assert.match(plus, /generous fair use/);
     assert.match(plus, /Cancel anytime/);
     assert.equal(/\b8\b/.test(plus), false);
     assert.equal(plus.includes("300"), false);
@@ -77,7 +88,7 @@ describe("public pricing copy", () => {
     const label = getFormaPlusPriceLabel();
     const description = pricingMetaDescription(label);
     assert.match(description, /3 free scans/);
-    assert.match(description, /few more free scans/);
+    assert.match(description, /more free scans/);
     assert.match(description, /generous fair-use/);
     assert.match(description, /Cancel anytime/);
     assert.equal(description.includes(label), true);
@@ -97,7 +108,7 @@ describe("public pricing copy", () => {
 
   it("points the primary action at a free scan and the secondary action at upgrade", () => {
     assert.equal(PRIMARY_SCAN_CTA, "Start a free scan");
-    assert.equal(SECONDARY_UPGRADE_CTA, "Upgrade");
+    assert.equal(SECONDARY_UPGRADE_CTA, "Upgrade to Forma Plus");
     const plans = source("src/components/pricing-plans.tsx");
     assert.match(plans, /useFormaPlusCheckout/);
     assert.match(plans, /getFormaPlusPriceLabel/);
@@ -125,6 +136,10 @@ describe("public pricing copy", () => {
 
   it("links pricing from the header, footer, landing section, and metadata", () => {
     assert.match(source("src/components/marketing-header.tsx"), /href: "\/pricing"/);
+    assert.match(
+      source("src/components/marketing-header.tsx"),
+      /inline-flex min-h-11 items-center justify-center[\s\S]*Scan free/
+    );
     assert.match(source("src/components/site-footer.tsx"), /href: "\/pricing"/);
     assert.match(source("src/app/page.tsx"), /id="pricing"/);
     assert.match(source("src/app/page.tsx"), /<PricingPlans/);

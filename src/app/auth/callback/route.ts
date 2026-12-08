@@ -1,13 +1,13 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { safeSameOriginPath } from "@/lib/plus-checkout";
 import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/home";
-  const safeNext = next.startsWith("/") ? next : "/home";
   const origin = request.nextUrl.origin;
+  const safeNext = safeSameOriginPath(searchParams.get("next"), "/home", origin);
 
   if (!isSupabaseConfigured()) {
     return NextResponse.redirect(`${origin}/profile?auth=unconfigured`);

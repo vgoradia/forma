@@ -163,7 +163,15 @@ describe("launch claims", () => {
   });
 
   it("lists only Plus perks the product delivers beyond the free scan", () => {
-    assert.deepEqual([...FORMA_PLUS_PERKS], ["Unlimited scans (fair use)", "Cancel anytime"]);
+    assert.deepEqual(
+      [...FORMA_PLUS_PERKS],
+      [
+        "Unlimited scans (generous fair use)",
+        "Every verdict comes with prices and secondhand options",
+        "Cancel anytime from Profile",
+      ]
+    );
+    assert.equal(/\bdupe/i.test(FORMA_PLUS_PERKS.join("\n")), false);
     const cta = source("src/components/forma-plus-cta.tsx");
     assert.equal(cta.includes("Dupes and alternatives"), false);
     assert.equal(cta.includes("Saved verdicts across devices"), false);

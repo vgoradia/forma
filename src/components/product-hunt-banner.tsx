@@ -4,11 +4,12 @@ import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useSyncExternalStore } from "react";
 import { X } from "lucide-react";
+import { useScanQuota } from "@/hooks/use-scan-quota";
 import {
-  PRODUCT_HUNT_WELCOME,
   dismissProductHuntBanner,
   isAppShellPath,
   notifyProductHuntBanner,
+  productHuntBannerCopy,
   productHuntBannerVisible,
   rememberProductHuntVisit,
   safeSessionStore,
@@ -34,6 +35,19 @@ export function ProductHuntBanner() {
   if (!visible) return null;
 
   return (
+    <ProductHuntBannerBar pathname={pathname} />
+  );
+}
+
+function ProductHuntBannerBar({ pathname }: { pathname: string }) {
+  const quota = useScanQuota();
+  const copy = productHuntBannerCopy({
+    isGuest: quota.isGuest,
+    remaining: quota.remaining,
+    quotaLoading: quota.loading,
+  });
+
+  return (
     <aside
       aria-label="Product Hunt welcome"
       className="border-b border-indigo-700 bg-indigo-600 text-white"
@@ -45,10 +59,10 @@ export function ProductHuntBanner() {
         )}
       >
         <Link
-          href="/scan"
+          href={copy.href}
           className="min-w-0 flex-1 py-2 text-sm font-medium leading-snug underline-offset-2 hover:underline"
         >
-          {PRODUCT_HUNT_WELCOME}
+          {copy.message}
         </Link>
         <button
           type="button"
