@@ -9,18 +9,11 @@ import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 
 const description = pricingMetaDescription(getFormaPlusPriceLabel());
 
-export const metadata: Metadata = {
-  ...pageMetadata({
-    path: "/pricing",
-    title: "Pricing — Forma",
-    description,
-  }),
-  twitter: {
-    card: "summary_large_image",
-    title: "Pricing — Forma",
-    description,
-  },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/pricing",
+  title: "Pricing — Forma",
+  description,
+});
 
 export default function PricingPage() {
   return (
