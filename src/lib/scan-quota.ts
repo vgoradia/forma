@@ -108,14 +108,14 @@ export function displayScanQuota(
 }
 
 /**
- * Short remaining-scan line. Returns null at zero and whenever the count would
- * print the signed-in cap (the digit 8). Callers should say "more free scans"
- * instead of that cap.
+ * Short remaining-scan line. Only the last three scans are announced, for
+ * guests and signed-in free users alike, so a higher count cannot reveal the
+ * signed-in cap. Returns null at zero and above that threshold.
  */
 export function remainingScanLabel(remaining: number): string | null {
   if (!Number.isFinite(remaining) || remaining <= 0) return null;
   const count = Math.floor(remaining);
-  if (String(count).includes("8")) return null;
+  if (count > 3) return null;
   if (count === 1) return "1 free scan left";
   return `${count} free scans left`;
 }
