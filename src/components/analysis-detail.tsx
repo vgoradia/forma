@@ -233,11 +233,11 @@ export function AnalysisDetail({
         <LogoMark size="sm" className="lg:hidden" />
         <Link
           href="/profile"
-          className="h-9 w-9 overflow-hidden rounded-full bg-gradient-to-br from-violet-200 to-indigo-300 lg:hidden"
+          className="-m-1 flex h-11 w-11 items-center justify-center rounded-full lg:hidden"
         >
-          <div className="flex h-full w-full items-center justify-center text-[10px] font-semibold text-indigo-700">
+          <span className="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-gradient-to-br from-violet-200 to-indigo-300 text-[10px] font-semibold text-indigo-700">
             {GUEST_INITIALS}
-          </div>
+          </span>
         </Link>
         <div className="hidden lg:block lg:flex-1" />
       </div>

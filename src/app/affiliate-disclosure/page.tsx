@@ -46,7 +46,7 @@ export default function AffiliateDisclosurePage() {
       <LegalSection title="Contact">
         <p>
           Questions:{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-forma-primary">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="tap-text text-forma-primary">
             {CONTACT_EMAIL}
           </a>
         </p>

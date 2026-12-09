@@ -117,7 +117,7 @@ export default function AboutPage() {
             <p className="text-sm leading-relaxed text-forma-muted">
               Forma was designed, built, and shipped end-to-end as a solo project — from product
               vision and UI to AI pipelines, live price integration, and production deployment at{" "}
-              <a href={appUrl} className="font-medium text-forma-primary hover:underline">
+              <a href={appUrl} className="tap-text font-medium text-forma-primary hover:underline">
                 shopwithforma.com
               </a>
               .
@@ -150,11 +150,11 @@ export default function AboutPage() {
         </div>
 
         <p className="mt-8 text-center text-xs text-forma-muted">
-          <Link href="/" className="hover:text-gray-700">
+          <Link href="/" className="tap-text hover:text-gray-700">
             ← Back to home
           </Link>
           {" · "}
-          <Link href="/analysis/demo" className="hover:text-gray-700">
+          <Link href="/analysis/demo" className="tap-text hover:text-gray-700">
             View demo
           </Link>
         </p>
