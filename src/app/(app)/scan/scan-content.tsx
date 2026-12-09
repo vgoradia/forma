@@ -1,23 +1,28 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { GoogleSignInButton } from "@/components/auth-ui";
 import { UploadZone } from "@/components/upload-zone";
 import type { ProductAnalysis } from "@/lib/types";
 import { completeOnboarding, saveScan } from "@/lib/storage";
 import { sanitizeProductAnalysis } from "@/lib/scan-validation";
 import { PageContainer } from "@/components/page-container";
 import { trackEvent } from "@/lib/analytics";
+import { recordScanUsage, requestScanQuotaRefresh } from "@/lib/scan-quota";
+import { clearScanDraft, type ScanDraft } from "@/lib/scan-draft";
 import {
-  FREE_LIMIT_MESSAGE,
-  GUEST_LIMIT_MESSAGE,
-  recordScanUsage,
-  requestScanQuotaRefresh,
-} from "@/lib/scan-quota";
+  friendlyAnalyzeError,
+  limitKindFromFailure,
+  readAnalyzeFailure,
+  scanReturnPath,
+  visibleLimitKind,
+  type QuotaPreview,
+  type ScanLimitKind,
+} from "@/lib/scan-limit";
 import { pushScanToCloud } from "@/lib/scans-cloud";
+import { ScanLimitPanel } from "@/components/scan-limit-panel";
 import { ScanQuotaBanner } from "@/components/scan-quota-banner";
 import { useScanQuota } from "@/hooks/use-scan-quota";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
@@ -29,19 +34,46 @@ const LOADING_STEPS = [
   "Summarizing reviews...",
 ];
 
-export function ScanContent() {
+export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPreview | null }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const initialMode = searchParams.get("mode");
   const initialQuery = searchParams.get("q") ?? "";
+  const initialLink = searchParams.get("url") ?? "";
+  const modeParam = searchParams.get("mode");
+  const initialMode =
+    modeParam === "link" || (initialLink && modeParam !== "upload" && modeParam !== "search")
+      ? "link"
+      : modeParam === "upload"
+        ? "upload"
+        : modeParam === "search" || initialQuery
+          ? "search"
+          : undefined;
 
   const [isLoading, setIsLoading] = useState(false);
   const [loadingStep, setLoadingStep] = useState(0);
   const [error, setError] = useState<string | null>(null);
-  const [needsSignIn, setNeedsSignIn] = useState(false);
-  const { plan } = useSubscriptionPlan();
+  const [serverLimit, setServerLimit] = useState<ScanLimitKind | null>(null);
+  const [returnTo, setReturnTo] = useState("/scan");
+  const [pinLimit, setPinLimit] = useState(false);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const trackedLimit = useRef<ScanLimitKind | null>(null);
+  const { plan, loading: planLoading } = useSubscriptionPlan();
   const quota = useScanQuota();
   const isPlus = plan === "plus";
+
+  const blockedKind = visibleLimitKind({
+    isPlus,
+    planLoading,
+    quotaLoading: quota.loading,
+    isGuest: quota.isGuest,
+    remaining: quota.remaining,
+    serverLimit,
+    preview: quotaPreview,
+  });
+
+  const onDraftChange = useCallback((draft: ScanDraft) => {
+    setReturnTo(scanReturnPath(draft));
+  }, []);
 
   useEffect(() => {
     completeOnboarding();
@@ -55,24 +87,43 @@ export function ScanContent() {
     return () => clearInterval(interval);
   }, [isLoading]);
 
+  useEffect(() => {
+    if (!pinLimit || !blockedKind) return;
+    panelRef.current?.scrollIntoView({ block: "start" });
+    panelRef.current?.focus();
+  }, [pinLimit, blockedKind]);
+
+  useEffect(() => {
+    if (!blockedKind || blockedKind === "fair_use" || quotaPreview) return;
+    if (trackedLimit.current === blockedKind) return;
+    trackedLimit.current = blockedKind;
+    trackEvent(blockedKind === "guest" ? "guest_limit_reached" : "scan_limit_reached");
+  }, [blockedKind, quotaPreview]);
+
+  const showLimit = (kind: ScanLimitKind) => {
+    setServerLimit(kind);
+    setError(null);
+    setPinLimit(true);
+  };
+
   const handleAnalyze = async (formData: FormData, meta?: { imagePreview?: string }) => {
-    if (!isPlus && !quota.loading && quota.remaining <= 0) {
-      if (quota.isGuest) {
-        trackEvent("guest_limit_reached");
-        setNeedsSignIn(true);
-        setError(GUEST_LIMIT_MESSAGE);
-      } else {
-        trackEvent("scan_limit_reached");
-        setNeedsSignIn(false);
-        setError(FREE_LIMIT_MESSAGE);
-      }
+    const blocked = visibleLimitKind({
+      isPlus,
+      planLoading,
+      quotaLoading: quota.loading,
+      isGuest: quota.isGuest,
+      remaining: quota.remaining,
+      serverLimit,
+      preview: quotaPreview,
+    });
+    if (blocked === "guest" || blocked === "free" || blocked === "fair_use") {
+      showLimit(blocked);
       return;
     }
 
     setIsLoading(true);
     setLoadingStep(0);
     setError(null);
-    setNeedsSignIn(false);
 
     const source = formData.has("image") ? "upload" : formData.has("url") ? "link" : "search";
     trackEvent("scan_started", { source });
@@ -88,18 +139,15 @@ export function ScanContent() {
       });
 
       if (!res.ok) {
-        const data = (await res.json().catch(() => ({}))) as {
-          error?: string;
-          code?: string;
-        };
+        const failure = readAnalyzeFailure(await res.json().catch(() => null));
+        const kind = limitKindFromFailure(res.status, failure);
         requestScanQuotaRefresh();
-        if (data.code === "guest_limit_reached") {
-          trackEvent("guest_limit_reached");
-          setNeedsSignIn(true);
-        } else if (res.status === 402 || data.code === "scan_limit_reached") {
-          trackEvent("scan_limit_reached");
+        if (kind) {
+          showLimit(kind);
+          return;
         }
-        throw new Error(data.error ?? "Analysis failed");
+        setError(friendlyAnalyzeError(failure));
+        return;
       }
 
       const data: ProductAnalysis = await res.json();
@@ -135,13 +183,14 @@ export function ScanContent() {
 
       recordScanUsage(isPlus);
       trackEvent("scan_completed", { source, product: data.identifiedProduct.brand });
+      clearScanDraft();
 
       router.push(`/analysis/${data.id}`);
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") {
         setError("Analysis timed out. Try a smaller image or use Describe instead.");
       } else {
-        setError(err instanceof Error ? err.message : "Something went wrong. Please try again.");
+        setError("Something went wrong. Please try again.");
       }
     } finally {
       clearTimeout(timeout);
@@ -161,35 +210,34 @@ export function ScanContent() {
         </div>
       </div>
 
-      <ScanQuotaBanner className="mb-4" />
+      {blockedKind ? (
+        <div ref={panelRef} tabIndex={-1} className="mb-4 scroll-mt-4 outline-none">
+          <ScanLimitPanel kind={blockedKind} returnTo={returnTo} preserveInput />
+        </div>
+      ) : (
+        <ScanQuotaBanner className="mb-4" preview={quotaPreview} />
+      )}
 
       <UploadZone
         onAnalyze={handleAnalyze}
         isLoading={isLoading}
         loadingMessage={isLoading ? LOADING_STEPS[loadingStep] : undefined}
-        initialMode={
-          initialMode === "link" ? "link" : initialMode === "upload" ? "upload" : initialQuery ? "search" : undefined
-        }
+        initialMode={initialMode}
         initialQuery={initialQuery}
+        initialLink={initialLink}
+        hideSubmit={Boolean(blockedKind)}
+        onDraftChange={onDraftChange}
       />
 
       {error && (
         <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center">
           <p className="text-sm text-red-700">{error}</p>
-          {needsSignIn && (
-            <div className="mt-3 text-left">
-              <GoogleSignInButton redirectTo="/scan" label="Sign in with Google" />
-            </div>
-          )}
           <button
             type="button"
-            onClick={() => {
-              setError(null);
-              setNeedsSignIn(false);
-            }}
+            onClick={() => setError(null)}
             className="mt-2 text-xs font-semibold text-red-800 underline"
           >
-            Dismiss and try again
+            Dismiss
           </button>
         </div>
       )}

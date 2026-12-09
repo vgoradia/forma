@@ -26,6 +26,7 @@ const PUBLIC_COPY = [
   "src/components/analysis-detail.tsx",
   "src/components/forma-plus-cta.tsx",
   "src/components/scan-quota-banner.tsx",
+  "src/components/scan-limit-panel.tsx",
   "src/components/shared-verdict-view.tsx",
   "src/app/pricing/page.tsx",
   "src/components/pricing-plans.tsx",

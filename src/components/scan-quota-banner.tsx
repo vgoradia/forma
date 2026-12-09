@@ -1,67 +1,83 @@
 "use client";
 
-import Link from "next/link";
-import { GoogleSignInButton } from "@/components/auth-ui";
+import { ScanLimitPanel } from "@/components/scan-limit-panel";
+import { useFormaPlusCheckout } from "@/hooks/use-forma-plus-checkout";
 import { useScanQuota } from "@/hooks/use-scan-quota";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
-import { trackEvent } from "@/lib/analytics";
+import { remainingScanLabel } from "@/lib/scan-quota";
+import type { QuotaPreview } from "@/lib/scan-limit";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import { cn } from "@/lib/utils";
 
 export function ScanQuotaBanner({
   className,
   showUpgradeLink = true,
+  showActions = true,
+  preview = null,
 }: {
   className?: string;
   showUpgradeLink?: boolean;
+  showActions?: boolean;
+  preview?: QuotaPreview | null;
 }) {
   const { plan, loading: planLoading } = useSubscriptionPlan();
   const quota = useScanQuota();
+  const checkout = useFormaPlusCheckout();
 
-  if (planLoading || quota.loading || plan === "plus") return null;
+  const remaining = preview ? preview.remaining : quota.remaining;
+  const isGuest = preview ? preview.audience === "guest" : quota.isGuest;
+  const loading = preview ? false : planLoading || quota.loading;
 
-  const { remaining, limit, isGuest } = quota;
-  const atLimit = remaining === 0;
+  if (loading || (!preview && plan === "plus")) return null;
+
+  const atLimit = remaining <= 0;
+  const label = remainingScanLabel(remaining);
+  if (!atLimit && !label) return null;
+
+  if (atLimit) {
+    if (!showActions) {
+      return (
+        <div className={cn("rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm", className)}>
+          <p className="font-medium text-gray-900">
+            {isGuest ? "You've used your guest scans this month" : "You've used your free scans this month"}
+          </p>
+          <p className="mt-0.5 text-xs text-forma-muted">
+            {isGuest
+              ? "Sign in with Google for more free scans."
+              : "Forma Plus is unlimited scans with generous fair use. Cancel anytime."}
+          </p>
+        </div>
+      );
+    }
+
+    return (
+      <ScanLimitPanel
+        kind={isGuest ? "guest" : "free"}
+        returnTo="/scan"
+        className={className}
+      />
+    );
+  }
+
   const price = getFormaPlusPriceLabel();
 
   return (
-    <div
-      className={cn(
-        "rounded-2xl border px-4 py-3 text-sm",
-        atLimit
-          ? "border-amber-200 bg-amber-50 text-amber-950"
-          : "border-forma-border bg-white text-gray-700",
-        className
-      )}
-    >
-      <p className="font-medium text-gray-900">
-        {atLimit
-          ? isGuest
-            ? "You've used your guest scans this month"
-            : "You've used your free scans this month"
-          : `${remaining} of ${limit} free scans left this month`}
-      </p>
+    <div className={cn("rounded-2xl border border-forma-border bg-white px-4 py-3 text-sm text-gray-700", className)}>
+      <p className="font-medium text-gray-900">{label}</p>
       <p className="mt-0.5 text-xs text-forma-muted">
-        {atLimit
-          ? isGuest
-            ? "Sign in with Google for more free scans."
-            : "Upgrade for unlimited verdicts, or come back next month."
+        {isGuest && remaining === 1
+          ? "Sign in with Google when you want more free scans."
           : "Each scan gives you a buy / wait / skip verdict with prices and dupes."}
       </p>
-      {atLimit && isGuest ? (
-        <div className="mt-3">
-          <GoogleSignInButton redirectTo="/scan" label="Sign in with Google" />
-        </div>
-      ) : (
-        showUpgradeLink && (
-          <Link
-            href="/profile#forma-plus"
-            onClick={() => trackEvent("upgrade_clicked", { source: "quota_banner" })}
-            className="mt-2 inline-block text-xs font-semibold text-forma-primary hover:underline"
-          >
-            {atLimit ? `Get Forma Plus · ${price}` : `Go unlimited with Forma Plus · ${price} →`}
-          </Link>
-        )
+      {showUpgradeLink && !isGuest && (
+        <button
+          type="button"
+          onClick={() => void checkout.startCheckout()}
+          disabled={checkout.pending}
+          className="mt-2 text-left text-xs font-semibold text-forma-primary hover:underline disabled:opacity-60"
+        >
+          {checkout.pending ? "Redirecting…" : `Go unlimited with Forma Plus · ${price} →`}
+        </button>
       )}
     </div>
   );

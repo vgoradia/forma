@@ -31,6 +31,9 @@ import { getPrefs, isBookmarked, toggleBookmark } from "@/lib/storage";
 import { subscribeStorage } from "@/lib/storage-events";
 import { trackEvent } from "@/lib/analytics";
 import { FormaPlusAnalysisUpsell } from "@/components/forma-plus-cta";
+import { ScanQuotaBanner } from "@/components/scan-quota-banner";
+import { useScanQuota } from "@/hooks/use-scan-quota";
+import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
 import { EmailSignupForm } from "@/components/email-signup-form";
 import { AffiliateLinkNote } from "@/components/affiliate-link-note";
 import { requestPublicShare } from "@/lib/shared-verdict";
@@ -193,6 +196,9 @@ export function AnalysisDetail({
     }
   };
 
+  const quota = useScanQuota();
+  const { plan, loading: planLoading } = useSubscriptionPlan();
+  const atScanLimit = !planLoading && !quota.loading && plan !== "plus" && quota.remaining <= 0;
   const reviewSignal = publicReviewSignal(analysis.reviewSummary);
   const retailerCountLabel = `${priceRows.length} ${priceRows.length === 1 ? "retailer" : "retailers"} compared`;
   const alternativeCountLabel = `${alternatives.length} ${alternatives.length === 1 ? "alternative" : "alternatives"}`;
@@ -297,6 +303,8 @@ export function AnalysisDetail({
           <p className="mt-2 text-center text-xs font-medium text-forma-primary lg:text-left">{shareMessage}</p>
         )}
       </div>
+
+      <ScanQuotaBanner className="mb-4" showUpgradeLink={false} />
 
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
         <Link
@@ -571,7 +579,7 @@ export function AnalysisDetail({
         <EmailSignupForm source="scan" className="mb-4" />
       )}
 
-      {scanId && <FormaPlusAnalysisUpsell className="mt-6" />}
+      {scanId && !atScanLimit && <FormaPlusAnalysisUpsell className="mt-6" />}
     </PageContainer>
   );
 }

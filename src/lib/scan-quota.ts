@@ -18,7 +18,7 @@ export const GUEST_LIMIT_MESSAGE =
   "You've used your guest scans this month. Sign in with Google for more free scans.";
 
 export const FREE_LIMIT_MESSAGE =
-  "You've used all free scans this month. Upgrade to Forma Plus on Profile for unlimited verdicts.";
+  "You've used your free scans this month. Forma Plus is unlimited scans with generous fair use. Cancel anytime.";
 
 export const FAIR_USE_LIMIT_MESSAGE =
   "You've reached this month's fair-use limit for Forma Plus. It resets next month.";
@@ -105,6 +105,19 @@ export function displayScanQuota(
     remaining: local.remaining,
     enforced: false as const,
   };
+}
+
+/**
+ * Short remaining-scan line. Returns null at zero and whenever the count would
+ * print the signed-in cap (the digit 8). Callers should say "more free scans"
+ * instead of that cap.
+ */
+export function remainingScanLabel(remaining: number): string | null {
+  if (!Number.isFinite(remaining) || remaining <= 0) return null;
+  const count = Math.floor(remaining);
+  if (String(count).includes("8")) return null;
+  if (count === 1) return "1 free scan left";
+  return `${count} free scans left`;
 }
 
 export function canStartScan(
