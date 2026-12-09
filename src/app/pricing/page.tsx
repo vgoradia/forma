@@ -37,7 +37,7 @@ export default function PricingPage() {
           </ul>
           <p className="mt-4 text-sm text-forma-muted">
             Subscription terms are in the{" "}
-            <Link href="/terms" className="font-medium text-forma-primary hover:underline">
+            <Link href="/terms" className="tap-text font-medium text-forma-primary hover:underline">
               Terms of Service
             </Link>
             .

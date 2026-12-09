@@ -65,7 +65,7 @@ export default function TermsPage() {
         <p>
           Some retailer and buy links are affiliate links. We may earn a commission if you buy through them. A
           commission does not change your price or your verdict. Details are on the{" "}
-          <Link href="/affiliate-disclosure" className="text-forma-primary">
+          <Link href="/affiliate-disclosure" className="tap-text text-forma-primary">
             affiliate disclosure
           </Link>
           .
@@ -108,7 +108,7 @@ export default function TermsPage() {
       <LegalSection title="Contact">
         <p>
           Questions about these terms:{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-forma-primary">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="tap-text text-forma-primary">
             {CONTACT_EMAIL}
           </a>
         </p>

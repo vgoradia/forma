@@ -107,7 +107,7 @@ export default function PrivacyPage() {
       <LegalSection title="Deleting your account">
         <p>
           Email{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-forma-primary">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="tap-text text-forma-primary">
             {CONTACT_EMAIL}
           </a>{" "}
           and ask us to delete your account. We delete the account and the personal information we hold for it within
@@ -133,7 +133,7 @@ export default function PrivacyPage() {
       <LegalSection title="Affiliate links">
         <p>
           Some outbound retailer links are affiliate links. See the{" "}
-          <Link href="/affiliate-disclosure" className="text-forma-primary">
+          <Link href="/affiliate-disclosure" className="tap-text text-forma-primary">
             affiliate disclosure
           </Link>
           . A commission does not change your price.
@@ -143,7 +143,7 @@ export default function PrivacyPage() {
       <LegalSection title="Contact">
         <p>
           Privacy questions:{" "}
-          <a href={`mailto:${CONTACT_EMAIL}`} className="text-forma-primary">
+          <a href={`mailto:${CONTACT_EMAIL}`} className="tap-text text-forma-primary">
             {CONTACT_EMAIL}
           </a>
         </p>
