@@ -6,6 +6,7 @@ import { AuthProvider } from "@/components/auth-provider";
 import { CloudScanSync } from "@/components/cloud-scan-sync";
 import { ProductHuntBanner } from "@/components/product-hunt-banner";
 import { getAppUrl } from "@/lib/app-url";
+import { HOME_DESCRIPTION, HOME_TITLE, shareImage } from "@/lib/seo";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -23,10 +24,11 @@ const playfair = Playfair_Display({
   subsets: ["latin"],
 });
 
+const image = shareImage();
+
 export const metadata: Metadata = {
-  title: "Forma — Buy or skip before you checkout",
-  description:
-    "The buy-or-skip button for viral fashion. Screenshot a find, get prices, dupes, and a clear buy / wait / skip verdict.",
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
   metadataBase: new URL(getAppUrl()),
   applicationName: "Forma",
   icons: {
@@ -39,10 +41,11 @@ export const metadata: Metadata = {
   },
   keywords: ["buy or skip", "fashion dupes", "TikTok shopping", "price comparison", "Forma"],
   openGraph: {
-    title: "Forma — Buy or skip before you checkout",
-    description: "Screenshot viral fashion finds. Get prices, dupes, and a buy / wait / skip verdict.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
     type: "website",
     siteName: "Forma",
+    images: [image],
   },
   appleWebApp: {
     capable: true,
@@ -51,8 +54,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Forma — Buy or skip before you checkout",
-    description: "Screenshot viral fashion finds. Get prices, dupes, and a buy / wait / skip verdict.",
+    title: HOME_TITLE,
+    description: HOME_DESCRIPTION,
+    images: [image],
   },
 };
 

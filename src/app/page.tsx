@@ -6,9 +6,8 @@ import { PricingPlans } from "@/components/pricing-plans";
 import { ProductImage } from "@/components/product-image";
 import { SiteFooter } from "@/components/site-footer";
 import { EmailSignupForm } from "@/components/email-signup-form";
-import { absoluteUrl } from "@/lib/seo";
-import { getAppUrl } from "@/lib/app-url";
-import { formaPlusOfferAmount, pricingIntro } from "@/lib/pricing-copy";
+import { pricingIntro } from "@/lib/pricing-copy";
+import { HOME_DESCRIPTION, HOME_TITLE, homepageStructuredData, pageMetadata } from "@/lib/seo";
 import { GUEST_SCANS_PER_MONTH } from "@/lib/scan-quota";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import {
@@ -51,41 +50,15 @@ const proof = [
   { icon: CheckCircle2, label: "Buy / Wait / Skip", detail: "Clear AI verdict" },
 ];
 
-export const metadata: Metadata = {
-  alternates: { canonical: absoluteUrl("/") },
-  openGraph: { url: absoluteUrl("/") },
-};
+export const metadata: Metadata = pageMetadata({
+  path: "/",
+  title: HOME_TITLE,
+  description: HOME_DESCRIPTION,
+});
 
 export default function LandingPage() {
-  const appUrl = getAppUrl();
   const sample = sampleVerdictPreview();
-  const plusAmount = formaPlusOfferAmount(getFormaPlusPriceLabel());
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    name: "Forma",
-    url: appUrl,
-    description:
-      "Buy-or-skip for viral fashion. Scan a find and get prices, dupes, and a buy / wait / skip verdict.",
-    applicationCategory: "ShoppingApplication",
-    operatingSystem: "Web",
-    offers: [
-      {
-        "@type": "Offer",
-        price: "0",
-        priceCurrency: "USD",
-      },
-      ...(plusAmount
-        ? [
-            {
-              "@type": "Offer",
-              price: plusAmount,
-              priceCurrency: "USD",
-            },
-          ]
-        : []),
-    ],
-  };
+  const jsonLd = homepageStructuredData(getFormaPlusPriceLabel());
 
   return (
     <div className="min-h-screen bg-[#f9fafb]">
