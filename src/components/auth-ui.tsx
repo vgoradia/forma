@@ -32,10 +32,14 @@ export function GoogleSignInButton({
   redirectTo = "/home",
   className,
   label = "Continue with Google",
+  variant = "default",
+  onBeforeSignIn,
 }: {
   redirectTo?: string;
   className?: string;
   label?: string;
+  variant?: "default" | "primary";
+  onBeforeSignIn?: () => Promise<void> | void;
 }) {
   const { configured, signInWithGoogle } = useAuth();
   const [pending, setPending] = useState(false);
@@ -53,6 +57,7 @@ export function GoogleSignInButton({
     setPending(true);
     setError(null);
     try {
+      await onBeforeSignIn?.();
       await signInWithGoogle(redirectTo);
     } catch {
       setError("Could not start Google sign-in. Try again.");
@@ -66,10 +71,21 @@ export function GoogleSignInButton({
         type="button"
         onClick={() => void handleClick()}
         disabled={pending}
-        className="flex w-full items-center justify-center gap-3 rounded-2xl border border-forma-border bg-white px-4 py-3.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 disabled:opacity-60"
+        className={cn(
+          "flex h-auto w-full items-center justify-center gap-3 whitespace-normal rounded-2xl px-4 py-3.5 text-sm font-semibold shadow-sm transition disabled:opacity-60",
+          variant === "primary"
+            ? "bg-forma-primary py-4 text-base text-white hover:bg-forma-primary-dark"
+            : "border border-forma-border bg-white text-gray-800 hover:bg-gray-50"
+        )}
       >
-        {pending ? <Loader2 className="h-5 w-5 animate-spin text-forma-muted" /> : <GoogleIcon className="h-5 w-5" />}
-        {pending ? "Redirecting…" : label}
+        {pending ? (
+          <Loader2
+            className={cn("h-5 w-5 shrink-0 animate-spin", variant === "primary" ? "text-white" : "text-forma-muted")}
+          />
+        ) : (
+          <GoogleIcon className="h-5 w-5 shrink-0" />
+        )}
+        <span className="min-w-0 text-center leading-snug">{pending ? "Redirecting…" : label}</span>
       </button>
       {error && <p className="text-center text-xs text-red-600">{error}</p>}
     </div>

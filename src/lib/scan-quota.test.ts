@@ -1,5 +1,26 @@
 import { describe, expect, it } from "vitest";
-import { displayScanQuota, FREE_SCANS_PER_MONTH, GUEST_SCANS_PER_MONTH } from "./scan-quota";
+import {
+  displayScanQuota,
+  FREE_SCANS_PER_MONTH,
+  GUEST_SCANS_PER_MONTH,
+  remainingScanLabel,
+} from "./scan-quota";
+
+describe("remainingScanLabel", () => {
+  it("says how many free scans are left without printing the signed-in cap", () => {
+    expect(remainingScanLabel(1)).toBe("1 free scan left");
+    expect(remainingScanLabel(2)).toBe("2 free scans left");
+    expect(remainingScanLabel(3)).toBe("3 free scans left");
+    expect(remainingScanLabel(0)).toBeNull();
+    expect(remainingScanLabel(-1)).toBeNull();
+
+    for (let count = 0; count <= 40; count += 1) {
+      const label = remainingScanLabel(count);
+      expect(label?.includes("8") ?? false).toBe(false);
+    }
+    expect(remainingScanLabel(FREE_SCANS_PER_MONTH)).toBeNull();
+  });
+});
 
 describe("displayScanQuota", () => {
   it("uses server numbers only when the API says they are enforced", () => {

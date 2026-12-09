@@ -1,11 +1,35 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Upload, Link2, Search, ImageIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { compressImageFile, createStoragePreview, readFilePreview } from "@/lib/image";
+import {
+  MAX_SCAN_DRAFT_IMAGE_CHARS,
+  fileFromDraftImage,
+  preferKeptText,
+  getScanDraftSnapshot,
+  getServerScanDraftSnapshot,
+  queueScanDraftUpdate,
+  readScanDraft,
+  subscribeScanDraft,
+  type ScanDraft,
+  type ScanInputMode,
+} from "@/lib/scan-draft";
 
-type InputMode = "upload" | "link" | "search";
+type InputMode = ScanInputMode;
+
+function subscribeToClient() {
+  return () => {};
+}
+
+function clientIsReady() {
+  return true;
+}
+
+function serverIsNotReady() {
+  return false;
+}
 
 interface UploadZoneProps {
   onAnalyze: (data: FormData, meta?: { imagePreview?: string }) => void;
@@ -13,6 +37,9 @@ interface UploadZoneProps {
   loadingMessage?: string;
   initialMode?: InputMode;
   initialQuery?: string;
+  initialLink?: string;
+  hideSubmit?: boolean;
+  onDraftChange?: (draft: ScanDraft) => void;
 }
 
 export function UploadZone({
@@ -21,19 +48,86 @@ export function UploadZone({
   loadingMessage,
   initialMode,
   initialQuery = "",
+  initialLink = "",
+  hideSubmit = false,
+  onDraftChange,
 }: UploadZoneProps) {
   const [mode, setMode] = useState<InputMode>(initialMode ?? "upload");
   const [dragOver, setDragOver] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
-  const [link, setLink] = useState("");
+  const [link, setLink] = useState(initialLink);
   const [query, setQuery] = useState(initialQuery);
+  const [draftImage, setDraftImage] = useState<string | null>(null);
+  const [imageName, setImageName] = useState("scan.jpg");
   const [isPreparing, setIsPreparing] = useState(false);
+  const onDraftChangeRef = useRef(onDraftChange);
+  const storedDraft = useSyncExternalStore(subscribeScanDraft, getScanDraftSnapshot, getServerScanDraftSnapshot);
+  const clientReady = useSyncExternalStore(subscribeToClient, clientIsReady, serverIsNotReady);
+  const [appliedDraft, setAppliedDraft] = useState<ScanDraft | null>(null);
+
+  if (clientReady && storedDraft !== appliedDraft) {
+    setAppliedDraft(storedDraft);
+    if (storedDraft) {
+      if (!initialMode && storedDraft.mode !== mode) setMode(storedDraft.mode);
+      const nextQuery = preferKeptText(query, storedDraft.query);
+      if (nextQuery !== query) setQuery(nextQuery);
+      const nextLink = preferKeptText(link, storedDraft.link);
+      if (nextLink !== link) setLink(nextLink);
+      if (storedDraft.imageDataUrl && storedDraft.imageDataUrl !== draftImage) {
+        setPreview(storedDraft.imageDataUrl);
+        setDraftImage(storedDraft.imageDataUrl);
+        setImageName(storedDraft.imageName);
+        const restored = fileFromDraftImage(storedDraft.imageDataUrl, storedDraft.imageName);
+        if (restored) setSelectedFile(restored);
+      }
+    }
+  }
+
+  useEffect(() => {
+    onDraftChangeRef.current = onDraftChange;
+  }, [onDraftChange]);
+
+  useEffect(() => {
+    if (!clientReady) return;
+    const formIsBlank = !link.trim() && !query.trim() && !draftImage && !selectedFile;
+    if (formIsBlank && storedDraft && (storedDraft.link || storedDraft.query || storedDraft.imageDataUrl)) {
+      return;
+    }
+    const draft: ScanDraft = {
+      mode,
+      link,
+      query,
+      imageName,
+      imageDataUrl: draftImage,
+    };
+    const patch =
+      draftImage || !selectedFile
+        ? draft
+        : { mode, link, query, imageName };
+    void queueScanDraftUpdate(patch).then(() => {
+      onDraftChangeRef.current?.(readScanDraft() ?? draft);
+    });
+  }, [clientReady, mode, link, query, draftImage, imageName, selectedFile, storedDraft]);
 
   const handleFile = useCallback(async (file: File) => {
     if (!file.type.startsWith("image/")) return;
     setSelectedFile(file);
+    setImageName(file.name);
     setPreview(await readFilePreview(file));
+
+    const compressed = await compressImageFile(file);
+    let stored = await readFilePreview(compressed);
+    if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
+      stored = await createStoragePreview(stored, 960);
+    }
+    if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
+      stored = await createStoragePreview(stored, 480);
+    }
+    if (stored.startsWith("data:image/") && stored.length <= MAX_SCAN_DRAFT_IMAGE_CHARS) {
+      setDraftImage(stored);
+      setImageName(compressed.name);
+    }
   }, []);
 
   const handleDrop = useCallback(
@@ -47,6 +141,7 @@ export function UploadZone({
   );
 
   const handleSubmit = async () => {
+    if (hideSubmit) return;
     const formData = new FormData();
 
     if (mode === "upload" && selectedFile) {
@@ -76,6 +171,7 @@ export function UploadZone({
   const clearPreview = () => {
     setPreview(null);
     setSelectedFile(null);
+    setDraftImage(null);
   };
 
   const busy = isLoading || isPreparing;
@@ -166,8 +262,11 @@ export function UploadZone({
 
       {mode === "link" && (
         <div className="rounded-3xl border border-stone-200 bg-white p-8">
-          <label className="mb-2 block text-sm font-medium text-stone-700">Product URL</label>
+          <label htmlFor="product-url" className="mb-2 block text-sm font-medium text-stone-700">
+            Product URL
+          </label>
           <input
+            id="product-url"
             type="url"
             inputMode="url"
             autoCapitalize="none"
@@ -191,8 +290,11 @@ export function UploadZone({
 
       {mode === "search" && (
         <div className="rounded-3xl border border-stone-200 bg-white p-8">
-          <label className="mb-2 block text-sm font-medium text-stone-700">Describe the item</label>
+          <label htmlFor="product-query" className="mb-2 block text-sm font-medium text-stone-700">
+            Describe the item
+          </label>
           <textarea
+            id="product-query"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -208,6 +310,7 @@ export function UploadZone({
         </div>
       )}
 
+      {!hideSubmit && (
       <button
         type="button"
         onClick={() => void handleSubmit()}
@@ -236,6 +339,7 @@ export function UploadZone({
           "Get my verdict"
         )}
       </button>
+      )}
     </div>
   );
 }

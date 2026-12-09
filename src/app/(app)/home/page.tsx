@@ -82,8 +82,9 @@ export default function AppHomePage() {
   const lowest = lastScan?.analysis.lowestPrice;
   const productTitle = product ? formatProductTitle(product.brand, product.name) || product.category || "This item" : "";
   const atRetailer = lowest ? formatAtRetailer(resolveRetailerLabel(lowest.retailer, lowest.url)) : "";
+  const atLimit = !quota.loading && plan !== "plus" && quota.remaining <= 0;
   const showPlus =
-    plan !== "plus" && (scans.length > 0 || quota.remaining <= 2);
+    plan !== "plus" && !atLimit && !quota.isGuest && (scans.length > 0 || quota.remaining <= 2);
 
   return (
     <PageContainer>
