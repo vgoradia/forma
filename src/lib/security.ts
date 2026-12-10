@@ -1,9 +1,10 @@
 import { BlockList, isIP } from "node:net";
+import { IMAGE_UPLOAD_LIMIT_BYTES, messageForScanError } from "@/lib/scan-errors";
 
 const MAX_QUERY_LENGTH = 500;
 const MAX_URL_LENGTH = 2048;
 const MAX_REDIRECT_LENGTH = 16_384;
-const MAX_IMAGE_BYTES = 8 * 1024 * 1024;
+const MAX_IMAGE_BYTES = IMAGE_UPLOAD_LIMIT_BYTES;
 
 /**
  * Addresses the image proxy must never connect to. IPv4-mapped IPv6 is not
@@ -94,18 +95,18 @@ export function validateImageUpload(
   bytes: ArrayBuffer,
   mimeType: string
 ): string | null {
-  if (bytes.byteLength === 0) return "Image is empty";
+  if (bytes.byteLength === 0) return messageForScanError("image_empty");
   if (bytes.byteLength > MAX_IMAGE_BYTES) {
-    return "Image must be 8 MB or smaller";
+    return messageForScanError("image_too_large");
   }
 
   const normalizedMime = mimeType.toLowerCase().split(";")[0]?.trim() ?? "";
   if (!ALLOWED_IMAGE_MIMES.has(normalizedMime)) {
-    return "Unsupported image type";
+    return messageForScanError("image_unsupported");
   }
 
   if (!looksLikeImage(bytes, normalizedMime)) {
-    return "File does not look like a valid image";
+    return messageForScanError("image_invalid");
   }
 
   return null;
@@ -301,7 +302,16 @@ export function isAllowedProxyImageUrl(url: string, options?: { allowHttp?: bool
 
 export function sanitizeApiError(error: unknown, fallback = "Something went wrong"): string {
   if (process.env.NODE_ENV !== "production" && error instanceof Error) {
-    return error.message;
+    const message = error.message.trim();
+    if (
+      message &&
+      message.length <= 180 &&
+      !/sk-ant-|sk-[A-Za-z0-9_-]{10,}|api[_-]?key|bearer\s+[A-Za-z0-9._-]+|node_modules|\n\s*at\s+/i.test(
+        message
+      )
+    ) {
+      return message;
+    }
   }
   return fallback;
 }

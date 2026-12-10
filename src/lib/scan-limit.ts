@@ -1,4 +1,5 @@
 import { safeSameOriginPath } from "@/lib/plus-checkout";
+import { containsLeakedErrorText } from "@/lib/scan-errors";
 import {
   FAIR_USE_LIMIT_MESSAGE,
   FREE_LIMIT_MESSAGE,
@@ -81,6 +82,8 @@ export function friendlyAnalyzeError(failure: AnalyzeFailure): string {
   if (message.startsWith("{") || message.startsWith("[")) return GENERIC_ANALYZE_ERROR;
   if (/<\/?[a-z][\s\S]*>/i.test(message)) return GENERIC_ANALYZE_ERROR;
   if (/^[a-z0-9_]+$/.test(message) && message.includes("_")) return GENERIC_ANALYZE_ERROR;
+  if (containsLeakedErrorText(message)) return GENERIC_ANALYZE_ERROR;
+  if (/\b8\b/.test(message)) return GENERIC_ANALYZE_ERROR;
   return message;
 }
 

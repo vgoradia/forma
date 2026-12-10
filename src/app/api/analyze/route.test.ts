@@ -174,6 +174,12 @@ describe("POST /api/analyze", () => {
 
     const failed = await post({ query: "linen shirt" });
     expect(failed.status).toBe(500);
+    const failedBody = await failed.json();
+    expect(failedBody).toEqual({
+      error: "Something went wrong. Please try again.",
+      code: "unknown",
+    });
+    expect(JSON.stringify(failedBody)).not.toContain("model down");
     expect(usage.get(`user:user-1|${month}`)).toBe(7);
     expect(mocks.rpc).toHaveBeenCalledWith(
       "release_scan",
@@ -294,6 +300,7 @@ describe("POST /api/analyze", () => {
       expect(missing.status).toBe(503);
       await expect(missing.json()).resolves.toEqual({
         error: "Scans are temporarily unavailable. Try again in a minute.",
+        code: "scans_unavailable",
       });
 
       mocks.getSupabaseAdmin.mockReturnValue({ rpc: mocks.rpc });
@@ -309,6 +316,37 @@ describe("POST /api/analyze", () => {
       });
       expect(mocks.analyzeProduct).not.toHaveBeenCalled();
     });
+  });
+
+  it("returns JSON codes for provider and image failures without leaking secrets", async () => {
+    const secret = "sk-ant-api03-supersecretvalue";
+    mocks.analyzeProduct.mockRejectedValueOnce(
+      Object.assign(new Error(`overloaded ${secret}`), { status: 529, name: "APIError" })
+    );
+    const provider = await post({ query: "linen shirt" });
+    expect(provider.status).toBe(503);
+    const providerBody = await provider.json();
+    expect(providerBody).toEqual({
+      error: "The scan service hit a snag. Try again in a moment.",
+      code: "provider_unavailable",
+    });
+    expect(JSON.stringify(providerBody)).not.toContain(secret);
+    expect(JSON.stringify(providerBody)).not.toContain("stack");
+
+    mocks.analyzeProduct.mockRejectedValueOnce(new Error("Model timed out after 45000ms"));
+    const timeout = await post({ query: "linen shirt" });
+    expect(timeout.status).toBe(504);
+    await expect(timeout.json()).resolves.toMatchObject({ code: "provider_timeout" });
+
+    const image = await post({
+      image: Buffer.from("not-a-photo").toString("base64"),
+      mimeType: "text/plain",
+    });
+    expect(image.status).toBe(400);
+    const imageBody = await image.json();
+    expect(imageBody.code).toBe("image_unsupported");
+    expect(imageBody.error).not.toMatch(/\b8\b/);
+    expect(JSON.stringify(imageBody)).not.toContain("text/plain");
   });
 
   it("allows the scan in local dev when Supabase admin is missing", async () => {

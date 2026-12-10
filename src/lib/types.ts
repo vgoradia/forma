@@ -113,6 +113,8 @@ export interface ProductAnalysis {
   };
   matchedListingTitle?: string;
   pricesVerified?: boolean;
+  /** Live price search failed. The verdict is still the model's; prices are estimates. */
+  livePricesUnavailable?: boolean;
   analyzedAt: string;
 }
 

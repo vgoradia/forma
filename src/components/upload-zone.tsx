@@ -4,6 +4,13 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Upload, Link2, Search, ImageIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { compressImageFile, createStoragePreview, readFilePreview } from "@/lib/image";
+import { withTimeout } from "@/lib/resilience";
+import {
+  PREPARE_TIMEOUT_MS,
+  clientImageProblem,
+  imageExceedsUploadLimit,
+  type ScanErrorCode,
+} from "@/lib/scan-errors";
 import {
   MAX_SCAN_DRAFT_IMAGE_CHARS,
   fileFromDraftImage,
@@ -40,6 +47,8 @@ interface UploadZoneProps {
   initialLink?: string;
   hideSubmit?: boolean;
   onDraftChange?: (draft: ScanDraft) => void;
+  onInputError?: (code: ScanErrorCode) => void;
+  onBindSubmit?: (submit: () => void) => void;
 }
 
 export function UploadZone({
@@ -51,6 +60,8 @@ export function UploadZone({
   initialLink = "",
   hideSubmit = false,
   onDraftChange,
+  onInputError,
+  onBindSubmit,
 }: UploadZoneProps) {
   const [mode, setMode] = useState<InputMode>(initialMode ?? "upload");
   const [dragOver, setDragOver] = useState(false);
@@ -61,7 +72,9 @@ export function UploadZone({
   const [draftImage, setDraftImage] = useState<string | null>(null);
   const [imageName, setImageName] = useState("scan.jpg");
   const [isPreparing, setIsPreparing] = useState(false);
+  const [sendOriginal, setSendOriginal] = useState(false);
   const onDraftChangeRef = useRef(onDraftChange);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const storedDraft = useSyncExternalStore(subscribeScanDraft, getScanDraftSnapshot, getServerScanDraftSnapshot);
   const clientReady = useSyncExternalStore(subscribeToClient, clientIsReady, serverIsNotReady);
   const [appliedDraft, setAppliedDraft] = useState<ScanDraft | null>(null);
@@ -111,24 +124,39 @@ export function UploadZone({
   }, [clientReady, mode, link, query, draftImage, imageName, selectedFile, storedDraft]);
 
   const handleFile = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) return;
+    const problem = clientImageProblem({ type: file.type, name: file.name, size: file.size });
+    if (problem) {
+      onInputError?.(problem);
+      return;
+    }
     setSelectedFile(file);
     setImageName(file.name);
-    setPreview(await readFilePreview(file));
-
-    const compressed = await compressImageFile(file);
-    let stored = await readFilePreview(compressed);
-    if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
-      stored = await createStoragePreview(stored, 960);
+    setPreview(null);
+    setDraftImage(null);
+    setSendOriginal(false);
+    try {
+      const compressed = await withTimeout(compressImageFile(file), PREPARE_TIMEOUT_MS, "Image");
+      let stored = await readFilePreview(compressed);
+      if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
+        stored = await withTimeout(createStoragePreview(stored, 960), PREPARE_TIMEOUT_MS, "Preview");
+      }
+      if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
+        stored = await withTimeout(createStoragePreview(stored, 480), PREPARE_TIMEOUT_MS, "Preview");
+      }
+      if (stored.startsWith("data:image/") && stored.length <= MAX_SCAN_DRAFT_IMAGE_CHARS) {
+        setDraftImage(stored);
+        setPreview(stored);
+        setImageName(compressed.name);
+      } else {
+        setSendOriginal(true);
+      }
+    } catch {
+      // Chrome cannot decode HEIC. Keep the original file and let the server read it.
+      setPreview(null);
+      setDraftImage(null);
+      setSendOriginal(true);
     }
-    if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
-      stored = await createStoragePreview(stored, 480);
-    }
-    if (stored.startsWith("data:image/") && stored.length <= MAX_SCAN_DRAFT_IMAGE_CHARS) {
-      setDraftImage(stored);
-      setImageName(compressed.name);
-    }
-  }, []);
+  }, [onInputError]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -140,16 +168,40 @@ export function UploadZone({
     [handleFile]
   );
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
     if (hideSubmit) return;
     const formData = new FormData();
+
+    if (mode === "upload" && !selectedFile) {
+      fileInputRef.current?.click();
+      return;
+    }
 
     if (mode === "upload" && selectedFile) {
       setIsPreparing(true);
       try {
-        const compressed = await compressImageFile(selectedFile);
-        formData.append("image", compressed, compressed.name);
-        const storagePreview = preview ? await createStoragePreview(preview) : undefined;
+        let upload = selectedFile;
+        if (!sendOriginal) {
+          try {
+            const compressed = await withTimeout(compressImageFile(selectedFile), PREPARE_TIMEOUT_MS, "Image");
+            upload = compressed;
+          } catch {
+            upload = selectedFile;
+          }
+        }
+        if (imageExceedsUploadLimit(upload.size)) {
+          onInputError?.("image_too_large");
+          return;
+        }
+        formData.append("image", upload, upload.name);
+        let storagePreview: string | undefined;
+        if (preview) {
+          try {
+            storagePreview = await withTimeout(createStoragePreview(preview), PREPARE_TIMEOUT_MS, "Preview");
+          } catch {
+            storagePreview = undefined;
+          }
+        }
         onAnalyze(formData, { imagePreview: storagePreview });
       } finally {
         setIsPreparing(false);
@@ -161,7 +213,13 @@ export function UploadZone({
       formData.append("query", query.trim());
       onAnalyze(formData);
     }
-  };
+  }, [hideSubmit, link, mode, onAnalyze, onInputError, preview, query, selectedFile, sendOriginal]);
+
+  useEffect(() => {
+    onBindSubmit?.(() => {
+      void handleSubmit();
+    });
+  }, [handleSubmit, onBindSubmit]);
 
   const canSubmit =
     (mode === "upload" && selectedFile) ||
@@ -172,6 +230,7 @@ export function UploadZone({
     setPreview(null);
     setSelectedFile(null);
     setDraftImage(null);
+    setSendOriginal(false);
   };
 
   const busy = isLoading || isPreparing;
@@ -215,7 +274,7 @@ export function UploadZone({
             dragOver
               ? "border-stone-400 bg-stone-50"
               : "border-stone-200 bg-white hover:border-stone-300",
-            preview && "border-solid p-2"
+            (preview || selectedFile) && "border-solid p-2"
           )}
         >
           {preview ? (
@@ -231,6 +290,21 @@ export function UploadZone({
                 <X className="h-4 w-4 text-stone-600" aria-hidden="true" />
               </button>
             </>
+          ) : selectedFile ? (
+            <div className="flex flex-col items-center px-6 py-10 text-center">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100">
+                <ImageIcon className="h-8 w-8 text-stone-400" aria-hidden="true" />
+              </div>
+              <p className="max-w-full truncate text-sm font-medium text-stone-800">{imageName}</p>
+              <button
+                type="button"
+                onClick={clearPreview}
+                aria-label="Remove image"
+                className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-stone-600"
+              >
+                Remove
+              </button>
+            </div>
           ) : (
             <>
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100">
@@ -245,12 +319,14 @@ export function UploadZone({
               <label className="cursor-pointer rounded-full bg-forma-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-forma-primary-dark">
                 Choose file
                 <input
+                  ref={fileInputRef}
                   type="file"
                   accept="image/*"
                   capture="environment"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = "";
                     if (file) void handleFile(file);
                   }}
                 />

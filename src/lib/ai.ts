@@ -17,6 +17,8 @@ import {
   normalizePriceTrend,
 } from "./price-estimates";
 import { normalizeRingScores } from "./ring-scores";
+import { withTimeout } from "./resilience";
+import { MODEL_TIMEOUT_MS, modelFailure, providerErrorLog } from "./scan-errors";
 import { recordTiming, runWithScanTiming, timeStage } from "./scan-timing";
 
 const ANTHROPIC_MODEL = "claude-haiku-4-5-20251001";
@@ -289,10 +291,7 @@ async function analyzeWithAnthropic(
     } catch (error) {
       lastError = error;
       if (attempt === 0) {
-        console.warn(
-          "Anthropic analysis attempt failed, retrying once:",
-          error instanceof Error ? error.message : "analysis failed"
-        );
+        console.warn("Anthropic analysis attempt failed, retrying once:", providerErrorLog(error));
       }
     }
   }
@@ -334,6 +333,7 @@ async function analyzeWithOpenAI(input: AnalyzeInput, apiKey: string): Promise<P
 }
 
 async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis> {
+  const started = performance.now();
   const apiKey = getApiKey();
   const prepared =
     input.type === "image"
@@ -358,20 +358,28 @@ async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis
         prepared.type === "text" ? prepared.query : prepared.type === "url" ? prepared.url : undefined;
       analysis = generateMockAnalysis(query);
     } else if (isAnthropicKey(apiKey)) {
-      const anthropic = await analyzeWithAnthropic(prepared, apiKey);
+      const anthropic = await withTimeout(
+        analyzeWithAnthropic(prepared, apiKey),
+        MODEL_TIMEOUT_MS,
+        "Model"
+      );
       analysis = anthropic.analysis;
       prefetch = anthropic.prefetch;
     } else {
-      analysis = await timeStage("model.openai", () => analyzeWithOpenAI(prepared, apiKey));
+      analysis = await withTimeout(
+        timeStage("model.openai", () => analyzeWithOpenAI(prepared, apiKey)),
+        MODEL_TIMEOUT_MS,
+        "Model"
+      );
     }
   } catch (error) {
-    console.error("Core analysis failed:", error instanceof Error ? error.message : "analysis failed");
-    throw new Error(
-      prepared.type === "image"
-        ? "We couldn't analyze that image. Try a clearer photo or describe the product instead."
-        : "We couldn't analyze that product right now. Please try again in a moment."
-    );
+    console.error("Core analysis failed:", providerErrorLog(error));
+    throw modelFailure(error, prepared.type);
   }
+
+  // A slow model that already produced a verdict should not be thrown away when the
+  // platform is about to stop the function. Live prices are best-effort after that.
+  if (performance.now() - started > 50_000) return analysis;
 
   return timeStage("enrich", () => enrichAnalysisLinks(analysis, prepared, prefetch));
 }
