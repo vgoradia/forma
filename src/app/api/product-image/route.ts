@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { checkRateLimit, denyRateLimit, getClientIp, MAX_IMAGE_LOOKUP_REQUESTS } from "@/lib/rate-limit";
 import { resolveProductImageUrl, resolveQueryImageUrl } from "@/lib/resolve-image";
-import { sanitizeApiError, validateTextQuery } from "@/lib/security";
+import { messageForScanError, toPublicScanError, validationErrorBody } from "@/lib/scan-errors";
+import { validateTextQuery } from "@/lib/security";
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
@@ -15,8 +16,25 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  let body: {
+    brand?: string;
+    name?: string;
+    colors?: string[];
+    category?: string;
+    query?: string;
+    retailer?: string;
+  };
   try {
-    const body = (await request.json()) as {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return NextResponse.json(
+      { error: messageForScanError("invalid_input"), code: "invalid_input" },
+      { status: 400 }
+    );
+  }
+
+  try {
+    const parsed = body as {
       brand?: string;
       name?: string;
       colors?: string[];
@@ -25,27 +43,27 @@ export async function POST(request: NextRequest) {
       retailer?: string;
     };
 
-    const brand = String(body.brand ?? "").slice(0, 120);
-    const name = String(body.name ?? "").slice(0, 200);
-    const category = String(body.category ?? "").slice(0, 80);
-    const retailer = body.retailer ? String(body.retailer).slice(0, 80) : undefined;
+    const brand = String(parsed.brand ?? "").slice(0, 120);
+    const name = String(parsed.name ?? "").slice(0, 200);
+    const category = String(parsed.category ?? "").slice(0, 80);
+    const retailer = parsed.retailer ? String(parsed.retailer).slice(0, 80) : undefined;
 
-    if (body.query) {
-      const queryError = validateTextQuery(body.query);
+    if (parsed.query) {
+      const queryError = validateTextQuery(parsed.query);
       if (queryError) {
-        return NextResponse.json({ error: queryError }, { status: 400 });
+        return NextResponse.json(validationErrorBody(queryError), { status: 400 });
       }
     }
 
     const product = {
       brand,
       name,
-      colors: Array.isArray(body.colors)
-        ? body.colors.map((c) => String(c).slice(0, 40)).slice(0, 8)
+      colors: Array.isArray(parsed.colors)
+        ? parsed.colors.map((c) => String(c).slice(0, 40)).slice(0, 8)
         : [],
       category,
       retailer,
-      query: body.query?.trim(),
+      query: parsed.query?.trim(),
     };
 
     const imageUrl =
@@ -59,10 +77,13 @@ export async function POST(request: NextRequest) {
 
     return NextResponse.json({ imageUrl });
   } catch (error) {
-    console.error("Product image lookup error:", error);
-    return NextResponse.json(
-      { error: sanitizeApiError(error, "Image lookup failed") },
-      { status: 500 }
-    );
+    console.error("Product image lookup error:", error instanceof Error ? error.name : "error");
+    const pub = toPublicScanError(error);
+    const body =
+      pub.body.code === "unknown"
+        ? { error: messageForScanError("search_unavailable"), code: "search_unavailable" as const }
+        : pub.body;
+    const status = pub.body.code === "unknown" ? 503 : pub.status;
+    return NextResponse.json(body, { status });
   }
 }

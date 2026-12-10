@@ -13,7 +13,12 @@ import { trackEvent } from "@/lib/analytics";
 import { recordScanUsage, requestScanQuotaRefresh } from "@/lib/scan-quota";
 import { clearScanDraft, type ScanDraft } from "@/lib/scan-draft";
 import {
-  friendlyAnalyzeError,
+  SCAN_CLIENT_TIMEOUT_MS,
+  clientScanFailure,
+  messageForScanError,
+  type ScanErrorCode,
+} from "@/lib/scan-errors";
+import {
   limitKindFromFailure,
   readAnalyzeFailure,
   scanReturnPath,
@@ -57,6 +62,10 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   const [pinLimit, setPinLimit] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const trackedLimit = useRef<ScanLimitKind | null>(null);
+  const submitRef = useRef<(() => void) | null>(null);
+  const bindSubmit = useCallback((submit: () => void) => {
+    submitRef.current = submit;
+  }, []);
   const { plan, loading: planLoading } = useSubscriptionPlan();
   const quota = useScanQuota();
   const isPlus = plan === "plus";
@@ -106,6 +115,10 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
     setPinLimit(true);
   };
 
+  const showScanError = (code: ScanErrorCode) => {
+    setError(messageForScanError(code));
+  };
+
   const handleAnalyze = async (formData: FormData, meta?: { imagePreview?: string }) => {
     const blocked = visibleLimitKind({
       isPlus,
@@ -129,14 +142,21 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
     trackEvent("scan_started", { source });
 
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 90000);
+    const timeout = setTimeout(() => controller.abort(), SCAN_CLIENT_TIMEOUT_MS);
 
+    let res: Response | null = null;
     try {
-      const res = await fetch("/api/analyze", {
-        method: "POST",
-        body: formData,
-        signal: controller.signal,
-      });
+      try {
+        res = await fetch("/api/analyze", {
+          method: "POST",
+          body: formData,
+          signal: controller.signal,
+        });
+      } catch (err) {
+        setError(clientScanFailure({ thrown: err, phase: "request" }).message);
+        return;
+      }
+      if (!res) return;
 
       if (!res.ok) {
         const failure = readAnalyzeFailure(await res.json().catch(() => null));
@@ -146,7 +166,7 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
           showLimit(kind);
           return;
         }
-        setError(friendlyAnalyzeError(failure));
+        setError(clientScanFailure({ status: res.status, failure }).message);
         return;
       }
 
@@ -187,11 +207,7 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
 
       router.push(`/analysis/${data.id}`);
     } catch (err) {
-      if (err instanceof Error && err.name === "AbortError") {
-        setError("Analysis timed out. Try a smaller image or use Describe instead.");
-      } else {
-        setError("Something went wrong. Please try again.");
-      }
+      setError(clientScanFailure({ thrown: err, phase: "response", status: res?.status }).message);
     } finally {
       clearTimeout(timeout);
       setIsLoading(false);
@@ -227,17 +243,19 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
         initialLink={initialLink}
         hideSubmit={Boolean(blockedKind)}
         onDraftChange={onDraftChange}
+        onInputError={showScanError}
+        onBindSubmit={bindSubmit}
       />
 
       {error && (
-        <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center">
+        <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center">
           <p className="text-sm text-red-700">{error}</p>
           <button
             type="button"
-            onClick={() => setError(null)}
-            className="mt-2 text-xs font-semibold text-red-800 underline"
+            onClick={() => submitRef.current?.()}
+            className="mt-3 inline-flex min-h-11 items-center justify-center rounded-xl bg-forma-primary px-4 py-2 text-sm font-semibold text-white"
           >
-            Dismiss
+            Try again
           </button>
         </div>
       )}

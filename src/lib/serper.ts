@@ -56,6 +56,11 @@ const SERPER_SUCCESS_TTL_MS = 120_000;
 const SERPER_FAILURE_TTL_MS = 10_000;
 const SERPER_CACHE_LIMIT = 200;
 
+type SerperOutcome<T> = {
+  data: T | null;
+  unavailable: boolean;
+};
+
 type SerperCacheEntry = {
   expires: number;
   promise: Promise<unknown>;
@@ -72,7 +77,7 @@ function serperCacheKey(endpoint: string, body: object): string {
   return `${endpoint}|${String(record.q ?? "")}|${String(record.num ?? "")}`;
 }
 
-function rememberSerper<T>(key: string, promise: Promise<T | null>): Promise<T | null> {
+function rememberSerper<T>(key: string, promise: Promise<SerperOutcome<T>>): Promise<SerperOutcome<T>> {
   serperCache.set(key, { expires: Date.now() + SERPER_SUCCESS_TTL_MS, promise });
   if (serperCache.size > SERPER_CACHE_LIMIT) {
     const oldest = serperCache.keys().next().value;
@@ -81,22 +86,26 @@ function rememberSerper<T>(key: string, promise: Promise<T | null>): Promise<T |
   void promise.then((value) => {
     const current = serperCache.get(key);
     if (current?.promise !== promise) return;
-    current.expires = Date.now() + (value == null ? SERPER_FAILURE_TTL_MS : SERPER_SUCCESS_TTL_MS);
+    current.expires = Date.now() + (value.data == null ? SERPER_FAILURE_TTL_MS : SERPER_SUCCESS_TTL_MS);
   });
   return promise;
 }
 
-async function serperPost<T>(endpoint: string, body: object, apiKey: string): Promise<T | null> {
+function hardSearchFailure(status: number): boolean {
+  return status === 408 || status === 429 || status >= 500;
+}
+
+async function cachedSerper<T>(endpoint: string, body: object, apiKey: string): Promise<SerperOutcome<T>> {
   const key = serperCacheKey(endpoint, body);
   const cached = serperCache.get(key);
   if (cached && cached.expires > Date.now()) {
     recordTiming({ stage: `serper.${endpoint}`, ms: 0, detail: "cache" });
-    return cached.promise as Promise<T | null>;
+    return cached.promise as Promise<SerperOutcome<T>>;
   }
 
   const query = String((body as { q?: unknown }).q ?? "").slice(0, 60);
   const started = performance.now();
-  const promise = (async () => {
+  const promise: Promise<SerperOutcome<T>> = (async () => {
     try {
       const response = await fetch(`https://google.serper.dev/${endpoint}`, {
         method: "POST",
@@ -109,15 +118,14 @@ async function serperPost<T>(endpoint: string, body: object, apiKey: string): Pr
       });
 
       if (!response.ok) {
-        const detail = await response.text().catch(() => "");
-        console.error(`Serper ${endpoint} failed:`, response.status, detail.slice(0, 200));
-        return null;
+        console.error(`Serper ${endpoint} failed:`, response.status);
+        return { data: null, unavailable: hardSearchFailure(response.status) };
       }
 
-      return (await response.json()) as T;
+      return { data: (await response.json()) as T, unavailable: false };
     } catch (error) {
-      console.error(`Serper ${endpoint} error:`, error instanceof Error ? error.message : "request failed");
-      return null;
+      console.error(`Serper ${endpoint} error:`, error instanceof Error ? error.name : "request failed");
+      return { data: null, unavailable: true };
     }
   })();
 
@@ -126,10 +134,15 @@ async function serperPost<T>(endpoint: string, body: object, apiKey: string): Pr
   recordTiming({
     stage: `serper.${endpoint}`,
     ms: Math.round(performance.now() - started),
-    ok: value != null,
+    ok: value.data != null,
     detail: query,
   });
   return value;
+}
+
+async function serperPost<T>(endpoint: string, body: object, apiKey: string): Promise<T | null> {
+  const outcome = await cachedSerper<T>(endpoint, body, apiKey);
+  return outcome.data;
 }
 
 export function parseSerperPrice(priceStr?: string | number): number | undefined {
@@ -309,13 +322,14 @@ export function pickDirectShoppingListings(
 async function fetchShoppingItems(
   apiKey: string,
   query: string
-): Promise<SerperShoppingItem[]> {
-  const data = await serperPost<{ shopping?: SerperShoppingItem[] }>(
+): Promise<{ items: SerperShoppingItem[]; unavailable: boolean }> {
+  const outcome = await cachedSerper<{ shopping?: SerperShoppingItem[] }>(
     "shopping",
     { q: query },
     apiKey
   );
-  return data?.shopping ?? [];
+  if (outcome.unavailable) return { items: [], unavailable: true };
+  return { items: outcome.data?.shopping ?? [], unavailable: false };
 }
 
 function scoreAndSortListings(
@@ -355,6 +369,8 @@ export interface ShoppingLookupResult {
   withPrice: SerperListing[];
   relaxed: SerperListing[];
   heroImage?: string;
+  /** The shopping request itself failed (timeout, 429, or 5xx). Empty results are not a failure. */
+  unavailable?: boolean;
 }
 
 export async function lookupProductListings(
@@ -364,7 +380,11 @@ export async function lookupProductListings(
   userQuery?: string
 ): Promise<ShoppingLookupResult> {
   const query = buildSearchQuery(product, userQuery);
-  const items = await fetchShoppingItems(apiKey, query);
+  const shopping = await fetchShoppingItems(apiKey, query);
+  if (shopping.unavailable) {
+    return { query, items: [], withPrice: [], relaxed: [], unavailable: true };
+  }
+  const items = shopping.items;
   const withPrice = scoreAndSortListings(items, product, retailer, userQuery, true);
   const relaxed = scoreAndSortListings(items, product, retailer, userQuery, false);
   return {
@@ -525,6 +545,10 @@ async function searchOrganicQueries(
           found[index] = rankOrganicListings(page?.organic, product, userQuery, preferredSource)?.listing ?? null;
           done[index] = true;
           consider();
+        },
+        () => {
+          done[index] = true;
+          consider();
         }
       );
     });
@@ -616,7 +640,8 @@ export async function findImageForQuery(
     if (url) return url;
   }
 
-  const shoppingImage = findFirstShoppingImage(await shoppingPromise);
+  const shopping = await shoppingPromise;
+  const shoppingImage = findFirstShoppingImage(shopping.items);
   if (shoppingImage) return shoppingImage;
 
   return findImageViaWebSearch(apiKey, trimmed);

@@ -72,14 +72,20 @@ export async function checkRateLimit(
 export function denyRateLimit(
   decision: Exclude<RateLimitResult, { ok: true }>,
   limited: (retryAfter: number) => string,
-  unavailable: string
+  unavailable: string,
+  codes?: { limited: string; unavailable: string }
 ) {
   if ("unavailable" in decision) {
-    return NextResponse.json({ error: unavailable }, { status: 503 });
+    return NextResponse.json(
+      codes ? { error: unavailable, code: codes.unavailable } : { error: unavailable },
+      { status: 503 }
+    );
   }
 
   return NextResponse.json(
-    { error: limited(decision.retryAfter) },
+    codes
+      ? { error: limited(decision.retryAfter), code: codes.limited }
+      : { error: limited(decision.retryAfter) },
     { status: 429, headers: { "Retry-After": String(decision.retryAfter) } }
   );
 }

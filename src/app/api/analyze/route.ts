@@ -3,15 +3,11 @@ import { analyzeProduct } from "@/lib/ai";
 import { sanitizeProductAnalysis } from "@/lib/scan-validation";
 import { ANALYZE_REQUESTS_PER_MINUTE, checkRateLimit, denyRateLimit, getClientIp } from "@/lib/rate-limit";
 import { SCANS_UNAVAILABLE_MESSAGE } from "@/lib/scan-quota";
+import { toPublicScanError, validationErrorBody } from "@/lib/scan-errors";
 import { releaseScan, reserveScan } from "@/lib/scan-usage-server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import {
-  sanitizeApiError,
-  validateImageUpload,
-  validateProductUrl,
-  validateTextQuery,
-} from "@/lib/security";
+import { validateImageUpload, validateProductUrl, validateTextQuery } from "@/lib/security";
 import type { AnalyzeInput } from "@/lib/types";
 
 export const maxDuration = 60;
@@ -100,14 +96,35 @@ async function parseAnalyzeInput(request: NextRequest): Promise<
   return { ok: false, error: "No input provided", status: 400 };
 }
 
+const LIMIT_CODES = { limited: "rate_limited", unavailable: "scans_unavailable" } as const;
+
+function logAnalysisError(error: unknown) {
+  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
+    console.error("Analysis error:", error.code);
+    return;
+  }
+  console.error("Analysis error:", error instanceof Error ? error.name : "error");
+}
+
 export async function POST(request: NextRequest) {
+  try {
+    return await postAnalyze(request);
+  } catch (error) {
+    logAnalysisError(error);
+    const pub = toPublicScanError(error);
+    return NextResponse.json(pub.body, { status: pub.status });
+  }
+}
+
+async function postAnalyze(request: NextRequest) {
   const ip = getClientIp(request);
   const ipLimit = await checkRateLimit(`analyze:ip:${ip}`, ANALYZE_REQUESTS_PER_MINUTE);
   if (!ipLimit.ok) {
     return denyRateLimit(
       ipLimit,
       (seconds) => `Too many requests. Try again in ${seconds}s.`,
-      SCANS_UNAVAILABLE_MESSAGE
+      SCANS_UNAVAILABLE_MESSAGE,
+      LIMIT_CODES
     );
   }
 
@@ -127,7 +144,8 @@ export async function POST(request: NextRequest) {
       return denyRateLimit(
         userLimit,
         (seconds) => `Too many requests. Try again in ${seconds}s.`,
-        SCANS_UNAVAILABLE_MESSAGE
+        SCANS_UNAVAILABLE_MESSAGE,
+        LIMIT_CODES
       );
     }
   }
@@ -149,17 +167,13 @@ export async function POST(request: NextRequest) {
     const parsed = await parseAnalyzeInput(request);
     if (!parsed.ok) {
       if (entitlement.reserved) await releaseScan(entitlement.subjectKey, entitlement.month);
-      return NextResponse.json({ error: parsed.error }, { status: parsed.status });
+      return NextResponse.json(validationErrorBody(parsed.error), { status: parsed.status });
     }
 
     const analysis = await analyzeProduct(parsed.input);
     return NextResponse.json(sanitizeProductAnalysis(analysis));
   } catch (error) {
     if (entitlement.reserved) await releaseScan(entitlement.subjectKey, entitlement.month);
-    console.error("Analysis error:", error);
-    return NextResponse.json(
-      { error: sanitizeApiError(error, "Analysis failed. Please try again.") },
-      { status: 500 }
-    );
+    throw error;
   }
 }

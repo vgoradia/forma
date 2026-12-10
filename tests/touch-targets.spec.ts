@@ -150,6 +150,7 @@ test("scan remove and dismiss targets are at least 44px", async ({ page }) => {
   await page.goto("/scan?mode=search", { waitUntil: "load" });
   await page.getByLabel("Describe the item").fill("linen blazer");
   await page.getByRole("button", { name: "Get my verdict" }).click();
-  await page.getByRole("button", { name: "Dismiss" }).waitFor();
+  await page.getByRole("button", { name: "Try again" }).waitFor();
+  await expect(page.getByLabel("Describe the item")).toHaveValue("linen blazer");
   expect(await undersizedTargets(page)).toEqual([]);
 });

@@ -4,6 +4,13 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { Upload, Link2, Search, ImageIcon, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { compressImageFile, createStoragePreview, readFilePreview } from "@/lib/image";
+import { withTimeout } from "@/lib/resilience";
+import {
+  PREPARE_TIMEOUT_MS,
+  clientImageProblem,
+  imageExceedsUploadLimit,
+  type ScanErrorCode,
+} from "@/lib/scan-errors";
 import {
   MAX_SCAN_DRAFT_IMAGE_CHARS,
   fileFromDraftImage,
@@ -40,6 +47,8 @@ interface UploadZoneProps {
   initialLink?: string;
   hideSubmit?: boolean;
   onDraftChange?: (draft: ScanDraft) => void;
+  onInputError?: (code: ScanErrorCode) => void;
+  onBindSubmit?: (submit: () => void) => void;
 }
 
 export function UploadZone({
@@ -51,6 +60,8 @@ export function UploadZone({
   initialLink = "",
   hideSubmit = false,
   onDraftChange,
+  onInputError,
+  onBindSubmit,
 }: UploadZoneProps) {
   const [mode, setMode] = useState<InputMode>(initialMode ?? "upload");
   const [dragOver, setDragOver] = useState(false);
@@ -62,6 +73,7 @@ export function UploadZone({
   const [imageName, setImageName] = useState("scan.jpg");
   const [isPreparing, setIsPreparing] = useState(false);
   const onDraftChangeRef = useRef(onDraftChange);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const storedDraft = useSyncExternalStore(subscribeScanDraft, getScanDraftSnapshot, getServerScanDraftSnapshot);
   const clientReady = useSyncExternalStore(subscribeToClient, clientIsReady, serverIsNotReady);
   const [appliedDraft, setAppliedDraft] = useState<ScanDraft | null>(null);
@@ -111,24 +123,32 @@ export function UploadZone({
   }, [clientReady, mode, link, query, draftImage, imageName, selectedFile, storedDraft]);
 
   const handleFile = useCallback(async (file: File) => {
-    if (!file.type.startsWith("image/")) return;
+    const problem = clientImageProblem({ type: file.type, name: file.name, size: file.size });
+    if (problem) {
+      onInputError?.(problem);
+      return;
+    }
     setSelectedFile(file);
     setImageName(file.name);
-    setPreview(await readFilePreview(file));
-
-    const compressed = await compressImageFile(file);
-    let stored = await readFilePreview(compressed);
-    if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
-      stored = await createStoragePreview(stored, 960);
+    try {
+      setPreview(await withTimeout(readFilePreview(file), PREPARE_TIMEOUT_MS, "Preview"));
+      const compressed = await withTimeout(compressImageFile(file), PREPARE_TIMEOUT_MS, "Image");
+      let stored = await readFilePreview(compressed);
+      if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
+        stored = await withTimeout(createStoragePreview(stored, 960), PREPARE_TIMEOUT_MS, "Preview");
+      }
+      if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
+        stored = await withTimeout(createStoragePreview(stored, 480), PREPARE_TIMEOUT_MS, "Preview");
+      }
+      if (stored.startsWith("data:image/") && stored.length <= MAX_SCAN_DRAFT_IMAGE_CHARS) {
+        setDraftImage(stored);
+        setImageName(compressed.name);
+      }
+    } catch (error) {
+      const timedOut = error instanceof Error && /timed out/i.test(error.message);
+      onInputError?.(timedOut ? "client_timeout" : "image_invalid");
     }
-    if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
-      stored = await createStoragePreview(stored, 480);
-    }
-    if (stored.startsWith("data:image/") && stored.length <= MAX_SCAN_DRAFT_IMAGE_CHARS) {
-      setDraftImage(stored);
-      setImageName(compressed.name);
-    }
-  }, []);
+  }, [onInputError]);
 
   const handleDrop = useCallback(
     (e: React.DragEvent) => {
@@ -140,17 +160,36 @@ export function UploadZone({
     [handleFile]
   );
 
-  const handleSubmit = async () => {
+  const handleSubmit = useCallback(async () => {
     if (hideSubmit) return;
     const formData = new FormData();
+
+    if (mode === "upload" && !selectedFile) {
+      fileInputRef.current?.click();
+      return;
+    }
 
     if (mode === "upload" && selectedFile) {
       setIsPreparing(true);
       try {
-        const compressed = await compressImageFile(selectedFile);
+        const compressed = await withTimeout(compressImageFile(selectedFile), PREPARE_TIMEOUT_MS, "Image");
+        if (imageExceedsUploadLimit(compressed.size)) {
+          onInputError?.("image_too_large");
+          return;
+        }
         formData.append("image", compressed, compressed.name);
-        const storagePreview = preview ? await createStoragePreview(preview) : undefined;
+        let storagePreview: string | undefined;
+        if (preview) {
+          try {
+            storagePreview = await withTimeout(createStoragePreview(preview), PREPARE_TIMEOUT_MS, "Preview");
+          } catch {
+            storagePreview = undefined;
+          }
+        }
         onAnalyze(formData, { imagePreview: storagePreview });
+      } catch (error) {
+        const timedOut = error instanceof Error && /timed out/i.test(error.message);
+        onInputError?.(timedOut ? "client_timeout" : "image_invalid");
       } finally {
         setIsPreparing(false);
       }
@@ -161,7 +200,13 @@ export function UploadZone({
       formData.append("query", query.trim());
       onAnalyze(formData);
     }
-  };
+  }, [hideSubmit, link, mode, onAnalyze, onInputError, preview, query, selectedFile]);
+
+  useEffect(() => {
+    onBindSubmit?.(() => {
+      void handleSubmit();
+    });
+  }, [handleSubmit, onBindSubmit]);
 
   const canSubmit =
     (mode === "upload" && selectedFile) ||
@@ -245,12 +290,14 @@ export function UploadZone({
               <label className="cursor-pointer rounded-full bg-forma-primary px-6 py-2.5 text-sm font-medium text-white transition hover:bg-forma-primary-dark">
                 Choose file
                 <input
+                  ref={fileInputRef}
                   type="file"
                   accept="image/*"
                   capture="environment"
                   className="hidden"
                   onChange={(e) => {
                     const file = e.target.files?.[0];
+                    e.target.value = "";
                     if (file) void handleFile(file);
                   }}
                 />

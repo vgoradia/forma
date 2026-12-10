@@ -42,8 +42,10 @@ describe("out-of-scans copy", () => {
     assert.match(banner, /Go unlimited with Forma Plus/);
     assert.match(banner, /remainingScanLabel/);
     assert.match(scan, /visibleLimitKind/);
-    assert.match(scan, /friendlyAnalyzeError/);
+    assert.match(scan, /clientScanFailure/);
+    assert.match(scan, /Try again/);
     assert.match(scan, /clearScanDraft/);
+    assert.equal(scan.includes("Dismiss"), false);
     assert.equal(scan.includes("Dismiss and try again"), false);
   });
 });
@@ -86,6 +88,14 @@ describe("analyze limit failures", () => {
     assert.equal(friendlyAnalyzeError(readAnalyzeFailure({ error: "guest_limit_reached" })), GUEST_LIMIT_MESSAGE);
     assert.equal(friendlyAnalyzeError(readAnalyzeFailure({ error: "Query is required" })), "Query is required");
     assert.equal(friendlyAnalyzeError({ message: "x".repeat(300) }), "Something went wrong. Please try again.");
+    assert.equal(
+      friendlyAnalyzeError({ message: "request failed sk-ant-api03-secretvalue" }),
+      "Something went wrong. Please try again."
+    );
+    assert.equal(
+      friendlyAnalyzeError({ message: "Image must be 8 MB or smaller" }),
+      "Something went wrong. Please try again."
+    );
   });
 });
 

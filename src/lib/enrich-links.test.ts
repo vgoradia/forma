@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { generateMockAnalysis } from "./mock-analysis";
+import { ScanFailure } from "./scan-errors";
 import * as serper from "./serper";
 import { enrichAnalysisLinks } from "./enrich-links";
 
@@ -73,5 +74,34 @@ describe("enrichAnalysisLinks", () => {
     expect(enriched.alternatives[0]?.url).toBe(PDP);
     expect(enriched.secondhand.platforms.length).toBe(analysis.secondhand.platforms.length);
     expect(enriched.prices.length).toBeGreaterThan(0);
+  });
+
+  it("fails the scan when price search is down and keeps a verdict when search simply has no hits", async () => {
+    vi.spyOn(serper, "getSerperApiKey").mockReturnValue("test-key");
+    vi.spyOn(serper, "lookupProductListings").mockResolvedValue({
+      query: "dress",
+      items: [],
+      withPrice: [],
+      relaxed: [],
+      unavailable: true,
+    });
+
+    await expect(enrichAnalysisLinks(generateMockAnalysis("dress"), { type: "text", query: "dress" })).rejects.toBeInstanceOf(
+      ScanFailure
+    );
+
+    vi.spyOn(serper, "lookupProductListings").mockResolvedValue({
+      query: "dress",
+      items: [],
+      withPrice: [],
+      relaxed: [],
+    });
+    vi.spyOn(serper, "findImageForQuery").mockResolvedValue(undefined);
+    vi.spyOn(serper, "findRetailerLinkViaWebSearch").mockResolvedValue(null);
+    vi.spyOn(serper, "findProductLinkViaWebSearch").mockResolvedValue(null);
+    vi.spyOn(serper, "findBestListing").mockResolvedValue(null);
+
+    const enriched = await enrichAnalysisLinks(generateMockAnalysis("dress"), { type: "text", query: "dress" });
+    expect(enriched.identifiedProduct.name.length).toBeGreaterThan(0);
   });
 });

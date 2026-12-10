@@ -2,13 +2,17 @@
 
 import { useEffect } from "react";
 import * as Sentry from "@sentry/nextjs";
+import { RecoveryPage } from "@/components/recovery-page";
+import "./globals.css";
 
 export default function GlobalError({
   error,
   retry,
+  reset,
 }: {
   error: unknown;
-  retry: () => void;
+  retry?: () => void;
+  reset?: () => void;
 }) {
   useEffect(() => {
     if (!process.env.NEXT_PUBLIC_SENTRY_DSN) return;
@@ -17,40 +21,16 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body
-        style={{
-          margin: 0,
-          minHeight: "100vh",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          background: "#f9fafb",
-          color: "#111827",
-          fontFamily: "system-ui, sans-serif",
-          padding: "24px",
-        }}
-      >
-        <main style={{ maxWidth: "28rem", textAlign: "center" }}>
-          <h1 style={{ fontSize: "1.25rem", margin: 0 }}>Something went wrong</h1>
-          <p style={{ color: "#374151", fontSize: "0.95rem", lineHeight: 1.5 }}>
-            Forma hit an unexpected error. You can try again.
-          </p>
-          <button
-            type="button"
-            onClick={() => retry()}
-            style={{
-              marginTop: "8px",
-              border: 0,
-              borderRadius: "12px",
-              background: "#5558e6",
-              color: "#ffffff",
-              fontWeight: 600,
-              padding: "12px 20px",
-            }}
-          >
-            Try again
-          </button>
-        </main>
+      <body className="min-h-full">
+        <title>Something went wrong — Forma</title>
+        <RecoveryPage
+          title="Something went wrong"
+          message="Forma hit an unexpected error. Scan a find, go home, or try again."
+          onRetry={() => {
+            if (retry) retry();
+            else reset?.();
+          }}
+        />
       </body>
     </html>
   );

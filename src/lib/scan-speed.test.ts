@@ -119,6 +119,22 @@ describe("serper latency guards", () => {
     );
     expect(maxInFlight).toBeGreaterThan(1);
   });
+
+  it("marks a shopping outage without rejecting the lookup", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => new Response("rate limit", { status: 429 }))
+    );
+
+    const result = await serper.lookupProductListings(
+      "key",
+      { brand: "Nike", name: "Air Force 1", colors: ["white"], category: "shoes" },
+      "Nike",
+      "white af1"
+    );
+    expect(result.unavailable).toBe(true);
+    expect(result.items).toEqual([]);
+  });
 });
 
 describe("image proxy failures", () => {

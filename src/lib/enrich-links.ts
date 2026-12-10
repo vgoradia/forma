@@ -25,6 +25,7 @@ import {
 import { RETAILER_DOMAINS } from "./product-links";
 import { resolveProductImageUrl, resolveQueryImageUrl } from "./resolve-image";
 import { coercePrice } from "./utils";
+import { ScanFailure } from "./scan-errors";
 import { safeAsync, withTimeout } from "./resilience";
 import { isPlaceholderLabel } from "./product-label";
 import { resolveRetailerLabel } from "./retailer-rows";
@@ -363,6 +364,7 @@ async function linkRetailerPrices(
 
   if (serperKey) {
     const lookup = await (listingsPromise ?? lookupProductListings(serperKey, product, retailer, userQuery));
+    if (lookup.unavailable) throw new ScanFailure("search_unavailable");
     const validListings = lookup.withPrice.filter((l) => validPrice(l.price) !== undefined);
 
     if (validListings.length > 0) {
@@ -717,7 +719,11 @@ export async function enrichAnalysisLinks(
     );
     return applyBaselineEnrichment(enriched);
   } catch (error) {
-    console.error("Link enrichment failed, returning baseline analysis:", error);
+    if (error instanceof ScanFailure) throw error;
+    console.error(
+      "Link enrichment failed, returning baseline analysis:",
+      error instanceof Error ? error.name : "error"
+    );
     return applyBaselineEnrichment(analysis);
   }
 }
