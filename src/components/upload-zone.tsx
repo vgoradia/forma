@@ -72,6 +72,7 @@ export function UploadZone({
   const [draftImage, setDraftImage] = useState<string | null>(null);
   const [imageName, setImageName] = useState("scan.jpg");
   const [isPreparing, setIsPreparing] = useState(false);
+  const [sendOriginal, setSendOriginal] = useState(false);
   const onDraftChangeRef = useRef(onDraftChange);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const storedDraft = useSyncExternalStore(subscribeScanDraft, getScanDraftSnapshot, getServerScanDraftSnapshot);
@@ -130,8 +131,10 @@ export function UploadZone({
     }
     setSelectedFile(file);
     setImageName(file.name);
+    setPreview(null);
+    setDraftImage(null);
+    setSendOriginal(false);
     try {
-      setPreview(await withTimeout(readFilePreview(file), PREPARE_TIMEOUT_MS, "Preview"));
       const compressed = await withTimeout(compressImageFile(file), PREPARE_TIMEOUT_MS, "Image");
       let stored = await readFilePreview(compressed);
       if (stored.length > MAX_SCAN_DRAFT_IMAGE_CHARS) {
@@ -142,11 +145,16 @@ export function UploadZone({
       }
       if (stored.startsWith("data:image/") && stored.length <= MAX_SCAN_DRAFT_IMAGE_CHARS) {
         setDraftImage(stored);
+        setPreview(stored);
         setImageName(compressed.name);
+      } else {
+        setSendOriginal(true);
       }
-    } catch (error) {
-      const timedOut = error instanceof Error && /timed out/i.test(error.message);
-      onInputError?.(timedOut ? "client_timeout" : "image_invalid");
+    } catch {
+      // Chrome cannot decode HEIC. Keep the original file and let the server read it.
+      setPreview(null);
+      setDraftImage(null);
+      setSendOriginal(true);
     }
   }, [onInputError]);
 
@@ -172,12 +180,20 @@ export function UploadZone({
     if (mode === "upload" && selectedFile) {
       setIsPreparing(true);
       try {
-        const compressed = await withTimeout(compressImageFile(selectedFile), PREPARE_TIMEOUT_MS, "Image");
-        if (imageExceedsUploadLimit(compressed.size)) {
+        let upload = selectedFile;
+        if (!sendOriginal) {
+          try {
+            const compressed = await withTimeout(compressImageFile(selectedFile), PREPARE_TIMEOUT_MS, "Image");
+            upload = compressed;
+          } catch {
+            upload = selectedFile;
+          }
+        }
+        if (imageExceedsUploadLimit(upload.size)) {
           onInputError?.("image_too_large");
           return;
         }
-        formData.append("image", compressed, compressed.name);
+        formData.append("image", upload, upload.name);
         let storagePreview: string | undefined;
         if (preview) {
           try {
@@ -187,9 +203,6 @@ export function UploadZone({
           }
         }
         onAnalyze(formData, { imagePreview: storagePreview });
-      } catch (error) {
-        const timedOut = error instanceof Error && /timed out/i.test(error.message);
-        onInputError?.(timedOut ? "client_timeout" : "image_invalid");
       } finally {
         setIsPreparing(false);
       }
@@ -200,7 +213,7 @@ export function UploadZone({
       formData.append("query", query.trim());
       onAnalyze(formData);
     }
-  }, [hideSubmit, link, mode, onAnalyze, onInputError, preview, query, selectedFile]);
+  }, [hideSubmit, link, mode, onAnalyze, onInputError, preview, query, selectedFile, sendOriginal]);
 
   useEffect(() => {
     onBindSubmit?.(() => {
@@ -217,6 +230,7 @@ export function UploadZone({
     setPreview(null);
     setSelectedFile(null);
     setDraftImage(null);
+    setSendOriginal(false);
   };
 
   const busy = isLoading || isPreparing;
@@ -260,7 +274,7 @@ export function UploadZone({
             dragOver
               ? "border-stone-400 bg-stone-50"
               : "border-stone-200 bg-white hover:border-stone-300",
-            preview && "border-solid p-2"
+            (preview || selectedFile) && "border-solid p-2"
           )}
         >
           {preview ? (
@@ -276,6 +290,21 @@ export function UploadZone({
                 <X className="h-4 w-4 text-stone-600" aria-hidden="true" />
               </button>
             </>
+          ) : selectedFile ? (
+            <div className="flex flex-col items-center px-6 py-10 text-center">
+              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100">
+                <ImageIcon className="h-8 w-8 text-stone-400" aria-hidden="true" />
+              </div>
+              <p className="max-w-full truncate text-sm font-medium text-stone-800">{imageName}</p>
+              <button
+                type="button"
+                onClick={clearPreview}
+                aria-label="Remove image"
+                className="mt-4 inline-flex min-h-11 items-center text-sm font-medium text-stone-600"
+              >
+                Remove
+              </button>
+            </div>
           ) : (
             <>
               <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-stone-100">

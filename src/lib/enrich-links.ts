@@ -25,7 +25,6 @@ import {
 import { RETAILER_DOMAINS } from "./product-links";
 import { resolveProductImageUrl, resolveQueryImageUrl } from "./resolve-image";
 import { coercePrice } from "./utils";
-import { ScanFailure } from "./scan-errors";
 import { safeAsync, withTimeout } from "./resilience";
 import { isPlaceholderLabel } from "./product-label";
 import { resolveRetailerLabel } from "./retailer-rows";
@@ -342,6 +341,7 @@ type LinkedRetailerPrices = {
   matchedListingTitle?: string;
   pricesVerified: boolean;
   heroImageFromListing?: string;
+  livePricesUnavailable?: boolean;
 };
 
 async function linkRetailerPrices(
@@ -361,13 +361,18 @@ async function linkRetailerPrices(
   let matchedListingTitle: string | undefined;
   let pricesVerified = false;
   let heroImageFromListing: string | undefined;
+  let livePricesUnavailable = false;
 
   if (serperKey) {
     const lookup = await (listingsPromise ?? lookupProductListings(serperKey, product, retailer, userQuery));
-    if (lookup.unavailable) throw new ScanFailure("search_unavailable");
-    const validListings = lookup.withPrice.filter((l) => validPrice(l.price) !== undefined);
+    if (lookup.unavailable) {
+      livePricesUnavailable = true;
+    }
+    const validListings = lookup.unavailable
+      ? []
+      : lookup.withPrice.filter((l) => validPrice(l.price) !== undefined);
 
-    if (validListings.length > 0) {
+    if (!lookup.unavailable && validListings.length > 0) {
       const pdpListing = validListings.find((listing) => isProductDetailUrl(listing.url));
       const best = mergeListingImage(pdpListing ?? validListings[0], validListings, lookup.items);
       const bestPrice = validPrice(best.price)!;
@@ -399,7 +404,7 @@ async function linkRetailerPrices(
       });
 
       pricesVerified = true;
-    } else {
+    } else if (!lookup.unavailable) {
       const fallbackListing = lookup.relaxed[0];
       const fallback =
         fallbackListing ??
@@ -442,7 +447,10 @@ async function linkRetailerPrices(
     prices = linked.prices;
     matchedListingTitle = linked.matchedListingTitle ?? matchedListingTitle;
 
-    if (isGenericSearchUrl(lowestPrice.url) || !isProductDetailUrl(lowestPrice.url) || prices.some((p) => !isProductDetailUrl(p.url))) {
+    if (
+      !lookup.unavailable &&
+      (isGenericSearchUrl(lowestPrice.url) || !isProductDetailUrl(lowestPrice.url) || prices.some((p) => !isProductDetailUrl(p.url)))
+    ) {
       const webLinked = await applyWebSearchLinks(
         serperKey,
         lookup,
@@ -483,7 +491,7 @@ async function linkRetailerPrices(
     pricesVerified = false;
   }
 
-  return { lowestPrice, prices, matchedListingTitle, pricesVerified, heroImageFromListing };
+  return { lowestPrice, prices, matchedListingTitle, pricesVerified, heroImageFromListing, livePricesUnavailable };
 }
 
 async function enrichAlternativeLinks(
@@ -672,6 +680,7 @@ async function enrichAnalysisLinksInternal(
     secondhand: { ...analysis.secondhand, platforms },
     matchedListingTitle: linked.matchedListingTitle,
     pricesVerified: linked.pricesVerified,
+    livePricesUnavailable: linked.livePricesUnavailable === true,
   };
 
   let productImage =
@@ -719,7 +728,6 @@ export async function enrichAnalysisLinks(
     );
     return applyBaselineEnrichment(enriched);
   } catch (error) {
-    if (error instanceof ScanFailure) throw error;
     console.error(
       "Link enrichment failed, returning baseline analysis:",
       error instanceof Error ? error.name : "error"

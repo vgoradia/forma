@@ -38,13 +38,13 @@ test("scan failures keep the description and offer a retry", async ({ page }) =>
       status: 503,
       contentType: "application/json",
       body: JSON.stringify({
-        error: "Price search is unavailable right now. Try again in a moment.",
-        code: "search_unavailable",
+        error: "upstream",
+        code: "provider_unavailable",
       }),
     })
   );
   await page.getByRole("button", { name: "Try again" }).click();
-  await expect(page.getByText("Price search is unavailable")).toBeVisible();
+  await expect(page.getByText("The scan service hit a snag")).toBeVisible();
   await expect(page.getByLabel("Describe the item")).toHaveValue("camel blazer");
 
   await page.unroute("**/api/analyze");
@@ -65,6 +65,30 @@ test("scan failures keep the description and offer a retry", async ({ page }) =>
   await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible();
   await expect(page.getByText("sk-ant-api03-htmlsecret")).toHaveCount(0);
   await expect(page.getByLabel("Describe the item")).toHaveValue("camel blazer");
+});
+
+test("a HEIC photo the browser cannot decode is still submitted", async ({ page }) => {
+  await page.goto("/scan");
+  let sent = false;
+  await page.route("**/api/analyze", async (route) => {
+    sent = true;
+    const body = route.request().postDataBuffer();
+    expect(body && body.length).toBeGreaterThan(20);
+    await route.fulfill({
+      status: 400,
+      contentType: "application/json",
+      body: JSON.stringify({ error: "stop", code: "invalid_input" }),
+    });
+  });
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "coat.heic",
+    mimeType: "image/heic",
+    buffer: Buffer.from("ftypheic-not-a-decodable-photo"),
+  });
+  await expect(page.getByText("coat.heic")).toBeVisible();
+  await expect(page.getByText("doesn't look like a photo")).toHaveCount(0);
+  await page.getByRole("button", { name: "Get my verdict" }).click();
+  await expect.poll(() => sent).toBe(true);
 });
 
 test("a bad upload explains the problem and leaves the form usable", async ({ page }) => {

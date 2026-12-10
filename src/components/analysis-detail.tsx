@@ -357,6 +357,11 @@ export function AnalysisDetail({
             )
           }
         >
+          {analysis.livePricesUnavailable && (
+            <p className="mb-2 text-[11px] leading-relaxed text-amber-800 lg:text-xs">
+              Live prices are unavailable right now. Prices shown are AI estimates.
+            </p>
+          )}
           <div className="space-y-2">
             {priceRows.slice(0, 4).map((p, i) => {
               const estimated = isEstimatedPrice(p);

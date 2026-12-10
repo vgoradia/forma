@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { generateMockAnalysis } from "./mock-analysis";
-import { ScanFailure } from "./scan-errors";
 import * as serper from "./serper";
 import { enrichAnalysisLinks } from "./enrich-links";
 
@@ -76,8 +75,12 @@ describe("enrichAnalysisLinks", () => {
     expect(enriched.prices.length).toBeGreaterThan(0);
   });
 
-  it("fails the scan when price search is down and keeps a verdict when search simply has no hits", async () => {
+  it("keeps the model verdict when price search is down, and stays quiet when search simply has no hits", async () => {
     vi.spyOn(serper, "getSerperApiKey").mockReturnValue("test-key");
+    vi.spyOn(serper, "findImageForQuery").mockResolvedValue(undefined);
+    vi.spyOn(serper, "findRetailerLinkViaWebSearch").mockResolvedValue(null);
+    vi.spyOn(serper, "findProductLinkViaWebSearch").mockResolvedValue(null);
+    vi.spyOn(serper, "findBestListing").mockResolvedValue(null);
     vi.spyOn(serper, "lookupProductListings").mockResolvedValue({
       query: "dress",
       items: [],
@@ -86,9 +89,14 @@ describe("enrichAnalysisLinks", () => {
       unavailable: true,
     });
 
-    await expect(enrichAnalysisLinks(generateMockAnalysis("dress"), { type: "text", query: "dress" })).rejects.toBeInstanceOf(
-      ScanFailure
-    );
+    const down = generateMockAnalysis("dress");
+    const enriched = await enrichAnalysisLinks(down, { type: "text", query: "dress" });
+    expect(enriched.livePricesUnavailable).toBe(true);
+    expect(enriched.identifiedProduct.name).toBe(down.identifiedProduct.name);
+    expect(enriched.verdict.recommendation).toBe(down.verdict.recommendation);
+    expect(enriched.alternatives.length).toBe(down.alternatives.length);
+    expect(enriched.pricesVerified).not.toBe(true);
+    expect(enriched.prices.every((price) => price.priceVerified !== true)).toBe(true);
 
     vi.spyOn(serper, "lookupProductListings").mockResolvedValue({
       query: "dress",
@@ -96,12 +104,9 @@ describe("enrichAnalysisLinks", () => {
       withPrice: [],
       relaxed: [],
     });
-    vi.spyOn(serper, "findImageForQuery").mockResolvedValue(undefined);
-    vi.spyOn(serper, "findRetailerLinkViaWebSearch").mockResolvedValue(null);
-    vi.spyOn(serper, "findProductLinkViaWebSearch").mockResolvedValue(null);
-    vi.spyOn(serper, "findBestListing").mockResolvedValue(null);
 
-    const enriched = await enrichAnalysisLinks(generateMockAnalysis("dress"), { type: "text", query: "dress" });
-    expect(enriched.identifiedProduct.name.length).toBeGreaterThan(0);
+    const empty = await enrichAnalysisLinks(generateMockAnalysis("dress"), { type: "text", query: "dress" });
+    expect(empty.livePricesUnavailable).not.toBe(true);
+    expect(empty.identifiedProduct.name.length).toBeGreaterThan(0);
   });
 });

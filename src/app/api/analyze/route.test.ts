@@ -39,7 +39,6 @@ vi.mock("@/lib/stripe/server", () => ({
   findActivePlusSubscription: vi.fn(),
 }));
 
-import { ScanFailure } from "@/lib/scan-errors";
 import { POST } from "./route";
 
 const usage = new Map<string, number>();
@@ -319,7 +318,7 @@ describe("POST /api/analyze", () => {
     });
   });
 
-  it("returns JSON codes for provider, search, and image failures without leaking secrets", async () => {
+  it("returns JSON codes for provider and image failures without leaking secrets", async () => {
     const secret = "sk-ant-api03-supersecretvalue";
     mocks.analyzeProduct.mockRejectedValueOnce(
       Object.assign(new Error(`overloaded ${secret}`), { status: 529, name: "APIError" })
@@ -338,14 +337,6 @@ describe("POST /api/analyze", () => {
     const timeout = await post({ query: "linen shirt" });
     expect(timeout.status).toBe(504);
     await expect(timeout.json()).resolves.toMatchObject({ code: "provider_timeout" });
-
-    mocks.analyzeProduct.mockRejectedValueOnce(new ScanFailure("search_unavailable"));
-    const search = await post({ query: "linen shirt" });
-    expect(search.status).toBe(503);
-    await expect(search.json()).resolves.toEqual({
-      error: "Price search is unavailable right now. Try again in a moment.",
-      code: "search_unavailable",
-    });
 
     const image = await post({
       image: Buffer.from("not-a-photo").toString("base64"),
