@@ -10,7 +10,7 @@ export const SITE_OG_COPY = {
   badge: "Before you checkout",
   headlineLead: "Buy it or skip it?",
   headlineTail: "Know before you checkout.",
-  support: "Snap any find. Get a verdict, real prices and secondhand options in seconds.",
+  support: "Snap any find. Get a verdict, estimated prices and secondhand options.",
   ctaLead: "Try it free at",
   ctaDomain: "shopwithforma.com",
   buyLabel: "BUY",

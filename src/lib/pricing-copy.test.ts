@@ -60,7 +60,7 @@ describe("public pricing copy", () => {
   it("describes Plus as unlimited with generous fair use and only the perks the product delivers", () => {
     assert.equal(PLUS_PLAN_CARD, `For when ${GUEST_SCANS_PER_MONTH} free scans a month isn't enough.`);
     assert.deepEqual([...PLUS_PLAN_POINTS], [...FORMA_PLUS_PERKS]);
-    assert.equal(PLUS_PLAN_POINTS.length, 3);
+    assert.equal(PLUS_PLAN_POINTS.length, 2);
     assert.equal(PLUS_RENEWAL, "Renews monthly. Cancel anytime in Profile.");
     const card = [PLUS_PLAN_CARD, ...PLUS_PLAN_POINTS].join("\n");
     assert.equal(card.match(/Unlimited scans/g)?.length, 1);

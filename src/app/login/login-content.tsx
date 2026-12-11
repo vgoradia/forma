@@ -30,7 +30,7 @@ export function LoginContent() {
       <p className="mt-2 text-sm leading-relaxed text-forma-muted">
         {continueToCheckout
           ? "Sign in with Google to continue to Forma Plus checkout."
-          : "Sign in saves your account for Plus and alerts. Guests can still scan free — no account required."}
+          : "Sign in to save your account for Forma Plus. Guests can still scan free — no account required."}
       </p>
 
       <div className="mt-8 space-y-3">
@@ -44,7 +44,7 @@ export function LoginContent() {
       </div>
 
       <p className="mt-4 text-center text-xs text-forma-muted">
-        Google sign-in creates your account automatically. Scan history saves locally for now.
+        Google sign-in creates your account automatically and saves your scan history to it.
       </p>
     </>
   );

@@ -208,7 +208,9 @@ export default function AppHomePage() {
           </div>
         ) : (
           <p className="rounded-2xl border border-forma-border bg-white px-4 py-6 text-center text-sm text-forma-muted">
-            Scan history stays on this device until you sign in (cloud sync coming).
+            {profile.isAuthenticated
+              ? "Scans you save are stored on your account."
+              : "Scan history stays on this device until you sign in."}
           </p>
         )}
       </section>

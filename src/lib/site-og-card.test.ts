@@ -23,6 +23,12 @@ describe("site open graph card", () => {
     const text = Object.values(SITE_OG_COPY).join("\n");
     assert.match(text, /Buy it or skip it\?/);
     assert.match(text, /Know before you checkout\./);
+    assert.equal(
+      SITE_OG_COPY.support,
+      "Snap any find. Get a verdict, estimated prices and secondhand options."
+    );
+    assert.equal(/real prices/i.test(text), false);
+    assert.equal(/in seconds/i.test(text), false);
     assert.match(text, /Try it free at/);
     assert.match(text, /shopwithforma\.com/);
     assert.equal(/scan/i.test(text), false);
