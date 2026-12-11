@@ -187,6 +187,27 @@ describe("launch claims", () => {
     assert.match(auth, /if \(!configured\)/);
   });
 
+  it("tells signed-in users that scan history is saved to the account", () => {
+    const login = source("src/app/login/login-content.tsx");
+    assert.match(
+      login,
+      /Google sign-in creates your account automatically and saves your scan history to it\./
+    );
+    assert.equal(login.includes("saves locally for now"), false);
+    assert.equal(/\bfree scans?\b.*\b8\b|\b8\b.*\bfree scans?\b/i.test(login), false);
+
+    const home = source("src/app/(app)/home/page.tsx");
+    assert.equal(home.includes("cloud sync coming"), false);
+    assert.match(home, /Scans you save are stored on your account\./);
+    assert.match(home, /Scan history stays on this device until you sign in\./);
+
+    const profile = source("src/app/(app)/profile/page.tsx");
+    assert.match(profile, /Guest · \$\{scans\.length\} scans saved locally/);
+    assert.match(profile, /\$\{scans\.length\} scans stored locally/);
+    assert.match(profile, /\$\{scans\.length\} scans saved to your account/);
+    assert.match(profile, /profile\.isAuthenticated[\s\S]*scans saved to your account/);
+  });
+
   it("drops the unverified speed and retailer-count claims from public pages", () => {
     const forbidden = [
       /under 20 seconds/i,

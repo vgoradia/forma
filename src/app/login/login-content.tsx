@@ -44,7 +44,7 @@ export function LoginContent() {
       </div>
 
       <p className="mt-4 text-center text-xs text-forma-muted">
-        Google sign-in creates your account automatically. Scan history saves locally for now.
+        Google sign-in creates your account automatically and saves your scan history to it.
       </p>
     </>
   );

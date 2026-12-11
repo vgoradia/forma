@@ -276,7 +276,15 @@ export default function ProfilePage() {
         <section>
           <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-forma-muted">Privacy and data</h2>
           <div className="divide-y divide-gray-100 rounded-2xl border border-forma-border bg-white px-4">
-            <SettingsRow icon={Search} label="Search history" value={`${scans.length} scans stored locally`} />
+            <SettingsRow
+              icon={Search}
+              label="Search history"
+              value={
+                profile.isAuthenticated
+                  ? `${scans.length} scans saved to your account`
+                  : `${scans.length} scans stored locally`
+              }
+            />
             <SettingsRow icon={Store} label="Connected retailers" value="Live via Serper" />
             <SettingsRow icon={Upload} label="Upload permissions" value="Photos, clipboard, links" />
             <SettingsRow
