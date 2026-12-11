@@ -30,7 +30,7 @@ export function LoginContent() {
       <p className="mt-2 text-sm leading-relaxed text-forma-muted">
         {continueToCheckout
           ? "Sign in with Google to continue to Forma Plus checkout."
-          : "Sign in saves your account for Plus and alerts. Guests can still scan free — no account required."}
+          : "Sign in to save your account for Forma Plus. Guests can still scan free — no account required."}
       </p>
 
       <div className="mt-8 space-y-3">

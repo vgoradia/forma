@@ -168,7 +168,6 @@ describe("launch claims", () => {
       [...FORMA_PLUS_PERKS],
       [
         "Unlimited scans (generous fair use)",
-        "Every verdict comes with prices and secondhand options",
         "Cancel anytime from Profile",
       ]
     );
@@ -193,6 +192,11 @@ describe("launch claims", () => {
       login,
       /Google sign-in creates your account automatically and saves your scan history to it\./
     );
+    assert.match(
+      login,
+      /Sign in to save your account for Forma Plus\. Guests can still scan free — no account required\./
+    );
+    assert.equal(login.includes("for Plus and alerts"), false);
     assert.equal(login.includes("saves locally for now"), false);
     assert.equal(/\bfree scans?\b.*\b8\b|\b8\b.*\bfree scans?\b/i.test(login), false);
 
