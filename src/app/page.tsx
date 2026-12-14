@@ -130,17 +130,16 @@ export default function LandingPage() {
                   <span className="text-xs text-forma-muted">Sample · estimated prices →</span>
                 </div>
                 <div className="flex items-start gap-3 sm:grid sm:grid-cols-5 sm:gap-4">
-                  <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl sm:col-span-2 sm:h-full sm:min-h-[220px] sm:w-full">
-                    <Image
-                      src={sample.imageUrl}
-                      alt={sample.title}
-                      fill
-                      sizes="(max-width: 639px) 112px, (min-width: 1024px) 186px, 40vw"
-                      className="object-cover object-center"
-                      loading="lazy"
-                      decoding="async"
-                    />
-                  </div>
+                  <Image
+                    src={sample.imageUrl}
+                    alt={sample.title}
+                    width={1088}
+                    height={1920}
+                    sizes="(max-width: 639px) 112px, (min-width: 1024px) 186px, 40vw"
+                    className="block h-28 w-28 shrink-0 rounded-2xl object-cover object-center sm:col-span-2 sm:aspect-[1088/1920] sm:h-auto sm:min-h-[220px] sm:w-full"
+                    loading="lazy"
+                    decoding="async"
+                  />
                   <div className="min-w-0 flex-1 space-y-2 sm:col-span-3 sm:space-y-3">
                     <div>
                       <p className="text-xs text-forma-muted">{sample.title}</p>
