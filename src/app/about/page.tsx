@@ -23,7 +23,7 @@ const stats = [
 const stack = [
   "Next.js 16 + TypeScript",
   "Anthropic Claude (product ID + verdicts)",
-  "Serper (live prices & images)",
+  "Serper (product search & images)",
   "Supabase Auth (Google sign-in)",
   "Vercel (hosting + analytics)",
   "Cloudflare (DNS + domain)",
@@ -116,7 +116,7 @@ export default function AboutPage() {
             </div>
             <p className="text-sm leading-relaxed text-forma-muted">
               Forma was designed, built, and shipped end-to-end as a solo project — from product
-              vision and UI to AI pipelines, live price integration, and production deployment at{" "}
+              vision and UI to AI pipelines, price estimates, and production deployment at{" "}
               <a href={appUrl} className="tap-text font-medium text-forma-primary hover:underline">
                 shopwithforma.com
               </a>
