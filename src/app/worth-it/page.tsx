@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
+import { notFound } from "next/navigation";
 import { ScanYourOwn, SeoFrame, WorthItGuideLink } from "@/components/seo-landing-page";
 import {
+  isSeoIndexServed,
   publishedWorthItPages,
   worthItIndexMetadata,
   worthItIndexStructuredData,
@@ -12,6 +14,7 @@ export const dynamic = "force-static";
 export const metadata: Metadata = worthItIndexMetadata();
 
 export default function WorthItIndexPage() {
+  if (!isSeoIndexServed("worth-it")) notFound();
   const published = publishedWorthItPages();
 
   return (

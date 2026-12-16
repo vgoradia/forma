@@ -21,6 +21,7 @@ const pages = [
   "/worth-it",
   "/worth-it/black-satin-slip-dress",
   "/worth-it/white-leather-sneaker",
+  "/dupes",
   "/dupes/cream-wool-coat",
   "/this-page-does-not-exist",
 ];

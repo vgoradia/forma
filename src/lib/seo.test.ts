@@ -11,6 +11,7 @@ import { metadata as pricingMetadata } from "@/app/pricing/page";
 import { metadata as privacyMetadata } from "@/app/privacy/page";
 import { metadata as scanMetadata } from "@/app/(app)/scan/page";
 import { generateMetadata as dupesMetadata } from "@/app/dupes/[slug]/page";
+import { metadata as dupesIndexMetadata } from "@/app/dupes/page";
 import { metadata as termsMetadata } from "@/app/terms/page";
 import { generateMetadata as worthItMetadata } from "@/app/worth-it/[slug]/page";
 import { metadata as worthItIndexMetadata } from "@/app/worth-it/page";
@@ -44,6 +45,7 @@ async function metadataForSitemapPath(
 ): Promise<Metadata | undefined> {
   if (known[path]) return known[path];
   if (path === "/worth-it") return worthItIndexMetadata;
+  if (path === "/dupes") return dupesIndexMetadata;
   const worthIt = /^\/worth-it\/([^/]+)$/.exec(path);
   if (worthIt) return worthItMetadata({ params: Promise.resolve({ slug: worthIt[1] }) });
   const dupes = /^\/dupes\/([^/]+)$/.exec(path);

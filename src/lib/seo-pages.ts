@@ -186,9 +186,52 @@ export function parseSeoPages(input: unknown): SeoPageEntry[] {
 
 export const seoPages: readonly SeoPageEntry[] = parseSeoPages(rawSeoPages);
 
+type DeployEnv = {
+  VERCEL_ENV?: string;
+};
+
+function deployEnv(env?: DeployEnv): DeployEnv {
+  if (env) return env;
+  return { VERCEL_ENV: process.env.VERCEL_ENV };
+}
+
+/** Vercel sets this to `production` only for the production deployment. Preview and local builds do not. */
+export function isProductionDeploy(env?: DeployEnv): boolean {
+  return deployEnv(env).VERCEL_ENV === "production";
+}
+
+/**
+ * Guides that may be built and served.
+ * Production drops every unreviewed entry so example prices are not reachable.
+ * Preview and local builds keep them for review, with noindex.
+ */
+export function guidesForDeploy(
+  pages: readonly SeoPageEntry[] = seoPages,
+  env?: DeployEnv
+): SeoPageEntry[] {
+  if (!isProductionDeploy(env)) return [...pages];
+  return pages.filter((page) => page.reviewed);
+}
+
+export function isGuideServed(entry: SeoPageEntry | undefined, env?: DeployEnv): entry is SeoPageEntry {
+  if (!entry) return false;
+  if (!isProductionDeploy(env)) return true;
+  return entry.reviewed;
+}
+
+/** Production index routes 404 until at least one reviewed guide of that type exists. */
+export function isSeoIndexServed(
+  type: SeoPageType,
+  pages: readonly SeoPageEntry[] = seoPages,
+  env?: DeployEnv
+): boolean {
+  if (!isProductionDeploy(env)) return true;
+  return guidesForDeploy(pages, env).some((page) => page.type === type);
+}
+
 export function staticParamsFor(
   type: SeoPageType,
-  pages: readonly SeoPageEntry[] = seoPages
+  pages: readonly SeoPageEntry[] = guidesForDeploy()
 ): Array<{ slug: string }> {
   return pages.filter((page) => page.type === type).map((page) => ({ slug: page.slug }));
 }
@@ -201,8 +244,15 @@ export function getSeoPage(
   return pages.find((page) => page.type === type && page.slug === slug);
 }
 
+export function publishedGuides(
+  type: SeoPageType,
+  pages: readonly SeoPageEntry[] = seoPages
+): SeoPageEntry[] {
+  return pages.filter((page) => page.type === type && page.reviewed);
+}
+
 export function publishedWorthItPages(pages: readonly SeoPageEntry[] = seoPages): SeoPageEntry[] {
-  return pages.filter((page) => page.type === "worth-it" && page.reviewed);
+  return publishedGuides("worth-it", pages);
 }
 
 export function worthItIndexIsIndexable(pages: readonly SeoPageEntry[] = seoPages): boolean {
@@ -274,14 +324,30 @@ export const WORTH_IT_INDEX_TITLE = "Is it worth it? — Forma";
 export const WORTH_IT_INDEX_DESCRIPTION =
   "Published Forma guides on whether a kind of item is worth buying. Each guide shows an estimated price range, the date it was checked, and a buy, wait, or skip call.";
 
+export const DUPES_INDEX_TITLE = "Dupes — Forma";
+export const DUPES_INDEX_DESCRIPTION =
+  "Published Forma guides to similar items. Each guide shows estimated prices, the date they were checked, and a buy, wait, or skip call.";
+
 export function worthItIndexMetadata(pages: readonly SeoPageEntry[] = seoPages): Metadata {
+  return seoIndexMetadata("worth-it", pages);
+}
+
+export function dupesIndexMetadata(pages: readonly SeoPageEntry[] = seoPages): Metadata {
+  return seoIndexMetadata("dupes", pages);
+}
+
+function seoIndexMetadata(type: SeoPageType, pages: readonly SeoPageEntry[]): Metadata {
+  const copy =
+    type === "worth-it"
+      ? { title: WORTH_IT_INDEX_TITLE, description: WORTH_IT_INDEX_DESCRIPTION }
+      : { title: DUPES_INDEX_TITLE, description: DUPES_INDEX_DESCRIPTION };
   return {
     ...pageMetadata({
-      path: "/worth-it",
-      title: WORTH_IT_INDEX_TITLE,
-      description: WORTH_IT_INDEX_DESCRIPTION,
+      path: `/${type}`,
+      title: copy.title,
+      description: copy.description,
     }),
-    robots: seoRobots(worthItIndexIsIndexable(pages)),
+    robots: seoRobots(publishedGuides(type, pages).length > 0),
   };
 }
 
@@ -292,6 +358,13 @@ export function indexableSeoSitemapEntries(
   if (worthItIndexIsIndexable(pages)) {
     entries.push({
       url: absoluteUrl("/worth-it"),
+      changeFrequency: "weekly",
+      priority: 0.7,
+    });
+  }
+  if (publishedGuides("dupes", pages).length > 0) {
+    entries.push({
+      url: absoluteUrl("/dupes"),
       changeFrequency: "weekly",
       priority: 0.7,
     });

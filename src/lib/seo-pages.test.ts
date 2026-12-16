@@ -3,18 +3,29 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { describe, it } from "vitest";
 import type { Metadata } from "next";
-import { generateMetadata as dupesMetadata, generateStaticParams as dupesParams } from "@/app/dupes/[slug]/page";
+import DupesGuidePage, {
+  generateMetadata as dupesMetadata,
+  generateStaticParams as dupesParams,
+} from "@/app/dupes/[slug]/page";
+import DupesIndexPage from "@/app/dupes/page";
 import sitemap, { buildSitemap } from "@/app/sitemap";
-import { generateMetadata as worthItMetadata, generateStaticParams as worthItParams } from "@/app/worth-it/[slug]/page";
-import { metadata as worthItIndex } from "@/app/worth-it/page";
+import WorthItGuidePage, {
+  generateMetadata as worthItMetadata,
+  generateStaticParams as worthItParams,
+} from "@/app/worth-it/[slug]/page";
+import WorthItIndexPage, { metadata as worthItIndex } from "@/app/worth-it/page";
 import { absoluteUrl, SHARE_IMAGE } from "@/lib/seo";
 import {
   getSeoPage,
+  guidesForDeploy,
   indexableSeoSitemapEntries,
+  isGuideServed,
+  isSeoIndexServed,
   jsonLdIssues,
   parseSeoPages,
   formatCheckedOn,
   priceEstimateSentence,
+  publishedGuides,
   publishedWorthItPages,
   seoBreadcrumbLabel,
   seoPageDescription,
@@ -183,6 +194,7 @@ describe("reviewed gating", () => {
       assert.equal(urls.includes(absoluteUrl(seoPagePath(entry))), entry.reviewed);
     }
     assert.equal(urls.includes(absoluteUrl("/worth-it")), worthItIndexIsIndexable());
+    assert.equal(urls.includes(absoluteUrl("/dupes")), publishedGuides("dupes").length > 0);
 
     const hidden = parseSeoPages([validEntry({ slug: "hidden-item", reviewed: false })]);
     assert.deepEqual(
@@ -205,6 +217,89 @@ describe("reviewed gating", () => {
       absoluteUrl("/worth-it/alpha-item"),
       absoluteUrl("/worth-it/gamma-item"),
     ]);
+  });
+});
+
+describe("production gating", () => {
+  async function withVercelEnv(value: string | undefined, run: () => Promise<void> | void) {
+    const previous = process.env.VERCEL_ENV;
+    if (value === undefined) delete process.env.VERCEL_ENV;
+    else process.env.VERCEL_ENV = value;
+    try {
+      await run();
+    } finally {
+      if (previous === undefined) delete process.env.VERCEL_ENV;
+      else process.env.VERCEL_ENV = previous;
+    }
+  }
+
+  function notFoundDigest(error: unknown): string {
+    return typeof error === "object" && error && "digest" in error ? String(error.digest) : "";
+  }
+
+  it("does not generate or serve unreviewed guides when VERCEL_ENV is production", async () => {
+    await withVercelEnv("production", async () => {
+      assert.deepEqual(guidesForDeploy().map((page) => page.slug), []);
+      assert.deepEqual(worthItParams(), []);
+      assert.deepEqual(dupesParams(), []);
+      assert.equal(isSeoIndexServed("worth-it"), false);
+      assert.equal(isSeoIndexServed("dupes"), false);
+      for (const entry of seoPages) {
+        assert.equal(entry.reviewed, false);
+        assert.equal(isGuideServed(entry), false);
+      }
+
+      const dress = await worthItMetadata({ params: Promise.resolve({ slug: "black-satin-slip-dress" }) });
+      const coat = await dupesMetadata({ params: Promise.resolve({ slug: "cream-wool-coat" }) });
+      assert.deepEqual(dress.robots, { index: false, follow: false });
+      assert.equal(dress.description, undefined);
+      assert.deepEqual(coat.robots, { index: false, follow: false });
+      assert.equal(coat.description, undefined);
+
+      await assert.rejects(
+        () => WorthItGuidePage({ params: Promise.resolve({ slug: "black-satin-slip-dress" }) }),
+        (error: unknown) => notFoundDigest(error).includes("404")
+      );
+      await assert.rejects(
+        () => DupesGuidePage({ params: Promise.resolve({ slug: "cream-wool-coat" }) }),
+        (error: unknown) => notFoundDigest(error).includes("404")
+      );
+      assert.throws(() => WorthItIndexPage(), (error: unknown) => notFoundDigest(error).includes("404"));
+      assert.throws(() => DupesIndexPage(), (error: unknown) => notFoundDigest(error).includes("404"));
+
+      const urls = sitemap().map((entry) => entry.url);
+      assert.equal(urls.some((url) => url.includes("/worth-it") || url.includes("/dupes")), false);
+    });
+  });
+
+  it("keeps unreviewed guides available for review on preview and local builds", async () => {
+    for (const value of ["preview", "development", undefined] as const) {
+      await withVercelEnv(value, async () => {
+        assert.deepEqual(
+          worthItParams().map((params) => params.slug),
+          seoPages.filter((page) => page.type === "worth-it").map((page) => page.slug)
+        );
+        assert.deepEqual(
+          dupesParams().map((params) => params.slug),
+          seoPages.filter((page) => page.type === "dupes").map((page) => page.slug)
+        );
+        assert.equal(isGuideServed(getSeoPage("worth-it", "black-satin-slip-dress")), true);
+        assert.equal(isSeoIndexServed("worth-it"), true);
+        assert.equal(isSeoIndexServed("dupes"), true);
+        assert.equal(publishedWorthItPages().some((page) => page.slug === "black-satin-slip-dress"), false);
+      });
+    }
+
+    const reviewed = clonePages((page) => page.slug === "cream-wool-coat");
+    const production = { VERCEL_ENV: "production" };
+    assert.deepEqual(
+      guidesForDeploy(reviewed, production).map((page) => page.slug),
+      ["cream-wool-coat"]
+    );
+    assert.equal(isGuideServed(reviewed.find((page) => page.slug === "cream-wool-coat"), production), true);
+    assert.equal(isGuideServed(reviewed.find((page) => page.slug === "black-satin-slip-dress"), production), false);
+    assert.equal(isSeoIndexServed("dupes", reviewed, production), true);
+    assert.equal(isSeoIndexServed("worth-it", reviewed, production), false);
   });
 });
 
