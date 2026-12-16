@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { absoluteUrl } from "@/lib/seo";
+import { indexableSeoSitemapEntries, type SeoPageEntry } from "@/lib/seo-pages";
 
 const pages: Array<{
   path: string;
@@ -16,10 +17,17 @@ const pages: Array<{
   { path: "/affiliate-disclosure", changeFrequency: "yearly", priority: 0.4 },
 ];
 
+export function buildSitemap(entries?: readonly SeoPageEntry[]): MetadataRoute.Sitemap {
+  return [
+    ...pages.map((page) => ({
+      url: absoluteUrl(page.path),
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+    })),
+    ...indexableSeoSitemapEntries(entries),
+  ];
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return pages.map((page) => ({
-    url: absoluteUrl(page.path),
-    changeFrequency: page.changeFrequency,
-    priority: page.priority,
-  }));
+  return buildSitemap();
 }

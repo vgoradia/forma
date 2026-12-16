@@ -1,0 +1,238 @@
+import Link from "next/link";
+import { ArrowRight, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { MarketingHeader } from "@/components/marketing-header";
+import { SiteFooter } from "@/components/site-footer";
+import {
+  SEO_PRICE_NOTE,
+  priceEstimateSentence,
+  seoBreadcrumbLabel,
+  seoPageHeading,
+  seoPagePath,
+  seoPageStructuredData,
+  seoScanPath,
+  serializeJsonLd,
+  type SeoPageEntry,
+  type SeoVerdict,
+} from "@/lib/seo-pages";
+import { cn, formatPrice } from "@/lib/utils";
+
+const verdictTone: Record<
+  SeoVerdict,
+  { icon: typeof CheckCircle2; color: string; bg: string; border: string }
+> = {
+  Buy: {
+    icon: CheckCircle2,
+    color: "text-emerald-700",
+    bg: "bg-emerald-50",
+    border: "border-emerald-200",
+  },
+  Wait: {
+    icon: Clock,
+    color: "text-amber-600",
+    bg: "bg-amber-50",
+    border: "border-amber-200",
+  },
+  Skip: {
+    icon: XCircle,
+    color: "text-red-600",
+    bg: "bg-red-50",
+    border: "border-red-200",
+  },
+};
+
+export function SeoVerdictBadge({ verdict }: { verdict: SeoVerdict }) {
+  const tone = verdictTone[verdict];
+  const Icon = tone.icon;
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
+        tone.bg,
+        tone.border,
+        tone.color
+      )}
+    >
+      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+      {verdict}
+    </span>
+  );
+}
+
+function EstimateMark() {
+  return (
+    <span
+      title={SEO_PRICE_NOTE}
+      aria-label={SEO_PRICE_NOTE}
+      className="ml-1.5 inline-flex items-center rounded-full bg-amber-50 px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-800 ring-1 ring-inset ring-amber-200"
+    >
+      Estimate
+    </span>
+  );
+}
+
+export function ScanYourOwn({ content, className }: { content: string; className?: string }) {
+  return (
+    <Link
+      href={seoScanPath(content)}
+      className={cn(
+        "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-forma-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-forma-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forma-primary sm:w-auto",
+        className
+      )}
+    >
+      Scan your own
+      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+    </Link>
+  );
+}
+
+export function SeoFrame({ children, jsonLd }: { children: React.ReactNode; jsonLd?: unknown }) {
+  return (
+    <div className="flex min-h-screen flex-col bg-[#f9fafb]">
+      {jsonLd ? (
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }} />
+      ) : null}
+      <MarketingHeader />
+      <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-10 sm:px-8 sm:py-16">{children}</main>
+      <SiteFooter />
+    </div>
+  );
+}
+
+function Crumb({ href, children }: { href: string; children: string }) {
+  return (
+    <Link href={href} className="inline-flex min-h-11 items-center hover:text-gray-900">
+      {children}
+    </Link>
+  );
+}
+
+export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
+  const heading = seoPageHeading(entry);
+  const crumbs =
+    entry.type === "worth-it"
+      ? [
+          { href: "/", label: "Forma" },
+          { href: "/worth-it", label: "Worth it" },
+        ]
+      : [{ href: "/", label: "Forma" }];
+
+  return (
+    <SeoFrame jsonLd={seoPageStructuredData(entry)}>
+      <nav aria-label="Breadcrumb">
+        <ol className="flex flex-wrap items-center gap-x-2 text-sm text-forma-muted">
+          {crumbs.map((crumb, index) => (
+            <li key={crumb.href} className="inline-flex items-center gap-2">
+              {index > 0 ? (
+                <span aria-hidden="true" className="text-forma-border">
+                  /
+                </span>
+              ) : null}
+              <Crumb href={crumb.href}>{crumb.label}</Crumb>
+            </li>
+          ))}
+          <li className="inline-flex items-center gap-2">
+            <span aria-hidden="true" className="text-forma-border">
+              /
+            </span>
+            <span aria-current="page" className="inline-flex min-h-11 items-center font-medium text-gray-900">
+              {seoBreadcrumbLabel(entry)}
+            </span>
+          </li>
+        </ol>
+      </nav>
+
+      {entry.reviewed ? null : (
+        <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm leading-relaxed text-amber-950">
+          This guide is not published yet.
+        </p>
+      )}
+
+      <p className="mt-6 text-sm font-medium text-forma-primary">{entry.category}</p>
+      <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">{heading}</h1>
+
+      <div className="mt-6 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/90 to-violet-50/80 p-4 sm:p-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">Your verdict</p>
+        <div className="mt-2">
+          <SeoVerdictBadge verdict={entry.verdict} />
+        </div>
+        <p className="mt-3 text-sm leading-relaxed text-forma-muted sm:text-base">{entry.reasoning}</p>
+        <ScanYourOwn content={entry.slug} className="mt-4" />
+      </div>
+
+      <section className="mt-8 rounded-2xl border border-forma-border bg-white p-4 sm:p-5" aria-labelledby="price-heading">
+        <h2 id="price-heading" className="text-lg font-semibold text-gray-900">
+          Estimated price
+        </h2>
+        <p className="mt-3 text-base leading-relaxed text-gray-900">
+          {priceEstimateSentence(entry)}
+          <EstimateMark />
+        </p>
+        <p className="mt-3 text-sm leading-relaxed text-forma-muted">{SEO_PRICE_NOTE}</p>
+      </section>
+
+      {entry.dupes.length > 0 ? (
+        <section className="mt-8" aria-labelledby="dupes-heading">
+          <h2 id="dupes-heading" className="text-lg font-semibold text-gray-900">
+            Dupes
+          </h2>
+          <p className="mt-2 text-sm leading-relaxed text-forma-muted">
+            Each price below is an estimate, checked with the range above.
+          </p>
+          <ul className="mt-4 space-y-3">
+            {entry.dupes.map((dupe) => (
+              <li key={dupe.name} className="rounded-2xl border border-forma-border bg-white p-4">
+                <h3 className="text-base font-semibold text-gray-900">{dupe.name}</h3>
+                <p className="mt-2 text-sm text-gray-900">
+                  Estimated price {formatPrice(dupe.estimatedPrice)}
+                  <EstimateMark />
+                </p>
+                <p className="mt-2 text-sm leading-relaxed text-forma-muted">{dupe.why}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
+
+      <section className="mt-8" aria-labelledby="faq-heading">
+        <h2 id="faq-heading" className="text-lg font-semibold text-gray-900">
+          Common questions
+        </h2>
+        <dl className="mt-4 space-y-3">
+          {entry.faqs.map((faq) => (
+            <div key={faq.question} className="rounded-2xl border border-forma-border bg-white p-4">
+              <dt>
+                <h3 className="text-base font-semibold text-gray-900">{faq.question}</h3>
+              </dt>
+              <dd className="mt-2 text-sm leading-relaxed text-forma-muted">{faq.answer}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="mt-8 rounded-2xl border border-forma-border bg-white p-4 sm:p-5">
+        <h2 className="text-lg font-semibold text-gray-900">Check the item in front of you</h2>
+        <p className="mt-2 text-sm leading-relaxed text-forma-muted">
+          This guide uses estimated prices for a kind of item. Scan a screenshot or paste a link for a buy, wait, or
+          skip call on that specific find.
+        </p>
+        <ScanYourOwn content={entry.slug} className="mt-4" />
+      </section>
+    </SeoFrame>
+  );
+}
+
+export function WorthItGuideLink({ entry }: { entry: SeoPageEntry }) {
+  return (
+    <Link
+      href={seoPagePath(entry)}
+      className="block rounded-2xl border border-forma-border bg-white p-4 transition hover:border-indigo-200"
+    >
+      <span className="flex flex-wrap items-center gap-2">
+        <SeoVerdictBadge verdict={entry.verdict} />
+        <span className="text-xs font-medium text-forma-muted">{entry.category}</span>
+      </span>
+      <h2 className="mt-2 text-lg font-semibold text-gray-900">{seoPageHeading(entry)}</h2>
+      <span className="mt-2 block text-sm leading-relaxed text-forma-muted">{priceEstimateSentence(entry)}</span>
+    </Link>
+  );
+}
