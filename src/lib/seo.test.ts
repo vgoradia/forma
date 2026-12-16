@@ -10,7 +10,10 @@ import { metadata as homeMetadata } from "@/app/page";
 import { metadata as pricingMetadata } from "@/app/pricing/page";
 import { metadata as privacyMetadata } from "@/app/privacy/page";
 import { metadata as scanMetadata } from "@/app/(app)/scan/page";
+import { generateMetadata as dupesMetadata } from "@/app/dupes/[slug]/page";
 import { metadata as termsMetadata } from "@/app/terms/page";
+import { generateMetadata as worthItMetadata } from "@/app/worth-it/[slug]/page";
+import { metadata as worthItIndexMetadata } from "@/app/worth-it/page";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import {
   HOME_DESCRIPTION,
@@ -33,6 +36,19 @@ function firstImage(images: unknown): ImageFields {
   if (typeof value === "string" || value instanceof URL) return { url: value };
   if (value && typeof value === "object" && "url" in value) return value as ImageFields;
   assert.fail("missing share image");
+}
+
+async function metadataForSitemapPath(
+  path: string,
+  known: Record<string, Metadata>
+): Promise<Metadata | undefined> {
+  if (known[path]) return known[path];
+  if (path === "/worth-it") return worthItIndexMetadata;
+  const worthIt = /^\/worth-it\/([^/]+)$/.exec(path);
+  if (worthIt) return worthItMetadata({ params: Promise.resolve({ slug: worthIt[1] }) });
+  const dupes = /^\/dupes\/([^/]+)$/.exec(path);
+  if (dupes) return dupesMetadata({ params: Promise.resolve({ slug: dupes[1] }) });
+  return undefined;
 }
 
 function assertShareMetadata(metadata: Metadata, path: string) {
@@ -98,12 +114,15 @@ describe("page share metadata", () => {
     };
 
     const sitemapPaths = sitemap().map((entry) => new URL(entry.url).pathname);
+    const resolved: Record<string, Metadata> = {};
     for (const path of sitemapPaths) {
-      assert.ok(pages[path], `sitemap path ${path} has no metadata assertion`);
+      const metadata = await metadataForSitemapPath(path, pages);
+      assert.ok(metadata, `sitemap path ${path} has no metadata assertion`);
+      resolved[path] = metadata;
     }
 
     for (const path of [...sitemapPaths, "/login"]) {
-      assertShareMetadata(pages[path], path);
+      assertShareMetadata(resolved[path] ?? pages[path], path);
     }
 
     assert.equal(pages["/"].title, HOME_TITLE);

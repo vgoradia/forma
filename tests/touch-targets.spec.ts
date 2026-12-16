@@ -18,6 +18,10 @@ const pages = [
   "/terms",
   "/affiliate-disclosure",
   "/analysis/demo",
+  "/worth-it",
+  "/worth-it/black-satin-slip-dress",
+  "/worth-it/white-leather-sneaker",
+  "/dupes/cream-wool-coat",
   "/this-page-does-not-exist",
 ];
 

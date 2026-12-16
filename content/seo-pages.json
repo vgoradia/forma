@@ -1,0 +1,142 @@
+[
+  {
+    "slug": "black-satin-slip-dress",
+    "type": "worth-it",
+    "itemName": "black satin slip dress",
+    "category": "Dresses",
+    "verdict": "Wait",
+    "reasoning": "A plain black satin slip is easy to rewear, but this silhouette is widely available and the estimate covers a wide range. Waiting is reasonable when you do not need the dress by a set date and the price you are considering sits near the top of the range.",
+    "priceEstimate": {
+      "low": 35,
+      "high": 90,
+      "currency": "USD",
+      "checkedOn": "2026-12-01"
+    },
+    "dupes": [
+      {
+        "name": "A shorter satin slip",
+        "estimatedPrice": 32,
+        "why": "Similar bias cut with less fabric. The cloth is often thinner, so look for a lining before treating it as the same dress."
+      },
+      {
+        "name": "A matte midi slip",
+        "estimatedPrice": 48,
+        "why": "Drops the shine and is usually easier to wash, while keeping a close silhouette."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is a black satin slip dress worth it?",
+        "answer": "It can be, if you will wear it more than once and the price you confirm at the store is near the low end of this estimate. The call on this page is Wait because the estimate is a wide range, not one confirmed price."
+      },
+      {
+        "question": "What does the estimated price range mean?",
+        "answer": "It is an estimate for this kind of dress, using the date shown next to the price range. It is not a live retailer price. Confirm the current price on the store site before you buy."
+      },
+      {
+        "question": "How do I compare a dupe of a black satin slip?",
+        "answer": "Compare fabric, lining, and length, not only the estimated price. A lower estimate can mean thinner satin or a shorter hem."
+      },
+      {
+        "question": "How do I check a specific dress?",
+        "answer": "Scan a screenshot or paste the product link. This page is an example guide about the category, not a verdict on one listing."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "slug": "cream-wool-coat",
+    "type": "dupes",
+    "itemName": "cream wool coat",
+    "category": "Outerwear",
+    "verdict": "Skip",
+    "reasoning": "Cream coats in a wool or wool-blend cloth are easy to find in many lengths. Skipping a coat at the high end of this estimate is reasonable when a simpler coat in the same color covers the outfit you want.",
+    "priceEstimate": {
+      "low": 120,
+      "high": 260,
+      "currency": "USD",
+      "checkedOn": "2026-12-01"
+    },
+    "dupes": [
+      {
+        "name": "A long wool-blend coat in cream",
+        "estimatedPrice": 95,
+        "why": "Close color and a similar length. A blend is usually less warm than a cloth with a high wool content."
+      },
+      {
+        "name": "A shorter cream coat in a wool blend",
+        "estimatedPrice": 78,
+        "why": "Easier on milder days. The shorter hem changes the outfit more than the color does."
+      },
+      {
+        "name": "A secondhand cream coat in a simple cut",
+        "estimatedPrice": 64,
+        "why": "The same color often turns up used. Condition and measurements matter more than the estimate."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a cream wool coat dupe?",
+        "answer": "A coat in a close cream shade with a similar length. It does not have to be the same cloth. The prices on this page are estimates."
+      },
+      {
+        "question": "Why is the cream wool coat verdict Skip?",
+        "answer": "The estimate for this kind of coat runs well above simpler coats in the same color. Paying the top of that range is hard to justify when you mostly want the color and the length. This is an example guide, not a verdict on one coat."
+      },
+      {
+        "question": "Are the cream wool coat prices current?",
+        "answer": "No. They are estimates, checked on the date shown next to the price range. A store can charge more or less today."
+      },
+      {
+        "question": "How do I judge one coat?",
+        "answer": "Scan the screenshot or paste the link for a buy, wait, or skip call on that find. Confirm the price on the store site before you buy."
+      }
+    ],
+    "reviewed": false
+  },
+  {
+    "slug": "white-leather-sneaker",
+    "type": "worth-it",
+    "itemName": "white leather sneaker",
+    "category": "Shoes",
+    "verdict": "Buy",
+    "reasoning": "A plain white leather sneaker stays useful across outfits. Buying is reasonable when the shoe is leather rather than coated fabric and the price you confirm is near the low end of this estimate.",
+    "priceEstimate": {
+      "low": 55,
+      "high": 140,
+      "currency": "USD",
+      "checkedOn": "2026-12-01"
+    },
+    "dupes": [
+      {
+        "name": "A white sneaker in coated canvas",
+        "estimatedPrice": 45,
+        "why": "Looks similar at a glance. Canvas with a coating scuffs differently and is harder to clean back to white."
+      },
+      {
+        "name": "A white leather sneaker with a thicker sole",
+        "estimatedPrice": 75,
+        "why": "Same color and a leather upper, with a heavier shape."
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is a white leather sneaker worth it?",
+        "answer": "Often yes, if you will wear it often and the price you confirm is near the low end of the estimate. Leather usually holds up longer than a coated-fabric lookalike."
+      },
+      {
+        "question": "What does the white leather sneaker estimate include?",
+        "answer": "A price range for this kind of shoe, checked on the date shown next to the range. It is an estimate, not a live store price."
+      },
+      {
+        "question": "What should I check before I buy a white sneaker?",
+        "answer": "Confirm the upper is leather, read the return policy, and compare the store price with this estimate. The estimate is not a promise of quality."
+      },
+      {
+        "question": "Are the sneaker dupes specific products?",
+        "answer": "No. They are generic alternatives with estimated prices. This page is an example guide. The dupes are not store listings and they are not tied to a brand."
+      }
+    ],
+    "reviewed": false
+  }
+]
