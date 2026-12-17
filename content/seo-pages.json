@@ -183,7 +183,7 @@
       {
         "name": "Athleta Elation Ultra High Rise 7/8 Legging",
         "estimatedPrice": 89,
-        "why": "Athleta lists this 7/8 legging at $89, and the same page says 40% off is taken at checkout, so confirm the total before you compare. The page did not state a fiber content. Read that line on the product page before you treat it as a stand-in for Nulu.",
+        "why": "Athleta lists this 7/8 legging at $89, and the same page says 40% off is taken at checkout, so confirm the total before you compare. Athleta lists the fabric as 75% nylon and 25% LYCRA. That is not the Align pant's Nulu.",
         "sources": [
           {
             "retailer": "Athleta",
@@ -258,7 +258,7 @@
       {
         "name": "Athleta Elation Ultra High Rise 7/8 Legging",
         "estimatedPrice": 89,
-        "why": "Athleta lists this legging at $89 and says 40% off is taken at checkout. The checked page did not state a fiber content, so the list price alone is a weak comparison with Nulu. Confirm the checkout total and the fabric line before you buy it as an alternative.",
+        "why": "Athleta lists this legging at $89 and says 40% off is taken at checkout. Athleta lists the fabric as 75% nylon and 25% LYCRA. Confirm the checkout total before you compare it with Nulu.",
         "sources": [
           {
             "retailer": "Athleta",
@@ -280,7 +280,7 @@
       },
       {
         "question": "Is the Athleta Elation legging close in price?",
-        "answer": "The product page lists it at $89 and says 40% off is taken at checkout. That list price is near the Align pant's $98, but the checkout total may be lower, and the page did not state the fiber content. Do not assume the fabrics match."
+        "answer": "The product page lists it at $89 and says 40% off is taken at checkout. That list price is near the Align pant's $98, but the checkout total may be lower. Athleta lists the fabric as 75% nylon and 25% LYCRA, which is not Nulu."
       },
       {
         "question": "Should I still buy the Align pant?",
@@ -494,7 +494,7 @@
       {
         "name": "Birkenstock Boston Essentials EVA, black",
         "estimatedPrice": 59.95,
-        "why": "The black Boston EVA page lists $59.95. Birkenstock says the clog is molded from one piece of EVA, with a contoured footbed, an adjustable strap, and a water-friendly build, and that it is made in Germany. The suede Soft Footbed's cork and latex cushion are not part of this shoe.",
+        "why": "The black Boston EVA page lists $59.95. Birkenstock says the clog is made from a single piece of EVA, with a contoured footbed, an adjustable strap, and a water-friendly build, and that it is made in Germany. The suede Soft Footbed's cork and latex cushion are not part of this shoe.",
         "sources": [
           {
             "retailer": "Birkenstock",
@@ -556,7 +556,7 @@
       {
         "name": "PUMA Palermo Leather men's sneaker",
         "estimatedPrice": 85,
-        "why": "PUMA lists the men's Palermo Leather in PUMA White-Vapor Gray-Gum at $85 and says the item is excluded from discounts. The page names a suede Formstrip and a synthetic leather tongue, eyestay, and quarter panel. It is a different upper from the Samba OG.",
+        "why": "PUMA lists the men's Palermo Leather in PUMA White-Vapor Gray-Gum at $85 and says the item is excluded from discounts. The page names a suede Formstrip and a synthetic leather tongue, eyestay, and quarter panel underlay. It is a different upper from the Samba OG.",
         "sources": [
           {
             "retailer": "PUMA",
@@ -618,7 +618,7 @@
       {
         "name": "PUMA Palermo Leather men's sneaker",
         "estimatedPrice": 85,
-        "why": "PUMA lists men's style 396464 in PUMA White-Vapor Gray-Gum at $85. The page calls it a terrace shoe with a T-toe, a suede Formstrip, and synthetic leather on the tongue, eyestay, and quarter panel. It also says this item is excluded from discounts. It is not the Samba's leather upper and gum cupsole.",
+        "why": "PUMA lists men's style 396464 in PUMA White-Vapor Gray-Gum at $85. The page calls it a terrace shoe with a T-toe, a suede Formstrip, and synthetic leather on the tongue, eyestay, and quarter panel underlay. It also says this item is excluded from discounts. It is not the Samba's leather upper and gum cupsole.",
         "sources": [
           {
             "retailer": "PUMA",
@@ -636,7 +636,7 @@
       },
       {
         "question": "How is the PUMA Palermo different from the Samba?",
-        "answer": "PUMA's page names a suede Formstrip and synthetic leather on the tongue, eyestay, and quarter panel, plus a T-toe. adidas's description for B75806 names a soft leather upper, suede overlays, and a gum sole. The price gap is small, and it is not a reason to treat them as the same shoe."
+        "answer": "PUMA's page names a suede Formstrip and synthetic leather on the tongue, eyestay, and quarter panel underlay, plus a T-toe. adidas's description for B75806 names a soft leather upper, suede overlays, and a gum sole. The price gap is small, and it is not a reason to treat them as the same shoe."
       },
       {
         "question": "Is the Palermo much cheaper than the Samba?",
