@@ -4,6 +4,7 @@ import { MarketingHeader } from "@/components/marketing-header";
 import { SiteFooter } from "@/components/site-footer";
 import {
   SEO_PRICE_NOTE,
+  formatPriceSources,
   priceEstimateSentence,
   seoBreadcrumbLabel,
   seoPageHeading,
@@ -167,6 +168,11 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
           {priceEstimateSentence(entry)}
           <EstimateMark />
         </p>
+        {entry.priceEstimate.sources.length > 0 ? (
+          <p className="mt-2 text-xs leading-relaxed text-forma-muted">
+            {formatPriceSources(entry.priceEstimate.sources)}
+          </p>
+        ) : null}
         <p className="mt-3 text-sm leading-relaxed text-forma-muted">{SEO_PRICE_NOTE}</p>
       </section>
 
@@ -175,9 +181,7 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
           <h2 id="dupes-heading" className="text-lg font-semibold text-gray-900">
             Dupes
           </h2>
-          <p className="mt-2 text-sm leading-relaxed text-forma-muted">
-            Each price below is an estimate, checked with the range above.
-          </p>
+          <p className="mt-2 text-sm leading-relaxed text-forma-muted">Each price below is an estimate.</p>
           <ul className="mt-4 space-y-3">
             {entry.dupes.map((dupe) => (
               <li key={dupe.name} className="rounded-2xl border border-forma-border bg-white p-4">
@@ -186,6 +190,9 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
                   Estimated price {formatPrice(dupe.estimatedPrice)}
                   <EstimateMark />
                 </p>
+                {dupe.sources.length > 0 ? (
+                  <p className="mt-2 text-xs leading-relaxed text-forma-muted">{formatPriceSources(dupe.sources)}</p>
+                ) : null}
                 <p className="mt-2 text-sm leading-relaxed text-forma-muted">{dupe.why}</p>
               </li>
             ))}
@@ -212,8 +219,9 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
       <section className="mt-8 rounded-2xl border border-forma-border bg-white p-4 sm:p-5">
         <h2 className="text-lg font-semibold text-gray-900">Check the item in front of you</h2>
         <p className="mt-2 text-sm leading-relaxed text-forma-muted">
-          This guide uses estimated prices for a kind of item. Scan a screenshot or paste a link for a buy, wait, or
-          skip call on that specific find.
+          {entry.priceEstimate.sources.length > 0
+            ? "These prices are estimates. Scan a screenshot or paste a link for a buy, wait, or skip call on the item in front of you."
+            : "This guide uses estimated prices for a kind of item. Scan a screenshot or paste a link for a buy, wait, or skip call on that specific find."}
         </p>
         <ScanYourOwn content={entry.slug} className="mt-4" />
       </section>
