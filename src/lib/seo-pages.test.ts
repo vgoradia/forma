@@ -24,6 +24,7 @@ import {
   jsonLdIssues,
   parseSeoPages,
   formatCheckedOn,
+  formatPriceSources,
   priceEstimateSentence,
   publishedGuides,
   publishedWorthItPages,
@@ -67,6 +68,16 @@ const FORBIDDEN_COPY = [
   /\b300\b/,
   /aggregateRating|reviewCount|ratingValue/i,
 ];
+
+function priceSources(low: number, high: number, checkedOn = "2026-12-01") {
+  const prices = low === high ? [low] : [low, high];
+  return prices.map((price, index) => ({
+    retailer: "Example Store",
+    url: `https://example.com/item-${index}`,
+    checkedOn,
+    price,
+  }));
+}
 
 function validEntry(overrides: Record<string, unknown> = {}) {
   return {
@@ -133,6 +144,78 @@ describe("seo page slugs", () => {
       /cannot exceed/
     );
     assert.throws(() => parseSeoPages([validEntry({ reviewed: "yes" })]), /boolean/);
+    assert.throws(() => parseSeoPages([validEntry({ reviewed: true })]), /price source/);
+    assert.throws(
+      () =>
+        parseSeoPages([
+          validEntry({
+            reviewed: true,
+            priceEstimate: {
+              low: 20,
+              high: 40,
+              currency: "USD",
+              checkedOn: "2026-12-01",
+              sources: [
+                {
+                  retailer: "Example Store",
+                  url: "http://example.com/item",
+                  checkedOn: "2026-12-01",
+                  price: 20,
+                },
+              ],
+            },
+          }),
+        ]),
+      /https/
+    );
+    assert.throws(
+      () =>
+        parseSeoPages([
+          validEntry({
+            reviewed: true,
+            priceEstimate: {
+              low: 20,
+              high: 40,
+              currency: "USD",
+              checkedOn: "2026-12-01",
+              sources: priceSources(20, 20),
+            },
+          }),
+        ]),
+      /highest source/
+    );
+    assert.throws(
+      () =>
+        parseSeoPages([
+          validEntry({
+            type: "dupes",
+            reviewed: true,
+            priceEstimate: {
+              low: 30,
+              high: 30,
+              currency: "USD",
+              checkedOn: "2026-12-01",
+              sources: priceSources(30, 30),
+            },
+            dupes: [{ name: "A simpler coat", estimatedPrice: 30, why: "Same color with less cloth." }],
+          }),
+        ]),
+      /needs a price source/
+    );
+    const reviewed = parseSeoPages([
+      validEntry({
+        reviewed: true,
+        priceEstimate: {
+          low: 20,
+          high: 40,
+          currency: "USD",
+          checkedOn: "2026-12-01",
+          sources: priceSources(20, 40),
+        },
+      }),
+    ]);
+    assert.equal(reviewed[0]?.reviewed, true);
+    assert.equal(reviewed[0]?.priceEstimate.sources.length, 2);
     assert.throws(() => parseSeoPages([validEntry({ itemName: "<b>dress</b>" })]), /HTML/);
     assert.throws(
       () =>
@@ -203,14 +286,34 @@ describe("reviewed gating", () => {
     );
 
     const reviewed = parseSeoPages([
-      validEntry({ slug: "alpha-item", reviewed: true }),
+      validEntry({
+        slug: "alpha-item",
+        reviewed: true,
+        priceEstimate: {
+          low: 20,
+          high: 40,
+          currency: "USD",
+          checkedOn: "2026-12-01",
+          sources: priceSources(20, 40),
+        },
+      }),
       validEntry({
         slug: "beta-coat",
         type: "dupes",
         reviewed: false,
         dupes: [{ name: "A simpler coat", estimatedPrice: 30, why: "Same color with less cloth." }],
       }),
-      validEntry({ slug: "gamma-item", reviewed: true }),
+      validEntry({
+        slug: "gamma-item",
+        reviewed: true,
+        priceEstimate: {
+          low: 25,
+          high: 25,
+          currency: "USD",
+          checkedOn: "2026-12-01",
+          sources: priceSources(25, 25),
+        },
+      }),
     ]);
     assert.deepEqual(buildSitemap(reviewed).map((entry) => entry.url).slice(STATIC_PATHS.length), [
       absoluteUrl("/worth-it"),
@@ -239,14 +342,23 @@ describe("production gating", () => {
 
   it("does not generate or serve unreviewed guides when VERCEL_ENV is production", async () => {
     await withVercelEnv("production", async () => {
-      assert.deepEqual(guidesForDeploy().map((page) => page.slug), []);
-      assert.deepEqual(worthItParams(), []);
-      assert.deepEqual(dupesParams(), []);
-      assert.equal(isSeoIndexServed("worth-it"), false);
-      assert.equal(isSeoIndexServed("dupes"), false);
+      const reviewed = seoPages.filter((page) => page.reviewed);
+      assert.deepEqual(
+        guidesForDeploy().map((page) => page.slug),
+        reviewed.map((page) => page.slug)
+      );
+      assert.deepEqual(
+        worthItParams().map((params) => params.slug),
+        reviewed.filter((page) => page.type === "worth-it").map((page) => page.slug)
+      );
+      assert.deepEqual(
+        dupesParams().map((params) => params.slug),
+        reviewed.filter((page) => page.type === "dupes").map((page) => page.slug)
+      );
+      assert.equal(isSeoIndexServed("worth-it"), reviewed.some((page) => page.type === "worth-it"));
+      assert.equal(isSeoIndexServed("dupes"), reviewed.some((page) => page.type === "dupes"));
       for (const entry of seoPages) {
-        assert.equal(entry.reviewed, false);
-        assert.equal(isGuideServed(entry), false);
+        assert.equal(isGuideServed(entry), entry.reviewed);
       }
 
       const dress = await worthItMetadata({ params: Promise.resolve({ slug: "black-satin-slip-dress" }) });
@@ -256,6 +368,23 @@ describe("production gating", () => {
       assert.deepEqual(coat.robots, { index: false, follow: false });
       assert.equal(coat.description, undefined);
 
+      const publishedWorthIt = reviewed.find((page) => page.type === "worth-it");
+      const publishedDupes = reviewed.find((page) => page.type === "dupes");
+      assert.ok(publishedWorthIt);
+      assert.ok(publishedDupes);
+      assert.deepEqual(
+        (await worthItMetadata({ params: Promise.resolve({ slug: publishedWorthIt.slug }) })).robots,
+        { index: true, follow: true }
+      );
+      assert.deepEqual(
+        (await dupesMetadata({ params: Promise.resolve({ slug: publishedDupes.slug }) })).robots,
+        { index: true, follow: true }
+      );
+      assert.ok(await WorthItGuidePage({ params: Promise.resolve({ slug: publishedWorthIt.slug }) }));
+      assert.ok(await DupesGuidePage({ params: Promise.resolve({ slug: publishedDupes.slug }) }));
+      assert.equal(typeof WorthItIndexPage(), "object");
+      assert.equal(typeof DupesIndexPage(), "object");
+
       await assert.rejects(
         () => WorthItGuidePage({ params: Promise.resolve({ slug: "black-satin-slip-dress" }) }),
         (error: unknown) => notFoundDigest(error).includes("404")
@@ -264,11 +393,13 @@ describe("production gating", () => {
         () => DupesGuidePage({ params: Promise.resolve({ slug: "cream-wool-coat" }) }),
         (error: unknown) => notFoundDigest(error).includes("404")
       );
-      assert.throws(() => WorthItIndexPage(), (error: unknown) => notFoundDigest(error).includes("404"));
-      assert.throws(() => DupesIndexPage(), (error: unknown) => notFoundDigest(error).includes("404"));
 
       const urls = sitemap().map((entry) => entry.url);
-      assert.equal(urls.some((url) => url.includes("/worth-it") || url.includes("/dupes")), false);
+      for (const entry of seoPages) {
+        assert.equal(urls.includes(absoluteUrl(seoPagePath(entry))), entry.reviewed);
+      }
+      assert.equal(urls.includes(absoluteUrl("/worth-it")), reviewed.some((page) => page.type === "worth-it"));
+      assert.equal(urls.includes(absoluteUrl("/dupes")), reviewed.some((page) => page.type === "dupes"));
     });
   });
 
@@ -317,7 +448,12 @@ describe("seo guide metadata and json-ld", () => {
       assert.equal(metadata.openGraph?.url, absoluteUrl(seoPagePath(entry)));
       assert.equal(imageUrl(metadata), absoluteUrl(SHARE_IMAGE.path));
       assert.match(String(metadata.description), /estimate/i);
-      assert.match(priceEstimateSentence(entry), /Estimated price range/);
+      if (entry.priceEstimate.low === entry.priceEstimate.high) {
+        assert.match(priceEstimateSentence(entry), /^Estimated price \$/);
+        assert.equal(priceEstimateSentence(entry).includes("range"), false);
+      } else {
+        assert.match(priceEstimateSentence(entry), /Estimated price range/);
+      }
       assert.equal(
         priceEstimateSentence(entry).includes(`checked ${formatCheckedOn(entry.priceEstimate.checkedOn)}`),
         true
@@ -358,6 +494,10 @@ describe("seo guide metadata and json-ld", () => {
       assert.equal(offers.lowPrice, entry.priceEstimate.low.toFixed(2));
       assert.equal(offers.highPrice, entry.priceEstimate.high.toFixed(2));
       assert.match(offers.description, /estimate/i);
+      if (entry.reviewed) {
+        assert.match(offers.description, /Prices checked/);
+        assert.equal(/aggregateRating|reviewCount|ratingValue/i.test(offers.description), false);
+      }
 
       const crumbs = parsed["@graph"].find((node) => node["@type"] === "BreadcrumbList")?.itemListElement as Array<{
         name: string;
@@ -380,23 +520,97 @@ describe("seo guide metadata and json-ld", () => {
 
   it("keeps example copy generic and labels every price as an estimate", () => {
     const file = readFileSync(path.join(process.cwd(), "content/seo-pages.json"), "utf8");
-    const generated = seoPages
-      .flatMap((entry) => [
-        seoPageTitle(entry),
-        seoPageDescription(entry),
-        priceEstimateSentence(entry),
-        entry.reasoning,
-        entry.itemName,
-        ...entry.faqs.flatMap((faq) => [faq.question, faq.answer]),
-        ...entry.dupes.flatMap((dupe) => [dupe.name, dupe.why, String(dupe.estimatedPrice)]),
-      ])
-      .join("\n");
-    const blob = `${file}\n${generated}`;
-    for (const pattern of FORBIDDEN_COPY) {
-      assert.equal(pattern.test(blob), false, `${pattern} matched public seo copy`);
+    const claimPatterns = FORBIDDEN_COPY.filter((pattern) => !/nike|adidas|zara/.test(pattern.source));
+    const brandPattern = FORBIDDEN_COPY.find((pattern) => /nike|adidas|zara/.test(pattern.source));
+    assert.ok(brandPattern);
+
+    function copyOf(entries: readonly SeoPageEntry[]): string {
+      return entries
+        .flatMap((entry) => [
+          seoPageTitle(entry),
+          seoPageDescription(entry),
+          priceEstimateSentence(entry),
+          formatPriceSources(entry.priceEstimate.sources),
+          entry.reasoning,
+          entry.itemName,
+          ...entry.faqs.flatMap((faq) => [faq.question, faq.answer]),
+          ...entry.dupes.flatMap((dupe) => [
+            dupe.name,
+            dupe.why,
+            String(dupe.estimatedPrice),
+            formatPriceSources(dupe.sources),
+          ]),
+        ])
+        .join("\n");
+    }
+
+    const examples = seoPages.filter((entry) => !entry.reviewed);
+    const reviewed = seoPages.filter((entry) => entry.reviewed);
+    const exampleCopy = copyOf(examples);
+    const publicCopy = `${file}\n${copyOf(seoPages)}`;
+    for (const pattern of claimPatterns) {
+      assert.equal(pattern.test(publicCopy), false, `${pattern} matched public seo copy`);
+    }
+    assert.equal(brandPattern.test(exampleCopy), false);
+    for (const entry of examples) {
+      assert.equal(entry.reviewed, false);
+      assert.equal(entry.priceEstimate.sources.length, 0);
     }
     assert.match(file, /"reviewed": false/);
-    assert.equal(file.includes('"reviewed": true'), false);
-    assert.match(blob, /example guide/i);
+    assert.match(file, /"reviewed": true/);
+    assert.match(exampleCopy, /example guide/i);
+    assert.equal(reviewed.length >= 8 && reviewed.length <= 10, true);
+    assert.equal(reviewed.some((entry) => entry.type === "worth-it"), true);
+    assert.equal(reviewed.some((entry) => entry.type === "dupes"), true);
+  });
+
+  it("requires a source for every price on a reviewed guide", () => {
+    const footer = readFileSync(path.join(process.cwd(), "src/components/site-footer.tsx"), "utf8");
+    assert.match(footer, /href: "\/worth-it"/);
+    assert.match(footer, /href: "\/dupes"/);
+
+    for (const entry of seoPages.filter((page) => page.reviewed)) {
+      assert.ok(entry.priceEstimate.sources.length >= 1, entry.slug);
+      const estimatePrices = entry.priceEstimate.sources.map((source) => source.price);
+      assert.equal(entry.priceEstimate.low, Math.min(...estimatePrices), entry.slug);
+      assert.equal(entry.priceEstimate.high, Math.max(...estimatePrices), entry.slug);
+      for (const source of entry.priceEstimate.sources) {
+        assert.equal(source.url.startsWith("https://"), true, entry.slug);
+        assert.equal(source.checkedOn, entry.priceEstimate.checkedOn, entry.slug);
+      }
+      for (const dupe of entry.dupes) {
+        assert.ok(dupe.sources.length >= 1, `${entry.slug} ${dupe.name}`);
+        assert.equal(
+          dupe.sources.some((source) => source.price === dupe.estimatedPrice),
+          true,
+          `${entry.slug} ${dupe.name}`
+        );
+        for (const source of dupe.sources) {
+          assert.equal(source.url.startsWith("https://"), true, dupe.name);
+        }
+      }
+
+      const sourced = new Set<number>([
+        ...entry.priceEstimate.sources.map((source) => source.price),
+        ...entry.dupes.flatMap((dupe) => dupe.sources.map((source) => source.price)),
+      ]);
+      const text = [
+        entry.reasoning,
+        ...entry.faqs.flatMap((faq) => [faq.question, faq.answer]),
+        ...entry.dupes.flatMap((dupe) => [dupe.why]),
+      ].join("\n");
+      for (const match of text.matchAll(/\$(\d+(?:\.\d{1,2})?)/g)) {
+        assert.equal(sourced.has(Number(match[1])), true, `${entry.slug} mentions $${match[1]} without a source`);
+      }
+
+      const note = formatPriceSources(entry.priceEstimate.sources);
+      assert.match(note, /^Prices checked [A-Z][a-z]+ \d{1,2}, \d{4} at /);
+      assert.equal(/rating|stars?/i.test(note), false, note);
+      for (const dupe of entry.dupes) {
+        const dupeNote = formatPriceSources(dupe.sources);
+        assert.match(dupeNote, /^Prices checked /);
+        assert.equal(/rating|stars?/i.test(dupeNote), false, dupeNote);
+      }
+    }
   });
 });

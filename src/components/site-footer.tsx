@@ -6,6 +6,8 @@ import { cn } from "@/lib/utils";
 const links = [
   { href: "/pricing", label: "Pricing" },
   { href: "/about", label: "About" },
+  { href: "/worth-it", label: "Worth it" },
+  { href: "/dupes", label: "Dupes" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/affiliate-disclosure", label: "Affiliate disclosure" },

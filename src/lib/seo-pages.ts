@@ -14,10 +14,18 @@ const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 export type SeoPageType = (typeof SEO_PAGE_TYPES)[number];
 export type SeoVerdict = (typeof SEO_VERDICTS)[number];
 
+export type SeoSource = {
+  retailer: string;
+  url: string;
+  checkedOn: string;
+  price: number;
+};
+
 export type SeoDupe = {
   name: string;
   estimatedPrice: number;
   why: string;
+  sources: SeoSource[];
 };
 
 export type SeoFaq = {
@@ -30,6 +38,7 @@ export type SeoPriceEstimate = {
   high: number;
   currency: "USD";
   checkedOn: string;
+  sources: SeoSource[];
 };
 
 export type SeoPageEntry = {
@@ -96,12 +105,37 @@ function parseCheckedOn(value: unknown, label: string): string {
   return value;
 }
 
+function parseSource(value: unknown, label: string): SeoSource {
+  if (!isRecord(value)) fail(`${label} must be an object`);
+  const url = requiredString(value.url, `${label}.url`, 400);
+  let parsed: URL;
+  try {
+    parsed = new URL(url);
+  } catch {
+    fail(`${label}.url must be an https URL`);
+  }
+  if (parsed.protocol !== "https:") fail(`${label}.url must be an https URL`);
+  return {
+    retailer: requiredString(value.retailer, `${label}.retailer`, 80),
+    url,
+    checkedOn: parseCheckedOn(value.checkedOn, `${label}.checkedOn`),
+    price: parseMoney(value.price, `${label}.price`),
+  };
+}
+
+function parseSources(value: unknown, label: string): SeoSource[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) fail(`${label} must be an array`);
+  return value.map((source, index) => parseSource(source, `${label}[${index}]`));
+}
+
 function parseDupe(value: unknown, label: string): SeoDupe {
   if (!isRecord(value)) fail(`${label} must be an object`);
   return {
     name: requiredString(value.name, `${label}.name`, 120),
     estimatedPrice: parseMoney(value.estimatedPrice, `${label}.estimatedPrice`),
     why: requiredString(value.why, `${label}.why`, 400),
+    sources: parseSources(value.sources, `${label}.sources`),
   };
 }
 
@@ -139,6 +173,7 @@ function parseEntry(value: unknown, index: number): SeoPageEntry {
   const high = parseMoney(value.priceEstimate.high, `${slug} priceEstimate.high`);
   if (low > high) fail(`${slug}: priceEstimate.low cannot exceed priceEstimate.high`);
   if (value.priceEstimate.currency !== "USD") fail(`${slug}: priceEstimate.currency must be USD`);
+  const sources = parseSources(value.priceEstimate.sources, `${slug} priceEstimate.sources`);
 
   const dupesSource = value.dupes ?? [];
   if (!Array.isArray(dupesSource)) fail(`${slug}: dupes must be an array`);
@@ -146,6 +181,22 @@ function parseEntry(value: unknown, index: number): SeoPageEntry {
   if (type === "dupes" && dupes.length === 0) fail(`${slug}: a dupes page needs at least one dupe`);
   const dupeNames = new Set(dupes.map((dupe) => dupe.name));
   if (dupeNames.size !== dupes.length) fail(`${slug}: dupe names must be unique`);
+
+  if (reviewed) {
+    if (sources.length === 0) fail(`${slug}: a reviewed guide needs at least one price source`);
+    const sourcedPrices = sources.map((source) => source.price);
+    const lowest = Math.min(...sourcedPrices);
+    const highest = Math.max(...sourcedPrices);
+    if (low !== lowest || high !== highest) {
+      fail(`${slug}: priceEstimate.low and priceEstimate.high must match the lowest and highest source prices`);
+    }
+    dupes.forEach((dupe, index) => {
+      if (dupe.sources.length === 0) fail(`${slug}: dupes[${index}] needs a price source`);
+      if (!dupe.sources.some((source) => source.price === dupe.estimatedPrice)) {
+        fail(`${slug}: dupes[${index}].estimatedPrice must match a source price`);
+      }
+    });
+  }
 
   if (!Array.isArray(value.faqs)) fail(`${slug}: faqs must be an array`);
   if (value.faqs.length < 3 || value.faqs.length > 5) fail(`${slug}: faqs must include 3 to 5 items`);
@@ -165,6 +216,7 @@ function parseEntry(value: unknown, index: number): SeoPageEntry {
       high,
       currency: "USD",
       checkedOn: parseCheckedOn(value.priceEstimate.checkedOn, `${slug} priceEstimate.checkedOn`),
+      sources,
     },
     dupes,
     faqs,
@@ -294,7 +346,47 @@ export function formatCheckedOn(isoDate: string): string {
 
 export function priceEstimateSentence(entry: Pick<SeoPageEntry, "priceEstimate">): string {
   const { low, high, checkedOn } = entry.priceEstimate;
-  return `Estimated price range ${formatPrice(low)}–${formatPrice(high)}, checked ${formatCheckedOn(checkedOn)}.`;
+  const checked = formatCheckedOn(checkedOn);
+  if (low === high) return `Estimated price ${formatPrice(low)}, checked ${checked}.`;
+  return `Estimated price range ${formatPrice(low)}–${formatPrice(high)}, checked ${checked}.`;
+}
+
+function uniqueInOrder(values: string[]): string[] {
+  const seen = new Set<string>();
+  const unique: string[] = [];
+  for (const value of values) {
+    if (seen.has(value)) continue;
+    seen.add(value);
+    unique.push(value);
+  }
+  return unique;
+}
+
+function joinList(values: string[]): string {
+  if (values.length <= 1) return values[0] ?? "";
+  if (values.length === 2) return `${values[0]} and ${values[1]}`;
+  return `${values.slice(0, -1).join(", ")}, and ${values.at(-1)}`;
+}
+
+/** Small source line. This is a retailer and a date, not a rating. */
+export function formatPriceSources(sources: readonly SeoSource[]): string {
+  if (sources.length === 0) return "";
+  const byDate = new Map<string, string[]>();
+  for (const source of sources) {
+    const retailers = byDate.get(source.checkedOn) ?? [];
+    retailers.push(source.retailer);
+    byDate.set(source.checkedOn, retailers);
+  }
+  const parts = [...byDate.entries()].map(
+    ([date, retailers]) => `${formatCheckedOn(date)} at ${joinList(uniqueInOrder(retailers))}`
+  );
+  return `Prices checked ${parts.join("; ")}.`;
+}
+
+export function offerEstimateDescription(entry: Pick<SeoPageEntry, "priceEstimate">): string {
+  return [priceEstimateSentence(entry), formatPriceSources(entry.priceEstimate.sources), "Not a live retailer price."]
+    .filter(Boolean)
+    .join(" ");
 }
 
 export function seoPageTitle(entry: SeoPageEntry): string {
@@ -432,7 +524,7 @@ export function seoPageStructuredData(entry: SeoPageEntry): SeoJsonLd {
           lowPrice: entry.priceEstimate.low.toFixed(2),
           highPrice: entry.priceEstimate.high.toFixed(2),
           priceCurrency: "USD",
-          description: `${priceEstimateSentence(entry)} Not a live retailer price.`,
+          description: offerEstimateDescription(entry),
         },
       },
     ],
