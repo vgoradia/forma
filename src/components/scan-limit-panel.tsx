@@ -1,12 +1,16 @@
 "use client";
 
+import { useRef } from "react";
 import { GoogleSignInButton } from "@/components/auth-ui";
 import { useFormaPlusCheckout } from "@/hooks/use-forma-plus-checkout";
+import { SCAN_UPGRADE_RESUME_PATH } from "@/lib/checkout-return";
 import { FORMA_PLUS_PERKS } from "@/lib/plus-perks";
 import { PLUS_RENEWAL } from "@/lib/pricing-copy";
 import { FAIR_USE_LIMIT_MESSAGE } from "@/lib/scan-quota";
 import { GUEST_SIGN_IN_LABEL, type ScanLimitKind } from "@/lib/scan-limit";
-import { flushScanDraft } from "@/lib/scan-draft";
+import { flushScanDraft, readScanDraft, type ScanDraft } from "@/lib/scan-draft";
+import { preferRicherDraft } from "@/lib/scan-upgrade-draft";
+import { saveUpgradeScanFromLimit } from "@/lib/scan-upgrade-resume";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import { cn } from "@/lib/utils";
 
@@ -14,14 +18,39 @@ export function ScanLimitPanel({
   kind,
   returnTo = "/scan",
   preserveInput = false,
+  resumeAfterUpgrade = false,
+  getPendingDraft,
   className,
 }: {
   kind: ScanLimitKind;
   returnTo?: string;
   preserveInput?: boolean;
+  resumeAfterUpgrade?: boolean;
+  getPendingDraft?: () => ScanDraft | null;
   className?: string;
 }) {
   const checkout = useFormaPlusCheckout();
+  const upgradeLock = useRef(false);
+
+  const onUpgrade = () => {
+    if (upgradeLock.current || checkout.pending) return;
+    upgradeLock.current = true;
+    void (async () => {
+      try {
+        if (resumeAfterUpgrade) {
+          await flushScanDraft();
+          await saveUpgradeScanFromLimit(preferRicherDraft(getPendingDraft?.() ?? null, readScanDraft()));
+          const started = await checkout.startCheckout({ returnTo: SCAN_UPGRADE_RESUME_PATH });
+          if (!started) upgradeLock.current = false;
+          return;
+        }
+        const started = await checkout.startCheckout();
+        if (!started) upgradeLock.current = false;
+      } catch {
+        upgradeLock.current = false;
+      }
+    })();
+  };
 
   if (kind === "fair_use") {
     return (
@@ -92,7 +121,7 @@ export function ScanLimitPanel({
       </ul>
       <button
         type="button"
-        onClick={() => void checkout.startCheckout()}
+        onClick={onUpgrade}
         disabled={checkout.pending || checkout.loading}
         className="mt-5 flex w-full items-center justify-center rounded-2xl bg-white px-4 py-4 text-center text-base font-bold leading-snug text-forma-primary shadow-lg disabled:opacity-60"
       >

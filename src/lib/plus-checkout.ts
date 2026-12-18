@@ -93,7 +93,7 @@ export async function runPlusCheckoutResume(input: {
   loading: boolean;
   isPlus: boolean;
   strip: (href: string) => void;
-  startCheckout: () => Promise<void>;
+  startCheckout: () => Promise<void | boolean>;
   redirect: (url: string) => void;
   fetchImpl?: typeof fetch;
   claim?: PlusCheckoutClaim;

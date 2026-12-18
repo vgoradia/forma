@@ -11,7 +11,9 @@ import { sanitizeProductAnalysis } from "@/lib/scan-validation";
 import { PageContainer } from "@/components/page-container";
 import { trackEvent } from "@/lib/analytics";
 import { recordScanUsage, requestScanQuotaRefresh } from "@/lib/scan-quota";
-import { clearScanDraft, type ScanDraft } from "@/lib/scan-draft";
+import { clearScanDraft, updateScanDraft, type ScanDraft } from "@/lib/scan-draft";
+import { upgradeScanPersistence } from "@/lib/scan-upgrade-draft";
+import { commitScanResume, runScanResume } from "@/lib/scan-upgrade-resume";
 import {
   SCAN_CLIENT_TIMEOUT_MS,
   clientScanFailure,
@@ -60,9 +62,14 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   const [serverLimit, setServerLimit] = useState<ScanLimitKind | null>(null);
   const [returnTo, setReturnTo] = useState("/scan");
   const [pinLimit, setPinLimit] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [injectedDraft, setInjectedDraft] = useState<ScanDraft | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const trackedLimit = useRef<ScanLimitKind | null>(null);
+  const pendingDraftRef = useRef<ScanDraft | null>(null);
+  const scanInFlight = useRef(false);
   const submitRef = useRef<(() => void) | null>(null);
+  const analyzeRef = useRef<(formData: FormData, meta?: { imagePreview?: string }) => void>(() => {});
   const bindSubmit = useCallback((submit: () => void) => {
     submitRef.current = submit;
   }, []);
@@ -81,8 +88,10 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   });
 
   const onDraftChange = useCallback((draft: ScanDraft) => {
+    pendingDraftRef.current = draft;
     setReturnTo(scanReturnPath(draft));
   }, []);
+  const getPendingDraft = useCallback(() => pendingDraftRef.current, []);
 
   useEffect(() => {
     completeOnboarding();
@@ -133,6 +142,8 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
       showLimit(blocked);
       return;
     }
+    if (scanInFlight.current) return;
+    scanInFlight.current = true;
 
     setIsLoading(true);
     setLoadingStep(0);
@@ -210,9 +221,82 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
       setError(clientScanFailure({ thrown: err, phase: "response", status: res?.status }).message);
     } finally {
       clearTimeout(timeout);
+      scanInFlight.current = false;
       setIsLoading(false);
     }
   };
+
+  const resumeRequested = searchParams.get("resume") === "1";
+  const checkoutCanceled = searchParams.get("checkout") === "canceled";
+  const resumeMounted = useRef(true);
+
+  useEffect(() => {
+    resumeMounted.current = true;
+    return () => {
+      resumeMounted.current = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    analyzeRef.current = handleAnalyze;
+  });
+
+  useEffect(() => {
+    if (!resumeRequested && !checkoutCanceled) return;
+    let active = true;
+    const persistence = upgradeScanPersistence();
+    void runScanResume({
+      resume: resumeRequested,
+      canceled: checkoutCanceled,
+      planLoading,
+      isPlus,
+      peek: () => persistence.peek(),
+    })
+      .then((action) =>
+        commitScanResume({
+          action,
+          isActive: () => active,
+          isMounted: () => resumeMounted.current,
+          consume: () => persistence.consume(),
+          clear: () => persistence.clear(),
+        })
+      )
+      .then((action) => {
+        if (!resumeMounted.current || action.type === "wait" || action.type === "idle") return;
+        if (action.type === "submit") {
+          setNotice(null);
+          updateScanDraft({
+            mode: action.draft.mode,
+            link: action.draft.link,
+            query: action.draft.query,
+            imageName: action.draft.imageName,
+            imageDataUrl: action.draft.imageDataUrl,
+          });
+          setInjectedDraft(action.draft);
+          void analyzeRef.current(action.submission.formData, {
+            imagePreview: action.submission.imagePreview,
+          });
+          return;
+        }
+        if (action.type === "restore" && action.draft) {
+          updateScanDraft({
+            mode: action.draft.mode,
+            link: action.draft.link,
+            query: action.draft.query,
+            imageName: action.draft.imageName,
+            imageDataUrl: action.draft.imageDataUrl,
+          });
+          setInjectedDraft(action.draft);
+        }
+        if (action.notice) setNotice(action.notice);
+        if (action.type === "missing" || checkoutCanceled || action.notice) {
+          router.replace(action.href, { scroll: false });
+        }
+      });
+    return () => {
+      active = false;
+    };
+  }, [resumeRequested, checkoutCanceled, planLoading, isPlus, router]);
 
   return (
     <PageContainer narrow>
@@ -228,7 +312,13 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
 
       {blockedKind ? (
         <div ref={panelRef} tabIndex={-1} className="mb-4 scroll-mt-4 outline-none">
-          <ScanLimitPanel kind={blockedKind} returnTo={returnTo} preserveInput />
+          <ScanLimitPanel
+            kind={blockedKind}
+            returnTo={returnTo}
+            preserveInput
+            resumeAfterUpgrade
+            getPendingDraft={getPendingDraft}
+          />
         </div>
       ) : (
         <ScanQuotaBanner className="mb-4" preview={quotaPreview} />
@@ -245,7 +335,14 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
         onDraftChange={onDraftChange}
         onInputError={showScanError}
         onBindSubmit={bindSubmit}
+        injectedDraft={injectedDraft}
       />
+
+      {notice && (
+        <div role="status" className="mt-4 rounded-2xl border border-forma-border bg-white px-4 py-3 text-center">
+          <p className="text-sm text-forma-muted">{notice}</p>
+        </div>
+      )}
 
       {error && (
         <div role="alert" className="mt-4 rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-center">

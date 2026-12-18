@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAppUrl } from "@/lib/app-url";
+import { checkoutReturnPath, stripeCancelUrl, stripeSuccessUrl } from "@/lib/checkout-return";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getStripePriceId, isStripeConfigured } from "@/lib/stripe/config";
@@ -10,7 +11,47 @@ import {
   getStripe,
 } from "@/lib/stripe/server";
 
-export async function POST() {
+const MAX_CHECKOUT_BODY_CHARS = 8_000;
+
+class CheckoutRequestError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "CheckoutRequestError";
+  }
+}
+
+async function readCheckoutReturnTo(request: Request | undefined): Promise<string | null> {
+  if (!request) return null;
+  let text = "";
+  try {
+    text = await request.text();
+  } catch {
+    throw new CheckoutRequestError("Checkout request must be JSON.");
+  }
+  if (!text.trim()) return null;
+  if (text.length > MAX_CHECKOUT_BODY_CHARS) {
+    throw new CheckoutRequestError("Checkout request is too large.");
+  }
+  let payload: unknown;
+  try {
+    payload = JSON.parse(text) as unknown;
+  } catch {
+    throw new CheckoutRequestError("Checkout request must be JSON.");
+  }
+  if (!payload || typeof payload !== "object" || Array.isArray(payload)) {
+    throw new CheckoutRequestError("Checkout request must be JSON.");
+  }
+  if (!("returnTo" in payload)) return null;
+  const value = (payload as { returnTo?: unknown }).returnTo;
+  if (value == null || value === "") return null;
+  const returnTo = checkoutReturnPath(value);
+  if (!returnTo) {
+    throw new CheckoutRequestError("returnTo must be a relative path.");
+  }
+  return returnTo;
+}
+
+export async function POST(request?: Request) {
   if (!isStripeConfigured()) {
     return NextResponse.json({ error: "Billing is not configured yet." }, { status: 503 });
   }
@@ -26,6 +67,16 @@ export async function POST() {
 
   if (!user?.email) {
     return NextResponse.json({ error: "Sign in with Google to upgrade." }, { status: 401 });
+  }
+
+  let returnTo: string | null;
+  try {
+    returnTo = await readCheckoutReturnTo(request);
+  } catch (error) {
+    if (error instanceof CheckoutRequestError) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    throw error;
   }
 
   const stripe = getStripe();
@@ -50,8 +101,8 @@ export async function POST() {
     customer_email: customerId ? undefined : user.email,
     client_reference_id: user.id,
     line_items: [{ price: getStripePriceId(), quantity: 1 }],
-    success_url: `${appUrl}/plus/success?session_id={CHECKOUT_SESSION_ID}`,
-    cancel_url: `${appUrl}/profile?billing=canceled`,
+    success_url: stripeSuccessUrl(appUrl, returnTo),
+    cancel_url: stripeCancelUrl(appUrl, returnTo),
     allow_promotion_codes: true,
     subscription_data: {
       metadata: {
