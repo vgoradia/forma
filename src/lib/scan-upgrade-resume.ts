@@ -26,7 +26,14 @@ export type ResumeClaims = {
 export type ScanResumePlan =
   | { type: "wait" }
   | { type: "idle" }
-  | { type: "restore"; draft: ScanDraft | null; href: string; notice: string | null }
+  | {
+      type: "restore";
+      draft: ScanDraft | null;
+      href: string;
+      notice: string | null;
+      /** Cancel returns the draft to the form and then deletes the saved copy. */
+      releaseDraft?: boolean;
+    }
   | { type: "submit"; draft: ScanDraft; submission: ScanDraftSubmission }
   | { type: "missing"; href: string; notice: string };
 
@@ -82,30 +89,25 @@ type ResumeInput = {
   planLoading: boolean;
   isPlus: boolean;
   peek: () => Promise<ScanDraft | null>;
-  consume: () => Promise<ConsumeResult>;
-  clear: () => Promise<void>;
   claims?: ResumeClaims;
 };
 
 /**
- * Decide what /scan should do with a saved upgrade draft.
- * A free plan never submits, so a late Plus confirmation can still run once
- * without a redirect loop. Cancel restores the form and clears the draft.
+ * Decide what /scan should do. This only reads the draft.
+ * Deleting it happens in commitScanResume, after the page is still mounted.
  */
 export async function planScanResume(input: ResumeInput): Promise<ScanResumePlan> {
   const claims = input.claims ?? moduleClaims;
   if (!input.resume && !input.canceled) return { type: "idle" };
 
   if (input.canceled) {
-    if (claims.cancel) return { type: "idle" };
-    claims.cancel = true;
     const draft = await input.peek();
-    await input.clear();
     return {
       type: "restore",
       draft,
       href: "/scan",
       notice: draft ? CHECKOUT_CANCELED_NOTICE : null,
+      releaseDraft: true,
     };
   }
 
@@ -118,25 +120,81 @@ export async function planScanResume(input: ResumeInput): Promise<ScanResumePlan
     return { type: "restore", draft, href: "/scan", notice: null };
   }
 
-  if (claims.resume) return { type: "idle" };
-  claims.resume = true;
-  const consumed = await input.consume();
-  if (consumed.status === "in-flight") {
-    return { type: "missing", href: "/scan", notice: ALREADY_RESUMED_NOTICE };
-  }
-  if (consumed.status !== "ready") {
-    return { type: "missing", href: "/scan", notice: EXPIRED_SCAN_NOTICE };
-  }
-  const submission = submissionFromDraft(consumed.draft);
+  const draft = await input.peek();
+  if (!draft) return { type: "missing", href: "/scan", notice: EXPIRED_SCAN_NOTICE };
+  const submission = submissionFromDraft(draft);
   if (!submission) {
     return {
       type: "restore",
-      draft: consumed.draft,
+      draft,
       href: "/scan",
       notice: SCREENSHOT_AGAIN_NOTICE,
     };
   }
-  return { type: "submit", draft: consumed.draft, submission };
+  return { type: "submit", draft, submission };
+}
+
+/**
+ * Delete the saved draft only when this effect is still the active one and the
+ * page is mounted. If a re-render cancels the effect after that delete has
+ * started, the submit still runs while the page is mounted so the scan is not lost.
+ */
+export async function commitScanResume(input: {
+  action: ScanResumePlan;
+  isActive: () => boolean;
+  isMounted: () => boolean;
+  consume: () => Promise<ConsumeResult>;
+  clear: () => Promise<void>;
+  claims?: ResumeClaims;
+}): Promise<ScanResumePlan> {
+  const claims = input.claims ?? moduleClaims;
+  const { action } = input;
+
+  if (action.type === "wait" || action.type === "idle") return action;
+
+  const needsDelete =
+    action.type === "submit" || (action.type === "restore" && action.notice === SCREENSHOT_AGAIN_NOTICE);
+
+  if (needsDelete) {
+    if (!input.isMounted() || !input.isActive()) return { type: "idle" };
+    if (claims.resume) return { type: "idle" };
+    claims.resume = true;
+    const consumed = await input.consume();
+    if (!input.isMounted()) return { type: "idle" };
+
+    if (action.type === "restore") return action;
+
+    if (consumed.status === "ready") {
+      const submission = submissionFromDraft(consumed.draft);
+      if (!submission) {
+        return {
+          type: "restore",
+          draft: consumed.draft,
+          href: "/scan",
+          notice: SCREENSHOT_AGAIN_NOTICE,
+        };
+      }
+      return { type: "submit", draft: consumed.draft, submission };
+    }
+
+    if (!input.isActive()) return { type: "idle" };
+    if (consumed.status === "in-flight") {
+      return { type: "missing", href: "/scan", notice: ALREADY_RESUMED_NOTICE };
+    }
+    return { type: "missing", href: "/scan", notice: EXPIRED_SCAN_NOTICE };
+  }
+
+  if (action.type === "restore" && action.releaseDraft) {
+    if (!input.isMounted() || !input.isActive()) return { type: "idle" };
+    if (claims.cancel) return { type: "idle" };
+    claims.cancel = true;
+    await input.clear();
+    if (!input.isMounted()) return { type: "idle" };
+    return action;
+  }
+
+  if (!input.isMounted() || !input.isActive()) return { type: "idle" };
+  return action;
 }
 
 let inflight: { key: string; promise: Promise<ScanResumePlan> } | null = null;
