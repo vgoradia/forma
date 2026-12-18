@@ -95,7 +95,107 @@ describe("POST /api/stripe/checkout", () => {
         mode: "subscription",
         customer: "cus_123",
         client_reference_id: "user-1",
+        line_items: [{ price: "price_test", quantity: 1 }],
+        success_url: "https://www.shopwithforma.com/plus/success?session_id={CHECKOUT_SESSION_ID}",
+        cancel_url: "https://www.shopwithforma.com/profile?billing=canceled",
       })
     );
+  });
+
+  it("keeps the default success and cancel URLs when the body is empty", async () => {
+    const response = await POST(
+      new Request("https://www.shopwithforma.com/api/stripe/checkout", { method: "POST" })
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.checkoutCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success_url: "https://www.shopwithforma.com/plus/success?session_id={CHECKOUT_SESSION_ID}",
+        cancel_url: "https://www.shopwithforma.com/profile?billing=canceled",
+      })
+    );
+  });
+
+  it("puts a scan returnTo on the success URL and cancels back to /scan", async () => {
+    const response = await POST(
+      new Request("https://www.shopwithforma.com/api/stripe/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ returnTo: "/scan?resume=1" }),
+      })
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.checkoutCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success_url:
+          "https://www.shopwithforma.com/plus/success?session_id={CHECKOUT_SESSION_ID}&returnTo=%2Fscan%3Fresume%3D1",
+        cancel_url: "https://www.shopwithforma.com/scan?checkout=canceled",
+      })
+    );
+  });
+
+  it("keeps the profile cancel URL for a non-scan returnTo", async () => {
+    const response = await POST(
+      new Request("https://www.shopwithforma.com/api/stripe/checkout", {
+        method: "POST",
+        body: JSON.stringify({ returnTo: "/pricing" }),
+      })
+    );
+
+    expect(response.status).toBe(200);
+    expect(mocks.checkoutCreate).toHaveBeenCalledWith(
+      expect.objectContaining({
+        success_url:
+          "https://www.shopwithforma.com/plus/success?session_id={CHECKOUT_SESSION_ID}&returnTo=%2Fpricing",
+        cancel_url: "https://www.shopwithforma.com/profile?billing=canceled",
+      })
+    );
+  });
+
+  it("rejects an unsafe returnTo before creating a checkout session", async () => {
+    for (const returnTo of ["//evil.example", "https://evil.example/scan", "/\\evil", "/%2f%2fevil.example"]) {
+      mocks.checkoutCreate.mockClear();
+      const response = await POST(
+        new Request("https://www.shopwithforma.com/api/stripe/checkout", {
+          method: "POST",
+          body: JSON.stringify({ returnTo }),
+        })
+      );
+      expect(response.status).toBe(400);
+      await expect(response.json()).resolves.toEqual({ error: "returnTo must be a relative path." });
+    }
+    expect(mocks.checkoutCreate).not.toHaveBeenCalled();
+    expect(mocks.portalCreate).not.toHaveBeenCalled();
+  });
+
+  it("rejects malformed JSON", async () => {
+    const response = await POST(
+      new Request("https://www.shopwithforma.com/api/stripe/checkout", {
+        method: "POST",
+        body: "{",
+      })
+    );
+    expect(response.status).toBe(400);
+    expect(mocks.checkoutCreate).not.toHaveBeenCalled();
+  });
+
+  it("still opens the billing portal for an active subscriber when returnTo is valid", async () => {
+    mocks.subscriptionsList.mockResolvedValue({
+      data: [{ id: "sub_1", customer: "cus_123", status: "active" }],
+    });
+
+    const response = await POST(
+      new Request("https://www.shopwithforma.com/api/stripe/checkout", {
+        method: "POST",
+        body: JSON.stringify({ returnTo: "/scan?resume=1" }),
+      })
+    );
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toEqual({
+      url: "https://billing.stripe.com/session/portal",
+    });
+    expect(mocks.checkoutCreate).not.toHaveBeenCalled();
   });
 });

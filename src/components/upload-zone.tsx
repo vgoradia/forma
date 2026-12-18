@@ -18,7 +18,6 @@ import {
   getScanDraftSnapshot,
   getServerScanDraftSnapshot,
   queueScanDraftUpdate,
-  readScanDraft,
   subscribeScanDraft,
   type ScanDraft,
   type ScanInputMode,
@@ -49,6 +48,7 @@ interface UploadZoneProps {
   onDraftChange?: (draft: ScanDraft) => void;
   onInputError?: (code: ScanErrorCode) => void;
   onBindSubmit?: (submit: () => void) => void;
+  injectedDraft?: ScanDraft | null;
 }
 
 export function UploadZone({
@@ -62,6 +62,7 @@ export function UploadZone({
   onDraftChange,
   onInputError,
   onBindSubmit,
+  injectedDraft = null,
 }: UploadZoneProps) {
   const [mode, setMode] = useState<InputMode>(initialMode ?? "upload");
   const [dragOver, setDragOver] = useState(false);
@@ -78,6 +79,21 @@ export function UploadZone({
   const storedDraft = useSyncExternalStore(subscribeScanDraft, getScanDraftSnapshot, getServerScanDraftSnapshot);
   const clientReady = useSyncExternalStore(subscribeToClient, clientIsReady, serverIsNotReady);
   const [appliedDraft, setAppliedDraft] = useState<ScanDraft | null>(null);
+  const [appliedInjection, setAppliedInjection] = useState<ScanDraft | null>(null);
+
+  if (injectedDraft && injectedDraft !== appliedInjection) {
+    setAppliedInjection(injectedDraft);
+    setMode(injectedDraft.mode);
+    setLink(injectedDraft.link);
+    setQuery(injectedDraft.query);
+    setImageName(injectedDraft.imageName);
+    if (injectedDraft.imageDataUrl) {
+      setPreview(injectedDraft.imageDataUrl);
+      setDraftImage(injectedDraft.imageDataUrl);
+      const restored = fileFromDraftImage(injectedDraft.imageDataUrl, injectedDraft.imageName);
+      if (restored) setSelectedFile(restored);
+    }
+  }
 
   if (clientReady && storedDraft !== appliedDraft) {
     setAppliedDraft(storedDraft);
@@ -118,9 +134,8 @@ export function UploadZone({
       draftImage || !selectedFile
         ? draft
         : { mode, link, query, imageName };
-    void queueScanDraftUpdate(patch).then(() => {
-      onDraftChangeRef.current?.(readScanDraft() ?? draft);
-    });
+    onDraftChangeRef.current?.(draft);
+    void queueScanDraftUpdate(patch);
   }, [clientReady, mode, link, query, draftImage, imageName, selectedFile, storedDraft]);
 
   const handleFile = useCallback(async (file: File) => {

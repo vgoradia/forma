@@ -13,7 +13,7 @@ function PricingUpgradeResumeInner({
   loading: boolean;
   isAuthenticated: boolean;
   isPlus: boolean;
-  startCheckout: () => Promise<void>;
+  startCheckout: () => Promise<void | boolean>;
 }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -44,7 +44,7 @@ export function PricingUpgradeResume(props: {
   loading: boolean;
   isAuthenticated: boolean;
   isPlus: boolean;
-  startCheckout: () => Promise<void>;
+  startCheckout: () => Promise<void | boolean>;
 }) {
   const pathname = usePathname();
   if (pathname !== "/pricing") return null;
