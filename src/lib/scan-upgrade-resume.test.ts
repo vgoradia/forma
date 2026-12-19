@@ -441,6 +441,7 @@ describe("scan upgrade resume", () => {
     assert.match(scan, /scanInFlight/);
     assert.match(scan, /return_check/);
     assert.match(scan, /Keep or return/);
+    assert.match(scan, /restoreScanIntent/);
     assert.match(source("src/lib/scan-upgrade-resume.ts"), /return_check/);
     assert.match(source("src/components/upload-zone.tsx"), /intent/);
     assert.match(success, /planPlusHandoff/);

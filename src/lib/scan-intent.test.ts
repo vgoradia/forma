@@ -8,6 +8,7 @@ import { toSharedVerdict, verdictSharePhrase } from "./shared-verdict";
 import {
   applyScanIntent,
   parseScanIntent,
+  restoreScanIntent,
   scanIntentFromSearch,
 } from "./scan-intent";
 
@@ -28,6 +29,14 @@ describe("scan intent", () => {
     assert.equal(scanIntentFromSearch("upload", "buy_check"), "buy_check");
     assert.equal(scanIntentFromSearch("link", null), null);
     assert.equal(scanIntentFromSearch("search", "nope"), null);
+  });
+
+  it("restores a saved keep-or-return intent on a plain /scan visit", () => {
+    assert.equal(restoreScanIntent(null, "return_check"), "return_check");
+    assert.equal(restoreScanIntent(null, "buy_check"), "buy_check");
+    assert.equal(restoreScanIntent(null, undefined), "buy_check");
+    assert.equal(restoreScanIntent("buy_check", "return_check"), "buy_check");
+    assert.equal(restoreScanIntent("return_check", "buy_check"), "return_check");
   });
 
   it("maps buy-check calls onto keep, return, or exchange without changing stored buy scans", () => {

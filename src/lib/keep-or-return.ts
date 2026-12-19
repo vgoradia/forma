@@ -7,7 +7,22 @@ export const KEEP_OR_RETURN_SCAN_HREF = "/scan?mode=return";
 export const KEEP_OR_RETURN_TITLE = "Keep or return? — Forma";
 
 export const KEEP_OR_RETURN_DESCRIPTION =
-  "Already bought it or got it as a gift? Scan the item for a keep, return, or exchange call with live price checks, dupes, and review signal.";
+  "Already bought it or got it as a gift? Scan the item for a keep, return, or exchange call with estimated prices, dupes, and review signal.";
+
+export const KEEP_OR_RETURN_FAQS = [
+  {
+    question: "What does a Keep verdict mean?",
+    answer: "Keep means the item is worth holding onto versus current retail, quality, and review signal.",
+  },
+  {
+    question: "What does a Return verdict mean?",
+    answer: "Return means value, quality, or review issues make sending it back the better call.",
+  },
+  {
+    question: "What does an Exchange verdict mean?",
+    answer: "Exchange means a different size, color, or a better dupe or alternative is the practical next step.",
+  },
+] as const;
 
 export const KEEP_OR_RETURN_OG = {
   path: "/keep-or-return/opengraph-image",
@@ -68,32 +83,14 @@ export function keepOrReturnStructuredData() {
       {
         "@type": "FAQPage",
         "@id": `${url}#faq`,
-        mainEntity: [
-          {
-            "@type": "Question",
-            name: "What does a Keep verdict mean?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Keep means the item is worth holding onto versus current retail, quality, and review signal.",
-            },
+        mainEntity: KEEP_OR_RETURN_FAQS.map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
           },
-          {
-            "@type": "Question",
-            name: "What does a Return verdict mean?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Return means value, quality, or review issues make sending it back the better call.",
-            },
-          },
-          {
-            "@type": "Question",
-            name: "What does an Exchange verdict mean?",
-            acceptedAnswer: {
-              "@type": "Answer",
-              text: "Exchange means a different size, color, or a better dupe or alternative is the practical next step.",
-            },
-          },
-        ],
+        })),
       },
     ],
   };

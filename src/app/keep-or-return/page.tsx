@@ -4,6 +4,7 @@ import { ArrowRight, CheckCircle2, RefreshCcw, Tag, Undo2 } from "lucide-react";
 import { MarketingHeader } from "@/components/marketing-header";
 import { SiteFooter } from "@/components/site-footer";
 import {
+  KEEP_OR_RETURN_FAQS,
   KEEP_OR_RETURN_SCAN_HREF,
   keepOrReturnMetadata,
   keepOrReturnStructuredData,
@@ -35,8 +36,8 @@ const verdicts = [
 const checks = [
   {
     icon: Tag,
-    title: "Live price checks",
-    detail: "See what the same item is selling for now, so a gift or recent buy can be judged against current retail.",
+    title: "Price estimates",
+    detail: "See estimated prices for the same item, so a gift or recent buy can be judged against current retail.",
   },
   {
     icon: RefreshCcw,
@@ -115,7 +116,7 @@ export default function KeepOrReturnPage() {
           <div className="mx-auto max-w-5xl">
             <h2 className="text-3xl font-bold text-gray-900">Same price, dupe, and review pipeline</h2>
             <p className="mt-3 max-w-2xl text-forma-muted">
-              Forma still identifies the item, checks current prices, looks for dupes, and reads review signal. The
+              Forma still identifies the item, estimates current prices, looks for dupes, and reads review signal. The
               verdict answers a different question: should this stay with you?
             </p>
             <div className="mt-8 grid gap-4 md:grid-cols-3">
@@ -129,6 +130,20 @@ export default function KeepOrReturnPage() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        <section className="border-t border-forma-border bg-white px-5 py-14 sm:px-8 sm:py-16">
+          <div className="mx-auto max-w-3xl">
+            <h2 className="text-3xl font-bold text-gray-900">Keep, return, or exchange?</h2>
+            <dl className="mt-8 space-y-5">
+              {KEEP_OR_RETURN_FAQS.map((faq) => (
+                <div key={faq.question} className="rounded-2xl border border-forma-border bg-[#f9fafb] p-5">
+                  <dt className="font-semibold text-gray-900">{faq.question}</dt>
+                  <dd className="mt-2 text-sm leading-relaxed text-forma-muted">{faq.answer}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         </section>
 

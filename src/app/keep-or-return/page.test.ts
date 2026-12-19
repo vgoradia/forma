@@ -6,6 +6,7 @@ import sitemap from "@/app/sitemap";
 import { metadata as keepOrReturnPageMetadata } from "./page";
 import {
   KEEP_OR_RETURN_DESCRIPTION,
+  KEEP_OR_RETURN_FAQS,
   KEEP_OR_RETURN_SCAN_HREF,
   KEEP_OR_RETURN_TITLE,
   keepOrReturnStructuredData,
@@ -41,10 +42,13 @@ describe("keep or return landing", () => {
     assert.match(serialized, /Exchange verdict/);
     assert.equal(/\b8\b/.test(serialized), false);
     assert.equal(serialized.includes("300"), false);
+    assert.equal(/live price/i.test(String(keepOrReturnPageMetadata.description)), false);
+    assert.match(String(keepOrReturnPageMetadata.description), /estimated prices/i);
   });
 
   it("links the landing CTA to return-mode scan and appears on the homepage and sitemap", () => {
     const page = source("src/app/keep-or-return/page.tsx");
+    const copy = source("src/lib/keep-or-return.ts");
     const home = source("src/app/page.tsx");
     const og = source("src/app/keep-or-return/opengraph-image.tsx");
     assert.match(page, /KEEP_OR_RETURN_SCAN_HREF/);
@@ -52,9 +56,15 @@ describe("keep or return landing", () => {
     assert.match(page, /Keep/);
     assert.match(page, /Return/);
     assert.match(page, /Exchange/);
-    assert.match(page, /live price/i);
+    assert.match(page, /Price estimates/);
+    assert.equal(/live price/i.test(page), false);
     assert.match(page, /dupes/i);
     assert.match(page, /review signal/i);
+    assert.equal(page.includes("KEEP_OR_RETURN_FAQS"), true);
+    for (const faq of KEEP_OR_RETURN_FAQS) {
+      assert.equal(copy.includes(faq.question), true, faq.question);
+      assert.equal(copy.includes(faq.answer), true, faq.answer);
+    }
     assert.match(home, /href="\/keep-or-return"/);
     assert.match(og, /renderKeepOrReturnOgImage/);
     assert.equal(page.includes("300"), false);

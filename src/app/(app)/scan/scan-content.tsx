@@ -1,18 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { UploadZone } from "@/components/upload-zone";
 import type { ProductAnalysis, ScanIntent } from "@/lib/types";
-import { parseScanIntent, scanIntentFromSearch } from "@/lib/scan-intent";
+import { parseScanIntent, restoreScanIntent, scanIntentFromSearch } from "@/lib/scan-intent";
+import {
+  clearScanDraft,
+  getScanDraftSnapshot,
+  getServerScanDraftSnapshot,
+  subscribeScanDraft,
+  updateScanDraft,
+  type ScanDraft,
+} from "@/lib/scan-draft";
 import { completeOnboarding, saveScan } from "@/lib/storage";
 import { sanitizeProductAnalysis } from "@/lib/scan-validation";
 import { PageContainer } from "@/components/page-container";
 import { trackEvent } from "@/lib/analytics";
 import { recordScanUsage, requestScanQuotaRefresh } from "@/lib/scan-quota";
-import { clearScanDraft, updateScanDraft, type ScanDraft } from "@/lib/scan-draft";
 import { upgradeScanPersistence } from "@/lib/scan-upgrade-draft";
 import { commitScanResume, runScanResume } from "@/lib/scan-upgrade-resume";
 import {
@@ -69,7 +76,14 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   const [injectedDraft, setInjectedDraft] = useState<ScanDraft | null>(null);
   const [scanIntent, setScanIntent] = useState<ScanIntent>(urlIntent ?? "buy_check");
   const intentLockedByUrl = urlIntent !== null;
-  const restoredIntent = useRef(false);
+  const [intentRestored, setIntentRestored] = useState(false);
+  const storedDraft = useSyncExternalStore(subscribeScanDraft, getScanDraftSnapshot, getServerScanDraftSnapshot);
+  const clientReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
   const panelRef = useRef<HTMLDivElement>(null);
   const trackedLimit = useRef<ScanLimitKind | null>(null);
   const pendingDraftRef = useRef<ScanDraft | null>(null);
@@ -82,6 +96,12 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   const { plan, loading: planLoading } = useSubscriptionPlan();
   const quota = useScanQuota();
   const isPlus = plan === "plus";
+
+  if (clientReady && !intentLockedByUrl && !intentRestored) {
+    setIntentRestored(true);
+    const nextIntent = restoreScanIntent(null, storedDraft?.intent);
+    if (nextIntent !== scanIntent) setScanIntent(nextIntent);
+  }
 
   const blockedKind = visibleLimitKind({
     isPlus,
@@ -97,11 +117,11 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
     const next = { ...draft, intent: draft.intent ?? scanIntent };
     pendingDraftRef.current = next;
     setReturnTo(scanReturnPath(next));
-    if (!intentLockedByUrl && !restoredIntent.current && draft.intent) {
-      restoredIntent.current = true;
+    if (!intentLockedByUrl && !intentRestored && draft.intent) {
+      setIntentRestored(true);
       setScanIntent(parseScanIntent(draft.intent));
     }
-  }, [intentLockedByUrl, scanIntent]);
+  }, [intentLockedByUrl, intentRestored, scanIntent]);
   const getPendingDraft = useCallback(() => pendingDraftRef.current, []);
 
   useEffect(() => {
@@ -353,7 +373,7 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
               role="radio"
               aria-checked={selected}
               onClick={() => {
-                restoredIntent.current = true;
+                setIntentRestored(true);
                 setScanIntent(id);
               }}
               className={`flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${

@@ -168,3 +168,9 @@ function rewriteBuyCopyForReturn(text: string, recommendation: VerdictRecommenda
 export function scanIntentQueryValue(intent: ScanIntent | undefined): string | null {
   return intent === "return_check" ? "return_check" : null;
 }
+
+/** URL params win. Otherwise restore a saved draft intent on a plain /scan visit. */
+export function restoreScanIntent(urlIntent: ScanIntent | null, draftIntent: unknown): ScanIntent {
+  if (urlIntent) return urlIntent;
+  return isScanIntent(draftIntent) ? draftIntent : DEFAULT_SCAN_INTENT;
+}
