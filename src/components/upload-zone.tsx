@@ -22,6 +22,7 @@ import {
   type ScanDraft,
   type ScanInputMode,
 } from "@/lib/scan-draft";
+import type { ScanIntent } from "@/lib/types";
 
 type InputMode = ScanInputMode;
 
@@ -49,6 +50,7 @@ interface UploadZoneProps {
   onInputError?: (code: ScanErrorCode) => void;
   onBindSubmit?: (submit: () => void) => void;
   injectedDraft?: ScanDraft | null;
+  intent?: ScanIntent;
 }
 
 export function UploadZone({
@@ -63,6 +65,7 @@ export function UploadZone({
   onInputError,
   onBindSubmit,
   injectedDraft = null,
+  intent = "buy_check",
 }: UploadZoneProps) {
   const [mode, setMode] = useState<InputMode>(initialMode ?? "upload");
   const [dragOver, setDragOver] = useState(false);
@@ -129,14 +132,15 @@ export function UploadZone({
       query,
       imageName,
       imageDataUrl: draftImage,
+      intent,
     };
     const patch =
       draftImage || !selectedFile
         ? draft
-        : { mode, link, query, imageName };
+        : { mode, link, query, imageName, intent };
     onDraftChangeRef.current?.(draft);
     void queueScanDraftUpdate(patch);
-  }, [clientReady, mode, link, query, draftImage, imageName, selectedFile, storedDraft]);
+  }, [clientReady, mode, link, query, draftImage, imageName, selectedFile, storedDraft, intent]);
 
   const handleFile = useCallback(async (file: File) => {
     const problem = clientImageProblem({ type: file.type, name: file.name, size: file.size });
@@ -209,6 +213,7 @@ export function UploadZone({
           return;
         }
         formData.append("image", upload, upload.name);
+        if (intent === "return_check") formData.append("intent", "return_check");
         let storagePreview: string | undefined;
         if (preview) {
           try {
@@ -223,12 +228,14 @@ export function UploadZone({
       }
     } else if (mode === "link" && link.trim()) {
       formData.append("url", link.trim());
+      if (intent === "return_check") formData.append("intent", "return_check");
       onAnalyze(formData);
     } else if (mode === "search" && query.trim()) {
       formData.append("query", query.trim());
+      if (intent === "return_check") formData.append("intent", "return_check");
       onAnalyze(formData);
     }
-  }, [hideSubmit, link, mode, onAnalyze, onInputError, preview, query, selectedFile, sendOriginal]);
+  }, [hideSubmit, intent, link, mode, onAnalyze, onInputError, preview, query, selectedFile, sendOriginal]);
 
   useEffect(() => {
     onBindSubmit?.(() => {
@@ -426,6 +433,8 @@ export function UploadZone({
               <span className="text-xs font-normal text-white/70">{loadingMessage}</span>
             )}
           </span>
+        ) : intent === "return_check" ? (
+          "Keep, return, or exchange?"
         ) : (
           "Get my verdict"
         )}

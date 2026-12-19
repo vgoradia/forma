@@ -15,6 +15,8 @@ import { metadata as dupesIndexMetadata } from "@/app/dupes/page";
 import { metadata as termsMetadata } from "@/app/terms/page";
 import { generateMetadata as worthItMetadata } from "@/app/worth-it/[slug]/page";
 import { metadata as worthItIndexMetadata } from "@/app/worth-it/page";
+import { metadata as keepOrReturnMetadata } from "@/app/keep-or-return/page";
+import { KEEP_OR_RETURN_OG } from "@/lib/keep-or-return";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import {
   HOME_DESCRIPTION,
@@ -112,6 +114,7 @@ describe("page share metadata", () => {
       "/privacy": privacyMetadata,
       "/terms": termsMetadata,
       "/affiliate-disclosure": affiliateMetadata,
+      "/keep-or-return": keepOrReturnMetadata,
       "/login": loginMetadata,
     };
 
@@ -124,6 +127,15 @@ describe("page share metadata", () => {
     }
 
     for (const path of [...sitemapPaths, "/login"]) {
+      if (path === "/keep-or-return") {
+        const metadata = resolved[path] ?? pages[path];
+        assert.equal(metadata.alternates?.canonical, absoluteUrl(path));
+        const og = metadata.openGraph;
+        assert.ok(og);
+        const ogImage = firstImage(og.images);
+        assert.equal(String(ogImage.url), absoluteUrl(KEEP_OR_RETURN_OG.path));
+        continue;
+      }
       assertShareMetadata(resolved[path] ?? pages[path], path);
     }
 

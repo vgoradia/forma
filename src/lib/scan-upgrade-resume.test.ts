@@ -62,6 +62,11 @@ describe("scan upgrade resume", () => {
 
     assert.equal(submissionFromDraft(draft({ mode: "upload", link: "", imageDataUrl: null })), null);
     assert.equal(submissionFromDraft(draft({ link: "  " })), null);
+
+    const returning = submissionFromDraft(draft({ intent: "return_check" }));
+    assert.equal(returning?.formData.get("url"), "https://www.nordstrom.com/s/coat");
+    assert.equal(returning?.formData.get("intent"), "return_check");
+    assert.equal(submissionFromDraft(draft())?.formData.get("intent"), null);
   });
 
   it("plans a Plus submit without deleting the draft, and does not submit while loading or free", async () => {
@@ -434,6 +439,11 @@ describe("scan upgrade resume", () => {
     assert.match(scan, /commitScanResume/);
     assert.match(scan, /resumeMounted/);
     assert.match(scan, /scanInFlight/);
+    assert.match(scan, /return_check/);
+    assert.match(scan, /Keep or return/);
+    assert.match(scan, /restoreScanIntent/);
+    assert.match(source("src/lib/scan-upgrade-resume.ts"), /return_check/);
+    assert.match(source("src/components/upload-zone.tsx"), /intent/);
     assert.match(success, /planPlusHandoff/);
     assert.match(success, /See your verdict/);
     assert.equal(success.includes("/api/stripe/checkout"), false);

@@ -22,6 +22,9 @@ const verdictLabel: Record<SharedVerdict["verdict"]["recommendation"], string> =
   wait: "Wait for sale",
   skip: "Skip",
   "consider-alternatives": "Consider alternatives",
+  keep: "Keep",
+  return: "Return",
+  exchange: "Exchange",
 };
 
 const tierLabel = {
@@ -81,7 +84,9 @@ export function SharedVerdictView({ verdict }: { verdict: SharedVerdict }) {
       </header>
 
       <main className="mx-auto w-full max-w-3xl flex-1 px-5 py-8 sm:px-8 sm:py-12">
-        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">Shared verdict</p>
+        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-700">
+          {verdict.intent === "return_check" ? "Keep or return" : "Shared verdict"}
+        </p>
 
         <article className="mt-3 overflow-hidden rounded-3xl border border-forma-border bg-white shadow-sm">
           <div className="grid md:grid-cols-5">
@@ -291,10 +296,13 @@ export function SharedVerdictView({ verdict }: { verdict: SharedVerdict }) {
 
         <section className="mt-8 rounded-3xl bg-[#1A1B26] px-6 py-8 text-center text-white sm:px-10">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-indigo-200">Try Forma</p>
-          <h2 className="mt-2 text-2xl font-bold">Should you buy it?</h2>
+          <h2 className="mt-2 text-2xl font-bold">
+            {verdict.intent === "return_check" ? "Keep it, return it, or exchange it?" : "Should you buy it?"}
+          </h2>
           <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-300">
-            Screenshot a find from TikTok or paste a link. Forma returns a buy, wait, or skip verdict with prices and
-            dupes. Free, no account required.
+            {verdict.intent === "return_check"
+              ? "Scan a gift or a recent buy. Forma returns a keep, return, or exchange call with prices and dupes. Free, no account required."
+              : "Screenshot a find from TikTok or paste a link. Forma returns a buy, wait, or skip verdict with prices and dupes. Free, no account required."}
           </p>
           <div className="mt-6 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link

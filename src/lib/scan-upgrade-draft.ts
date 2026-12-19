@@ -58,6 +58,7 @@ export function preferRicherDraft(memory: ScanDraft | null, stored: ScanDraft | 
     query: memory.query.trim() ? memory.query : stored.query,
     imageName: memory.imageName.trim() ? memory.imageName : stored.imageName,
     imageDataUrl: memory.imageDataUrl ?? stored.imageDataUrl,
+    ...(memory.intent || stored.intent ? { intent: memory.intent ?? stored.intent } : {}),
   };
 }
 
@@ -83,6 +84,7 @@ export function parseUpgradeScanRecord(raw: string | null, now: number): Upgrade
       query: record.query,
       imageDataUrl: record.imageDataUrl,
       imageName: record.imageName,
+      intent: record.intent,
     })
   );
   if (!draft || !upgradeDraftHasContent(draft)) return null;
@@ -97,6 +99,7 @@ function toDraft(record: UpgradeScanRecord): ScanDraft {
     query: record.query,
     imageDataUrl: record.imageDataUrl,
     imageName: record.imageName,
+    ...(record.intent ? { intent: record.intent } : {}),
   };
 }
 

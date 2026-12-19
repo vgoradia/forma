@@ -1,13 +1,14 @@
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
-import type { AnalyzeInput, ProductAnalysis } from "./types";
+import type { AnalyzeInput, ProductAnalysis, ScanIntent } from "./types";
 import { generateMockAnalysis } from "./mock-analysis";
 import { enrichAnalysisLinks } from "./enrich-links";
 import { resolveProductUrl, resolveAlternativeUrl, resolveSecondhandUrl } from "./product-links";
 import { sanitizeLabel, sanitizeProductName, stripPlaceholderMentions } from "./product-label";
 import { resolveRetailerLabel } from "./retailer-rows";
 import { coercePrice, stripDuplicateBrand } from "./utils";
-import { ANALYSIS_SYSTEM_PROMPT } from "./analysis-prompt";
+import { analysisSystemPrompt } from "./analysis-prompt";
+import { applyScanIntent, parseScanIntent } from "./scan-intent";
 import { createEarlyEnrichment, type EarlyEnrichment } from "./early-enrich";
 import { compressImageForModel } from "./prepare-image";
 import {
@@ -178,7 +179,21 @@ function parseAnalysis(raw: string): Omit<ProductAnalysis, "id" | "analyzedAt" |
   }
 }
 
+function scanIntentOf(input: AnalyzeInput): ScanIntent {
+  return parseScanIntent(input.intent);
+}
+
 function buildUserText(input: AnalyzeInput): string {
+  const intent = scanIntentOf(input);
+  if (intent === "return_check") {
+    if (input.type === "image") {
+      return "Identify this fashion/product item the shopper already owns or received as a gift. Give a clear keep, return, or exchange call with practical reasoning about value versus price paid or current retail, better dupes or alternatives, quality or review issues, and whether it is worth holding onto.";
+    }
+    if (input.type === "url") {
+      return `Analyze this product link for an item the shopper already owns or received as a gift. Give a clear keep, return, or exchange call: ${input.url}`;
+    }
+    return `Analyze this product query for an item the shopper already owns or received as a gift. Give a clear keep, return, or exchange call. Use the user's exact search terms to identify the most likely product match: ${input.query}`;
+  }
   if (input.type === "image") {
     return "Identify this fashion/product item and provide a complete shopping analysis to help me decide whether to buy it.";
   }
@@ -218,14 +233,15 @@ function finalizeAnalysis(
 async function streamAnthropicAnalysis(
   client: Anthropic,
   content: Anthropic.MessageCreateParams["messages"][0]["content"],
-  early: ReturnType<typeof createEarlyEnrichment>
+  early: ReturnType<typeof createEarlyEnrichment>,
+  intent: ScanIntent
 ): Promise<ProductAnalysis> {
   const started = performance.now();
   let firstTokenAt: number | undefined;
   const stream = await client.messages.create({
     model: ANTHROPIC_MODEL,
     max_tokens: 3072,
-    system: ANALYSIS_SYSTEM_PROMPT,
+    system: analysisSystemPrompt(intent),
     messages: [{ role: "user", content }],
     stream: true,
   });
@@ -256,7 +272,7 @@ async function streamAnthropicAnalysis(
   });
 
   if (!text.trim()) throw new Error("No response from AI");
-  return finalizeAnalysis(parseAnalysis(text));
+  return applyScanIntent(finalizeAnalysis(parseAnalysis(text)), intent);
 }
 
 async function analyzeWithAnthropic(
@@ -264,6 +280,7 @@ async function analyzeWithAnthropic(
   apiKey: string
 ): Promise<{ analysis: ProductAnalysis; prefetch: EarlyEnrichment }> {
   const client = new Anthropic({ apiKey });
+  const intent = scanIntentOf(input);
   const userText = buildUserText(input);
 
   const content: Anthropic.MessageCreateParams["messages"][0]["content"] =
@@ -286,7 +303,7 @@ async function analyzeWithAnthropic(
   for (let attempt = 0; attempt < 2; attempt++) {
     const early = createEarlyEnrichment(input);
     try {
-      const analysis = await streamAnthropicAnalysis(client, content, early);
+      const analysis = await streamAnthropicAnalysis(client, content, early, intent);
       return { analysis, prefetch: early.state };
     } catch (error) {
       lastError = error;
@@ -301,6 +318,7 @@ async function analyzeWithAnthropic(
 
 async function analyzeWithOpenAI(input: AnalyzeInput, apiKey: string): Promise<ProductAnalysis> {
   const openai = new OpenAI({ apiKey });
+  const intent = scanIntentOf(input);
   const userContent: OpenAI.Chat.Completions.ChatCompletionContentPart[] = [];
 
   if (input.type === "image") {
@@ -319,7 +337,7 @@ async function analyzeWithOpenAI(input: AnalyzeInput, apiKey: string): Promise<P
   const response = await openai.chat.completions.create({
     model: "gpt-4o",
     messages: [
-      { role: "system", content: ANALYSIS_SYSTEM_PROMPT },
+      { role: "system", content: analysisSystemPrompt(intent) },
       { role: "user", content: userContent },
     ],
     max_tokens: 2048,
@@ -329,7 +347,7 @@ async function analyzeWithOpenAI(input: AnalyzeInput, apiKey: string): Promise<P
   const content = response.choices[0]?.message?.content;
   if (!content) throw new Error("No response from AI");
 
-  return finalizeAnalysis(parseAnalysis(content));
+  return applyScanIntent(finalizeAnalysis(parseAnalysis(content)), intent);
 }
 
 async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis> {
@@ -351,12 +369,13 @@ async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis
 
   let analysis: ProductAnalysis;
   let prefetch: EarlyEnrichment | undefined;
+  const intent = scanIntentOf(prepared);
 
   try {
     if (!apiKey || apiKey === "sk-your-key-here") {
       const query =
         prepared.type === "text" ? prepared.query : prepared.type === "url" ? prepared.url : undefined;
-      analysis = generateMockAnalysis(query);
+      analysis = applyScanIntent(generateMockAnalysis(query), intent);
     } else if (isAnthropicKey(apiKey)) {
       const anthropic = await withTimeout(
         analyzeWithAnthropic(prepared, apiKey),
@@ -379,9 +398,10 @@ async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis
 
   // A slow model that already produced a verdict should not be thrown away when the
   // platform is about to stop the function. Live prices are best-effort after that.
-  if (performance.now() - started > 50_000) return analysis;
+  const framed = applyScanIntent(analysis, intent);
+  if (performance.now() - started > 50_000) return framed;
 
-  return timeStage("enrich", () => enrichAnalysisLinks(analysis, prepared, prefetch));
+  return timeStage("enrich", async () => applyScanIntent(await enrichAnalysisLinks(framed, prepared, prefetch), intent));
 }
 
 export async function analyzeProduct(input: AnalyzeInput): Promise<ProductAnalysis> {

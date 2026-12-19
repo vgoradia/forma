@@ -310,4 +310,24 @@ describe("upgrade scan draft", () => {
     assert.equal(richer?.query, "backup");
     assert.equal(preferRicherDraft(null, stored), stored);
   });
+
+  it("keeps keep-or-return intent through an upgrade draft save and resume", async () => {
+    const drafts = createUpgradeScanPersistence({
+      session: memorySession(),
+      idb: memoryIdb(),
+      now: () => 20,
+    });
+    await drafts.save({
+      mode: "search",
+      link: "",
+      query: "gift coat",
+      imageDataUrl: null,
+      imageName: "scan.jpg",
+      intent: "return_check",
+    });
+    assert.equal((await drafts.peek())?.intent, "return_check");
+    const consumed = await drafts.consume();
+    assert.equal(consumed.status, "ready");
+    if (consumed.status === "ready") assert.equal(consumed.draft.intent, "return_check");
+  });
 });

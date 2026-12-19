@@ -1,17 +1,25 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { UploadZone } from "@/components/upload-zone";
-import type { ProductAnalysis } from "@/lib/types";
+import type { ProductAnalysis, ScanIntent } from "@/lib/types";
+import { parseScanIntent, restoreScanIntent, scanIntentFromSearch } from "@/lib/scan-intent";
+import {
+  clearScanDraft,
+  getScanDraftSnapshot,
+  getServerScanDraftSnapshot,
+  subscribeScanDraft,
+  updateScanDraft,
+  type ScanDraft,
+} from "@/lib/scan-draft";
 import { completeOnboarding, saveScan } from "@/lib/storage";
 import { sanitizeProductAnalysis } from "@/lib/scan-validation";
 import { PageContainer } from "@/components/page-container";
 import { trackEvent } from "@/lib/analytics";
 import { recordScanUsage, requestScanQuotaRefresh } from "@/lib/scan-quota";
-import { clearScanDraft, updateScanDraft, type ScanDraft } from "@/lib/scan-draft";
 import { upgradeScanPersistence } from "@/lib/scan-upgrade-draft";
 import { commitScanResume, runScanResume } from "@/lib/scan-upgrade-resume";
 import {
@@ -47,8 +55,10 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   const initialQuery = searchParams.get("q") ?? "";
   const initialLink = searchParams.get("url") ?? "";
   const modeParam = searchParams.get("mode");
+  const intentParam = searchParams.get("intent");
+  const urlIntent = scanIntentFromSearch(modeParam, intentParam);
   const initialMode =
-    modeParam === "link" || (initialLink && modeParam !== "upload" && modeParam !== "search")
+    modeParam === "link" || (initialLink && modeParam !== "upload" && modeParam !== "search" && modeParam !== "return")
       ? "link"
       : modeParam === "upload"
         ? "upload"
@@ -64,6 +74,16 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   const [pinLimit, setPinLimit] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [injectedDraft, setInjectedDraft] = useState<ScanDraft | null>(null);
+  const [scanIntent, setScanIntent] = useState<ScanIntent>(urlIntent ?? "buy_check");
+  const intentLockedByUrl = urlIntent !== null;
+  const [intentRestored, setIntentRestored] = useState(false);
+  const storedDraft = useSyncExternalStore(subscribeScanDraft, getScanDraftSnapshot, getServerScanDraftSnapshot);
+  const clientReady = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
   const panelRef = useRef<HTMLDivElement>(null);
   const trackedLimit = useRef<ScanLimitKind | null>(null);
   const pendingDraftRef = useRef<ScanDraft | null>(null);
@@ -77,6 +97,12 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   const quota = useScanQuota();
   const isPlus = plan === "plus";
 
+  if (clientReady && !intentLockedByUrl && !intentRestored) {
+    setIntentRestored(true);
+    const nextIntent = restoreScanIntent(null, storedDraft?.intent);
+    if (nextIntent !== scanIntent) setScanIntent(nextIntent);
+  }
+
   const blockedKind = visibleLimitKind({
     isPlus,
     planLoading,
@@ -88,9 +114,14 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   });
 
   const onDraftChange = useCallback((draft: ScanDraft) => {
-    pendingDraftRef.current = draft;
-    setReturnTo(scanReturnPath(draft));
-  }, []);
+    const next = { ...draft, intent: draft.intent ?? scanIntent };
+    pendingDraftRef.current = next;
+    setReturnTo(scanReturnPath(next));
+    if (!intentLockedByUrl && !intentRestored && draft.intent) {
+      setIntentRestored(true);
+      setScanIntent(parseScanIntent(draft.intent));
+    }
+  }, [intentLockedByUrl, intentRestored, scanIntent]);
   const getPendingDraft = useCallback(() => pendingDraftRef.current, []);
 
   useEffect(() => {
@@ -149,8 +180,11 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
     setLoadingStep(0);
     setError(null);
 
+    if (scanIntent === "return_check" && !formData.has("intent")) {
+      formData.append("intent", "return_check");
+    }
     const source = formData.has("image") ? "upload" : formData.has("url") ? "link" : "search";
-    trackEvent("scan_started", { source });
+    trackEvent("scan_started", { source, intent: scanIntent });
 
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), SCAN_CLIENT_TIMEOUT_MS);
@@ -213,7 +247,7 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
       void pushScanToCloud(stored);
 
       recordScanUsage(isPlus);
-      trackEvent("scan_completed", { source, product: data.identifiedProduct.brand });
+      trackEvent("scan_completed", { source, product: data.identifiedProduct.brand, intent: scanIntent });
       clearScanDraft();
 
       router.push(`/analysis/${data.id}`);
@@ -271,7 +305,9 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
             query: action.draft.query,
             imageName: action.draft.imageName,
             imageDataUrl: action.draft.imageDataUrl,
+            intent: action.draft.intent,
           });
+          if (action.draft.intent) setScanIntent(parseScanIntent(action.draft.intent));
           setInjectedDraft(action.draft);
           void analyzeRef.current(action.submission.formData, {
             imagePreview: action.submission.imagePreview,
@@ -285,7 +321,9 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
             query: action.draft.query,
             imageName: action.draft.imageName,
             imageDataUrl: action.draft.imageDataUrl,
+            intent: action.draft.intent,
           });
+          if (action.draft.intent) setScanIntent(parseScanIntent(action.draft.intent));
           setInjectedDraft(action.draft);
         }
         if (action.notice) setNotice(action.notice);
@@ -305,9 +343,47 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
         <div>
-          <h1 className="text-xl font-bold text-gray-900">Get your verdict</h1>
-          <p className="text-xs text-forma-muted">Buy, wait, or skip — with prices and dupes</p>
+          <h1 className="text-xl font-bold text-gray-900">
+            {scanIntent === "return_check" ? "Keep or return?" : "Get your verdict"}
+          </h1>
+          <p className="text-xs text-forma-muted">
+            {scanIntent === "return_check"
+              ? "Keep, return, or exchange — with prices and dupes"
+              : "Buy, wait, or skip — with prices and dupes"}
+          </p>
         </div>
+      </div>
+
+      <div
+        role="radiogroup"
+        aria-label="Scan mode"
+        className="mb-4 flex rounded-2xl bg-gray-100 p-1"
+      >
+        {(
+          [
+            { id: "buy_check" as const, label: "Buying" },
+            { id: "return_check" as const, label: "Keep or return?" },
+          ] as const
+        ).map(({ id, label }) => {
+          const selected = scanIntent === id;
+          return (
+            <button
+              key={id}
+              type="button"
+              role="radio"
+              aria-checked={selected}
+              onClick={() => {
+                setIntentRestored(true);
+                setScanIntent(id);
+              }}
+              className={`flex min-h-11 flex-1 items-center justify-center rounded-xl px-3 py-2.5 text-sm font-medium transition-all ${
+                selected ? "bg-white text-gray-900 shadow-sm" : "text-forma-muted hover:text-gray-700"
+              }`}
+            >
+              {label}
+            </button>
+          );
+        })}
       </div>
 
       {blockedKind ? (
@@ -321,7 +397,7 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
           />
         </div>
       ) : (
-        <ScanQuotaBanner className="mb-4" preview={quotaPreview} />
+        <ScanQuotaBanner className="mb-4" preview={quotaPreview} intent={scanIntent} />
       )}
 
       <UploadZone
@@ -336,6 +412,7 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
         onInputError={showScanError}
         onBindSubmit={bindSubmit}
         injectedDraft={injectedDraft}
+        intent={scanIntent}
       />
 
       {notice && (

@@ -60,12 +60,17 @@ export function allowAnotherScanResume(): void {
   moduleClaims.free = false;
 }
 
+function appendDraftIntent(formData: FormData, draft: ScanDraft): void {
+  if (draft.intent === "return_check") formData.append("intent", "return_check");
+}
+
 export function submissionFromDraft(draft: ScanDraft): ScanDraftSubmission | null {
   if (draft.mode === "link") {
     const url = draft.link.trim();
     if (!url) return null;
     const formData = new FormData();
     formData.append("url", url);
+    appendDraftIntent(formData, draft);
     return { formData };
   }
   if (draft.mode === "search") {
@@ -73,6 +78,7 @@ export function submissionFromDraft(draft: ScanDraft): ScanDraftSubmission | nul
     if (!query) return null;
     const formData = new FormData();
     formData.append("query", query);
+    appendDraftIntent(formData, draft);
     return { formData };
   }
   if (!draft.imageDataUrl) return null;
@@ -80,6 +86,7 @@ export function submissionFromDraft(draft: ScanDraft): ScanDraftSubmission | nul
   if (!file || imageExceedsUploadLimit(file.size)) return null;
   const formData = new FormData();
   formData.append("image", file, file.name);
+  appendDraftIntent(formData, draft);
   return { formData, imagePreview: draft.imageDataUrl };
 }
 

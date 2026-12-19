@@ -7,4 +7,9 @@ describe("sitemap", () => {
     const urls = sitemap().map((entry) => entry.url);
     assert.equal(urls.includes("https://www.shopwithforma.com/pricing"), true);
   });
+
+  it("includes the keep-or-return landing page", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.includes("https://www.shopwithforma.com/keep-or-return"), true);
+  });
 });

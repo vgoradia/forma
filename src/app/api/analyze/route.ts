@@ -8,7 +8,8 @@ import { releaseScan, reserveScan } from "@/lib/scan-usage-server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { validateImageUpload, validateProductUrl, validateTextQuery } from "@/lib/security";
-import type { AnalyzeInput } from "@/lib/types";
+import { parseScanIntent } from "@/lib/scan-intent";
+import type { AnalyzeInput, ScanIntent } from "@/lib/types";
 
 export const maxDuration = 60;
 
@@ -22,6 +23,15 @@ function decodeBase64Image(base64: string): ArrayBuffer | null {
   }
 }
 
+function intentFromUnknown(value: unknown): ScanIntent {
+  if (typeof value !== "string") return parseScanIntent(undefined);
+  return parseScanIntent(value);
+}
+
+function withIntent(input: AnalyzeInput, intent: ScanIntent): AnalyzeInput {
+  return { ...input, intent };
+}
+
 async function parseAnalyzeInput(request: NextRequest): Promise<
   { ok: true; input: AnalyzeInput } | { ok: false; error: string; status: number }
 > {
@@ -32,6 +42,7 @@ async function parseAnalyzeInput(request: NextRequest): Promise<
     const file = formData.get("image") as File | null;
     const url = formData.get("url") as string | null;
     const query = formData.get("query") as string | null;
+    const intent = intentFromUnknown(formData.get("intent"));
 
     if (file && file.size > 0) {
       const buffer = await file.arrayBuffer();
@@ -42,19 +53,19 @@ async function parseAnalyzeInput(request: NextRequest): Promise<
       }
 
       const base64 = Buffer.from(buffer).toString("base64");
-      return { ok: true, input: { type: "image", base64, mimeType } };
+      return { ok: true, input: withIntent({ type: "image", base64, mimeType }, intent) };
     }
 
     if (url) {
       const urlError = validateProductUrl(url);
       if (urlError) return { ok: false, error: urlError, status: 400 };
-      return { ok: true, input: { type: "url", url: url.trim() } };
+      return { ok: true, input: withIntent({ type: "url", url: url.trim() }, intent) };
     }
 
     if (query) {
       const queryError = validateTextQuery(String(query));
       if (queryError) return { ok: false, error: queryError, status: 400 };
-      return { ok: true, input: { type: "text", query: query.trim() } };
+      return { ok: true, input: withIntent({ type: "text", query: query.trim() }, intent) };
     }
 
     return { ok: false, error: "No input provided", status: 400 };
@@ -65,7 +76,9 @@ async function parseAnalyzeInput(request: NextRequest): Promise<
     mimeType?: string;
     url?: string;
     query?: string;
+    intent?: unknown;
   };
+  const intent = intentFromUnknown(body.intent);
 
   if (body.image) {
     const bytes = decodeBase64Image(body.image);
@@ -78,19 +91,19 @@ async function parseAnalyzeInput(request: NextRequest): Promise<
       return { ok: false, error: imageError, status: 400 };
     }
     const base64 = Buffer.from(bytes).toString("base64");
-    return { ok: true, input: { type: "image", base64, mimeType } };
+    return { ok: true, input: withIntent({ type: "image", base64, mimeType }, intent) };
   }
 
   if (body.url) {
     const urlError = validateProductUrl(body.url);
     if (urlError) return { ok: false, error: urlError, status: 400 };
-    return { ok: true, input: { type: "url", url: body.url.trim() } };
+    return { ok: true, input: withIntent({ type: "url", url: body.url.trim() }, intent) };
   }
 
   if (body.query) {
     const queryError = validateTextQuery(body.query);
     if (queryError) return { ok: false, error: queryError, status: 400 };
-    return { ok: true, input: { type: "text", query: body.query.trim() } };
+    return { ok: true, input: withIntent({ type: "text", query: body.query.trim() }, intent) };
   }
 
   return { ok: false, error: "No input provided", status: 400 };

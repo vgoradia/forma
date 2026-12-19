@@ -9,6 +9,7 @@ import { isPlaceholderLabel, sanitizeLabel, sanitizeProductName, stripPlaceholde
 import { alignVerdictCopy, normalizePriceTrend, syncEstimateFlag } from "./price-estimates";
 import { collapseRetailerPrices, resolveRetailerLabel, retailerLabelFromSource } from "./retailer-rows";
 import { stripDuplicateBrand } from "./utils";
+import { isScanIntent, normalizeRecommendation, resolveAnalysisIntent } from "./scan-intent";
 
 function hasObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
@@ -127,8 +128,14 @@ export function sanitizeProductAnalysis(analysis: ProductAnalysis): ProductAnaly
     ],
   });
 
+  const intent = isScanIntent(analysis.intent)
+    ? analysis.intent
+    : resolveAnalysisIntent(analysis);
+  const recommendation = normalizeRecommendation(analysis.verdict?.recommendation, intent);
+
   return {
     ...analysis,
+    intent,
     identifiedProduct: {
       ...analysis.identifiedProduct,
       brand,
@@ -141,6 +148,7 @@ export function sanitizeProductAnalysis(analysis: ProductAnalysis): ProductAnaly
     },
     verdict: {
       ...analysis.verdict,
+      recommendation,
       headline: stripPlaceholderMentions(verdict.headline),
       reasoning: stripPlaceholderMentions(verdict.reasoning),
     },

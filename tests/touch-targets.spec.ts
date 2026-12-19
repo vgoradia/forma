@@ -8,6 +8,8 @@ const pages = [
   "/scan",
   "/scan?mode=link",
   "/scan?mode=search",
+  "/scan?mode=return",
+  "/keep-or-return",
   "/scan?quotaPreview=guest-0",
   "/scan?quotaPreview=free-0",
   "/scan?quotaPreview=free-1",

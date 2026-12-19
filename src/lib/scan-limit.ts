@@ -93,6 +93,7 @@ export type ScanReturnDraft = {
   mode: "upload" | "link" | "search";
   link?: string;
   query?: string;
+  intent?: "buy_check" | "return_check";
 };
 
 /** Same-origin /scan path so Google sign-in can restore text if storage is cleared. */
@@ -105,6 +106,9 @@ export function scanReturnPath(draft: ScanReturnDraft | null | undefined): strin
   }
   if (draft.mode === "link" && draft.link?.trim()) {
     params.set("url", draft.link.replace(UNSAFE_RETURN, "").trim().slice(0, 800));
+  }
+  if (draft.intent === "return_check") {
+    params.set("intent", "return_check");
   }
   return safeSameOriginPath(`/scan?${params.toString()}`, "/scan");
 }
