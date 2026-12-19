@@ -349,6 +349,44 @@ describe("POST /api/analyze", () => {
     expect(JSON.stringify(imageBody)).not.toContain("text/plain");
   });
 
+  it("defaults missing intent to buy_check and forwards return_check from JSON or form data", async () => {
+    const missing = await post({ query: "linen shirt" });
+    expect(missing.status).toBe(200);
+    expect(mocks.analyzeProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "text", query: "linen shirt", intent: "buy_check" })
+    );
+
+    mocks.analyzeProduct.mockClear();
+    const returned = await post({ query: "linen shirt", intent: "return_check" });
+    expect(returned.status).toBe(200);
+    expect(mocks.analyzeProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "text", query: "linen shirt", intent: "return_check" })
+    );
+
+    mocks.analyzeProduct.mockClear();
+    const invalid = await post({ query: "linen shirt", intent: "gift-please" });
+    expect(invalid.status).toBe(200);
+    expect(mocks.analyzeProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ intent: "buy_check" })
+    );
+
+    mocks.analyzeProduct.mockClear();
+    const form = new FormData();
+    form.set("query", "camel blazer");
+    form.set("intent", "return_check");
+    const multipart = await POST(
+      new NextRequest("https://www.shopwithforma.com/api/analyze", {
+        method: "POST",
+        headers: { "x-vercel-forwarded-for": "203.0.113.10" },
+        body: form,
+      })
+    );
+    expect(multipart.status).toBe(200);
+    expect(mocks.analyzeProduct).toHaveBeenCalledWith(
+      expect.objectContaining({ type: "text", query: "camel blazer", intent: "return_check" })
+    );
+  });
+
   it("allows the scan in local dev when Supabase admin is missing", async () => {
     await withNodeEnv("development", async () => {
       mocks.getSupabaseAdmin.mockReturnValue(null);

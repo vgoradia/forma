@@ -6,6 +6,7 @@ import { useScanQuota } from "@/hooks/use-scan-quota";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
 import { remainingScanLabel } from "@/lib/scan-quota";
 import type { QuotaPreview } from "@/lib/scan-limit";
+import type { ScanIntent } from "@/lib/types";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import { cn } from "@/lib/utils";
 
@@ -14,11 +15,13 @@ export function ScanQuotaBanner({
   showUpgradeLink = true,
   showActions = true,
   preview = null,
+  intent = "buy_check",
 }: {
   className?: string;
   showUpgradeLink?: boolean;
   showActions?: boolean;
   preview?: QuotaPreview | null;
+  intent?: ScanIntent;
 }) {
   const { plan, loading: planLoading } = useSubscriptionPlan();
   const quota = useScanQuota();
@@ -67,7 +70,9 @@ export function ScanQuotaBanner({
       <p className="mt-0.5 text-xs text-forma-muted">
         {isGuest && remaining === 1
           ? "Sign in with Google when you want more free scans."
-          : "Each scan gives you a buy / wait / skip verdict with prices and dupes."}
+          : intent === "return_check"
+            ? "Each scan gives you a keep / return / exchange call with prices and dupes."
+            : "Each scan gives you a buy / wait / skip verdict with prices and dupes."}
       </p>
       {showUpgradeLink && !isGuest && (
         <button

@@ -190,6 +190,12 @@ export function getVerdictLabel(recommendation: ProductAnalysis["verdict"]["reco
       return "Skip";
     case "consider-alternatives":
       return "Consider alternatives";
+    case "keep":
+      return "Keep";
+    case "return":
+      return "Return";
+    case "exchange":
+      return "Exchange";
   }
 }
 

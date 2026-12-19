@@ -77,8 +77,18 @@ export interface WardrobeMatch {
   imageUrl?: string;
 }
 
+export type ScanIntent = "buy_check" | "return_check";
+
+export type BuyRecommendation = "buy" | "wait" | "skip" | "consider-alternatives";
+
+export type ReturnRecommendation = "keep" | "return" | "exchange";
+
+export type VerdictRecommendation = BuyRecommendation | ReturnRecommendation;
+
 export interface ProductAnalysis {
   id: string;
+  /** Missing on scans saved before keep-or-return. Treat as buy_check. */
+  intent?: ScanIntent;
   identifiedProduct: {
     name: string;
     brand: string;
@@ -92,7 +102,7 @@ export interface ProductAnalysis {
     imageUrl?: string;
   };
   verdict: {
-    recommendation: "buy" | "wait" | "skip" | "consider-alternatives";
+    recommendation: VerdictRecommendation;
     headline: string;
     reasoning: string;
     worthItScore: number;
@@ -118,7 +128,11 @@ export interface ProductAnalysis {
   analyzedAt: string;
 }
 
-export type AnalyzeInput =
+export type AnalyzeInput = {
+  /** Defaults to buy_check when omitted. */
+  intent?: ScanIntent;
+} & (
   | { type: "image"; base64: string; mimeType: string }
   | { type: "url"; url: string }
-  | { type: "text"; query: string };
+  | { type: "text"; query: string }
+);

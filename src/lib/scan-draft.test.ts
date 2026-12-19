@@ -57,6 +57,23 @@ describe("scan draft", () => {
     assert.equal(preferKeptText("", "camel blazer"), "camel blazer");
   });
 
+  it("keeps keep-or-return intent on the saved draft and ignores unknown values", () => {
+    const store = memoryStore();
+    updateScanDraft({ mode: "search", query: "gift sweater", intent: "return_check" }, store);
+    assert.equal(readScanDraft(store)?.intent, "return_check");
+    updateScanDraft({ query: "gift sweater" }, store);
+    assert.equal(readScanDraft(store)?.intent, "return_check");
+    updateScanDraft({ intent: "buy_check" }, store);
+    assert.equal(readScanDraft(store)?.intent, "buy_check");
+
+    store.setItem(
+      "forma_scan_draft_v1",
+      JSON.stringify({ mode: "link", link: "https://example.com/coat", intent: "nope" })
+    );
+    assert.equal(readScanDraft(store)?.intent, undefined);
+    assert.equal(readScanDraft(store)?.link, "https://example.com/coat");
+  });
+
   it("restores a file from a stored image and ignores other data URLs", () => {
     const file = fileFromDraftImage(TINY_PNG, "coat.png");
     assert.ok(file);

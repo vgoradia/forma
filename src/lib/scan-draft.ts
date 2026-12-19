@@ -1,3 +1,6 @@
+import { isScanIntent, parseScanIntent } from "./scan-intent";
+import type { ScanIntent } from "./types";
+
 export const SCAN_DRAFT_KEY = "forma_scan_draft_v1";
 
 /** Stay under typical sessionStorage quotas and leave room for the rest of the tab. */
@@ -11,6 +14,7 @@ export type ScanDraft = {
   query: string;
   imageDataUrl: string | null;
   imageName: string;
+  intent?: ScanIntent;
 };
 
 export type DraftPatch = {
@@ -19,6 +23,7 @@ export type DraftPatch = {
   query?: string;
   imageDataUrl?: string | null;
   imageName?: string;
+  intent?: ScanIntent;
 };
 
 export type DraftStore = {
@@ -82,6 +87,7 @@ export function parseScanDraft(raw: string | null): ScanDraft | null {
       imageName: typeof value.imageName === "string" && value.imageName.trim()
         ? value.imageName.slice(0, 120)
         : "scan.jpg",
+      ...(isScanIntent(value.intent) ? { intent: parseScanIntent(value.intent) } : {}),
     };
   } catch {
     return null;
@@ -99,6 +105,11 @@ function mergeDraft(current: ScanDraft, partial: DraftPatch): ScanDraft {
     query: partial.query ?? current.query,
     imageName: partial.imageName ?? current.imageName,
     imageDataUrl: partial.imageDataUrl === undefined ? current.imageDataUrl : partial.imageDataUrl,
+    ...(partial.intent !== undefined
+      ? { intent: parseScanIntent(partial.intent) }
+      : current.intent
+        ? { intent: current.intent }
+        : {}),
   };
 }
 

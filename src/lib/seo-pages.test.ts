@@ -49,6 +49,7 @@ import {
 const STATIC_PATHS = [
   "/",
   "/scan",
+  "/keep-or-return",
   "/pricing",
   "/about",
   "/analysis/demo",

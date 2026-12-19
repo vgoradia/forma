@@ -9,6 +9,7 @@ const pages: Array<{
 }> = [
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/scan", changeFrequency: "weekly", priority: 0.9 },
+  { path: "/keep-or-return", changeFrequency: "weekly", priority: 0.85 },
   { path: "/pricing", changeFrequency: "monthly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.8 },
   { path: "/analysis/demo", changeFrequency: "weekly", priority: 0.8 },

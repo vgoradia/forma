@@ -272,7 +272,13 @@ export function AnalysisDetail({
             {atRetailer ? ` ${atRetailer}` : ""}
             {lowestEstimated ? <EstimateBadge /> : " (verified)"}
           </p>
-          {lowestEstimated && <EstimateFootnote>{PRICE_ESTIMATE_NOTE}</EstimateFootnote>}
+          {lowestEstimated && (
+            <EstimateFootnote>
+              {analysis.intent === "return_check"
+                ? "AI estimate, not a live retailer price. Confirm it on the store site before you decide."
+                : PRICE_ESTIMATE_NOTE}
+            </EstimateFootnote>
+          )}
           <p className="mt-2 text-xs text-forma-muted lg:text-sm">
             {retailerCountLabel} • {alternativeCountLabel}
           </p>
@@ -285,7 +291,9 @@ export function AnalysisDetail({
       </Card>
 
       <div className="mb-4 rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/90 to-violet-50/80 p-4 lg:mb-5 lg:p-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">Your verdict</p>
+        <p className="text-xs font-semibold uppercase tracking-wider text-indigo-700">
+          {analysis.intent === "return_check" ? "Keep or return" : "Your verdict"}
+        </p>
         <p className="mt-1 text-base font-semibold text-gray-900 lg:text-lg">{verdictHeadline}</p>
         <p className="mt-2 text-xs leading-relaxed text-forma-muted lg:text-sm line-clamp-3">
           {verdictReasoning}
@@ -304,7 +312,11 @@ export function AnalysisDetail({
         )}
       </div>
 
-      <ScanQuotaBanner className="mb-4" showUpgradeLink={false} />
+      <ScanQuotaBanner
+        className="mb-4"
+        showUpgradeLink={false}
+        intent={analysis.intent === "return_check" ? "return_check" : "buy_check"}
+      />
 
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
         <Link
@@ -383,7 +395,13 @@ export function AnalysisDetail({
               );
             })}
           </div>
-          {anyPriceEstimated && <EstimateFootnote>{PRICE_ESTIMATE_NOTE}</EstimateFootnote>}
+          {anyPriceEstimated && (
+            <EstimateFootnote>
+              {analysis.intent === "return_check"
+                ? "AI estimate, not a live retailer price. Confirm it on the store site before you decide."
+                : PRICE_ESTIMATE_NOTE}
+            </EstimateFootnote>
+          )}
           <ProductLink
             href={analysis.lowestPrice.url}
             className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-forma-primary py-2.5 text-xs font-semibold text-white lg:text-sm"
@@ -471,7 +489,7 @@ export function AnalysisDetail({
           <Card
             title={
               <>
-                Buy secondhand
+                {analysis.intent === "return_check" ? "Secondhand options" : "Buy secondhand"}
                 <EstimateBadge note="Pre-owned prices are AI estimates, not live listings." />
               </>
             }

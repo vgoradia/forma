@@ -114,6 +114,10 @@ describe("scan return path", () => {
     assert.equal(scanReturnPath({ mode: "search", query: "ok\nnext" }).includes("\n"), false);
     assert.equal(scanReturnPath({ mode: "search", query: "tab\there" }).includes("\t"), false);
     assert.match(scanReturnPath({ mode: "link", link: "https://shop.example/a\u0000b" }), /^\/scan\?/);
+    assert.equal(
+      scanReturnPath({ mode: "search", query: "gift sweater", intent: "return_check" }),
+      "/scan?mode=search&q=gift+sweater&intent=return_check"
+    );
   });
 });
 

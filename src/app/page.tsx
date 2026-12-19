@@ -107,6 +107,12 @@ export default function LandingPage() {
                 <p className="mt-2 text-sm leading-snug text-forma-muted sm:mt-4">
                   Sign in with Google or try as guest • Works on mobile & desktop
                 </p>
+                <p className="mt-3 text-sm leading-snug text-forma-muted">
+                  Holiday returns?{" "}
+                  <Link href="/keep-or-return" className="inline-flex min-h-11 items-center font-semibold text-forma-primary hover:underline">
+                    Keep or return a gift
+                  </Link>
+                </p>
 
                 <div className="mt-3 grid grid-cols-3 gap-2 sm:mt-8 sm:gap-3">
                   {proof.map(({ icon: Icon, label, detail }) => (

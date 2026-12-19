@@ -10,6 +10,8 @@ import {
   stripPlaceholderMentions,
 } from "./product-label";
 import { coercePrice, formatPrice, formatProductTitle } from "./utils";
+import { isScanIntent, normalizeRecommendation, resolveAnalysisIntent } from "./scan-intent";
+import type { ScanIntent, VerdictRecommendation } from "./types";
 
 /** Hostname check used while sanitizing a public URL. The server passes `isBlockedHostname`. */
 export type HostBlocker = (hostname: string) => boolean;
@@ -19,7 +21,7 @@ export const SHARE_ID_PATTERN = /^[A-Za-z0-9]{10}$/;
 
 const SHARE_ID_ALPHABET = "23456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
 
-const RECOMMENDATIONS = ["buy", "wait", "skip", "consider-alternatives"] as const;
+const RECOMMENDATIONS = ["buy", "wait", "skip", "consider-alternatives", "keep", "return", "exchange"] as const;
 type Recommendation = (typeof RECOMMENDATIONS)[number];
 
 const TIERS = ["premium", "similar", "dupe"] as const;
@@ -51,6 +53,7 @@ export interface SharedAlternative {
 }
 
 export interface SharedVerdict {
+  intent?: ScanIntent;
   product: {
     name: string;
     brand: string;
@@ -122,6 +125,12 @@ export function verdictTone(recommendation: string): {
       return { word: "SKIP", phrase: "SKIP", color: "#dc2626", onDark: "#f87171" };
     case "consider-alternatives":
       return { word: "DUPES", phrase: "CONSIDER DUPES", color: "#ea580c", onDark: "#fb923c" };
+    case "keep":
+      return { word: "KEEP", phrase: "KEEP", color: "#059669", onDark: "#34d399" };
+    case "return":
+      return { word: "RETURN", phrase: "RETURN", color: "#dc2626", onDark: "#f87171" };
+    case "exchange":
+      return { word: "EXCHANGE", phrase: "EXCHANGE", color: "#ea580c", onDark: "#fb923c" };
     default:
       return { word: "VERDICT", phrase: "VERDICT", color: "#4f46e5", onDark: "#a5b4fc" };
   }
@@ -207,7 +216,15 @@ export function toSharedVerdict(
   const verdictRecord = isRecord(input.verdict) ? input.verdict : null;
   if (!productRecord || !verdictRecord) return null;
 
-  const recommendation = verdictRecord.recommendation;
+  if (!isRecommendation(verdictRecord.recommendation)) return null;
+  const intent = resolveAnalysisIntent({
+    intent: isScanIntent(input.intent) ? input.intent : undefined,
+    verdict: {
+      recommendation:
+        typeof verdictRecord.recommendation === "string" ? verdictRecord.recommendation : undefined,
+    },
+  });
+  const recommendation = normalizeRecommendation(verdictRecord.recommendation, intent);
   if (!isRecommendation(recommendation)) return null;
 
   const name = sanitizeProductName(scrubText(productRecord.name, 120));
@@ -258,6 +275,7 @@ export function toSharedVerdict(
   );
 
   const verdict: SharedVerdict = {
+    ...(intent === "return_check" ? { intent } : {}),
     product: {
       name,
       brand,
@@ -492,6 +510,10 @@ function clip(text: string, max: number): string {
 
 function isRecommendation(value: unknown): value is Recommendation {
   return typeof value === "string" && (RECOMMENDATIONS as readonly string[]).includes(value);
+}
+
+export function isVerdictRecommendation(value: unknown): value is VerdictRecommendation {
+  return isRecommendation(value);
 }
 
 function isTier(value: unknown): value is Tier {
