@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import {
   User,
@@ -16,6 +16,8 @@ import {
   Sparkles,
   ChevronRight,
   Bell,
+  Copy,
+  Check,
 } from "lucide-react";
 import { Toggle } from "@/components/toggle";
 import {
@@ -33,6 +35,8 @@ import { FormaPlusBanner } from "@/components/forma-plus-cta";
 import { useAuth } from "@/components/auth-provider";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
+import { fetchReferralStats } from "@/lib/referral-client";
+import { personalReferralUrl } from "@/lib/referral";
 
 function SettingsRow({
   icon: Icon,
@@ -118,6 +122,41 @@ export default function ProfilePage() {
   const profile = useUserProfile();
   const { signOut } = useAuth();
   const { plan } = useSubscriptionPlan();
+  const [referralCode, setReferralCode] = useState<string | null>(null);
+  const [referralCount, setReferralCount] = useState(0);
+  const [referralCopied, setReferralCopied] = useState(false);
+
+  useEffect(() => {
+    if (!profile.isAuthenticated) return;
+    let cancelled = false;
+    void fetchReferralStats().then((stats) => {
+      if (cancelled || !stats) return;
+      setReferralCode(stats.referralCode);
+      setReferralCount(stats.referralCount);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [profile.isAuthenticated]);
+
+  const referralLink = referralCode
+    ? personalReferralUrl(
+        referralCode,
+        typeof window !== "undefined" ? window.location.origin : "https://www.shopwithforma.com"
+      )
+    : null;
+
+  const copyReferralLink = async () => {
+    if (!referralLink) return;
+    try {
+      await navigator.clipboard.writeText(referralLink);
+      setReferralCopied(true);
+      window.setTimeout(() => setReferralCopied(false), 2000);
+    } catch {
+      setStatus("Could not copy the link. Try again.");
+      window.setTimeout(() => setStatus(null), 2500);
+    }
+  };
 
   const updatePref = (key: keyof UserPrefs, value: boolean) => {
     const next = { ...prefs, [key]: value };
@@ -218,6 +257,36 @@ export default function ProfilePage() {
           )}
         </div>
       </div>
+
+      {profile.isAuthenticated && (
+        <section className="mt-6 rounded-2xl border border-forma-border bg-white p-4">
+          <h2 className="text-sm font-semibold text-gray-900">Share Forma</h2>
+          <p className="mt-1 text-xs leading-relaxed text-forma-muted">
+            Send your personal link. Friends who join from it are counted here.
+          </p>
+          {referralLink ? (
+            <>
+              <p className="mt-3 break-all rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-700">{referralLink}</p>
+              <button
+                type="button"
+                onClick={() => void copyReferralLink()}
+                className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-forma-border bg-white py-3 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
+              >
+                {referralCopied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+                {referralCopied ? "Link copied" : "Copy link"}
+              </button>
+            </>
+          ) : (
+            <p className="mt-3 text-xs text-forma-muted">Your share link will appear in a moment.</p>
+          )}
+          <p className="mt-3 text-sm text-gray-900">
+            Friends joined: <span className="font-semibold">{referralCount}</span>
+          </p>
+          {referralCount === 0 && (
+            <p className="mt-1 text-xs text-forma-muted">No friends have joined from your link yet.</p>
+          )}
+        </section>
+      )}
 
       <section className="mt-6">
         <h2 className="mb-2 text-xs font-semibold uppercase tracking-wider text-forma-muted">Account</h2>

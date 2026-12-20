@@ -38,8 +38,11 @@ import { EmailSignupForm } from "@/components/email-signup-form";
 import { AffiliateLinkNote } from "@/components/affiliate-link-note";
 import { requestPublicShare } from "@/lib/shared-verdict";
 import { getVerdictSharePayload } from "@/lib/share-url";
+import { fetchReferralStats } from "@/lib/referral-client";
 import { useUserProfile } from "@/hooks/use-user-profile";
 import { publicReviewSignal } from "@/lib/review-signal";
+
+const HIGH_CONVICTION_VERDICTS = new Set(["buy", "skip", "keep", "return", "exchange"]);
 
 function Card({ title, children, className }: { title?: React.ReactNode; children: React.ReactNode; className?: string }) {
   return (
@@ -136,6 +139,7 @@ export function AnalysisDetail({
     if (sharing) return;
     setSharing(true);
     setShareMessage(null);
+    trackEvent("share_clicked", { has_scan_id: Boolean(scanId) });
 
     const fail = () => {
       setShareMessage("Could not share");
@@ -165,7 +169,8 @@ export function AnalysisDetail({
         path = publishedPath.current;
       }
 
-      const { title, text, url } = getVerdictSharePayload({
+      const referral = profile.isAuthenticated ? await fetchReferralStats() : null;
+      const sharePayload = getVerdictSharePayload({
         productTitle,
         recommendation: analysis.verdict.recommendation,
         headline: verdictHeadline,
@@ -173,21 +178,26 @@ export function AnalysisDetail({
         retailer: resolveRetailerLabel(analysis.lowestPrice.retailer, analysis.lowestPrice.url),
         priceEstimated: isEstimatedPrice(analysis.lowestPrice),
         path,
+        ref: referral?.referralCode,
       });
 
       trackEvent("share_created", { has_scan_id: Boolean(scanId) });
 
       if (navigator.share) {
         try {
-          await navigator.share({ title, text, url });
+          await navigator.share({
+            title: sharePayload.title,
+            text: sharePayload.text,
+            url: sharePayload.url,
+          });
           return;
         } catch (error) {
           if (error instanceof DOMException && error.name === "AbortError") return;
         }
       }
 
-      await navigator.clipboard.writeText(`${text}\n${url}`);
-      setShareMessage("Verdict link copied!");
+      await navigator.clipboard.writeText(`${sharePayload.text}\n${sharePayload.url}`);
+      setShareMessage("Link copied");
       window.setTimeout(() => setShareMessage(null), 2000);
     } catch {
       fail();
@@ -205,6 +215,10 @@ export function AnalysisDetail({
   const lowestEstimated = isEstimatedPrice(analysis.lowestPrice);
   const anyPriceEstimated = lowestEstimated || priceRows.some((price) => isEstimatedPrice(price));
   const priceTrend = describePriceTrend(analysis);
+  const highConviction = HIGH_CONVICTION_VERDICTS.has(analysis.verdict.recommendation);
+  const onShareTap = () => {
+    void handleShare();
+  };
 
   return (
     <PageContainer className="pb-28 lg:pb-6">
@@ -300,12 +314,26 @@ export function AnalysisDetail({
         </p>
         <button
           type="button"
-          onClick={() => void handleShare()}
+          onClick={onShareTap}
           disabled={sharing}
-          className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-forma-primary py-3 text-sm font-semibold text-white disabled:opacity-70 lg:w-auto lg:px-6"
+          className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-forma-primary py-3 text-sm font-semibold text-white disabled:opacity-70 lg:w-auto lg:px-6"
         >
           <Share2 className="h-4 w-4" />
           {sharing ? "Creating link…" : "Share verdict"}
+        </button>
+        <button
+          type="button"
+          onClick={onShareTap}
+          disabled={sharing}
+          className={cn(
+            "mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold disabled:opacity-70 lg:w-auto",
+            highConviction
+              ? "border border-indigo-200 bg-white text-forma-primary shadow-sm"
+              : "border border-transparent bg-white/70 text-gray-700"
+          )}
+        >
+          <Share2 className="h-4 w-4" />
+          {sharing ? "Creating link…" : "Send this verdict to a friend"}
         </button>
         {shareMessage && (
           <p className="mt-2 text-center text-xs font-medium text-forma-primary lg:text-left">{shareMessage}</p>
@@ -348,9 +376,9 @@ export function AnalysisDetail({
         </button>
         <button
           type="button"
-          onClick={() => void handleShare()}
+          onClick={onShareTap}
           disabled={sharing}
-          className="flex items-center justify-center gap-2 rounded-xl border border-forma-border bg-white py-3 text-xs font-semibold text-gray-700 disabled:opacity-70 lg:text-sm sm:hidden"
+          className="flex min-h-11 items-center justify-center gap-2 rounded-xl border border-forma-border bg-white py-3 text-xs font-semibold text-gray-700 disabled:opacity-70 lg:text-sm sm:hidden"
         >
           <Share2 className="h-4 w-4" /> Share
         </button>
