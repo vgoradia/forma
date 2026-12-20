@@ -1,10 +1,11 @@
 import { alignVerdictPriceText } from "./price-estimates";
 import { formatAtRetailer, stripPlaceholderMentions } from "./product-label";
+import { normalizeReferralCode } from "./referral";
 import { verdictSharePhrase } from "./shared-verdict";
 import { coercePrice } from "./utils";
 
 /** Build a shareable URL with referral tracking for growth metrics. */
-export function buildShareUrl(path: string, origin?: string): string {
+export function buildShareUrl(path: string, origin?: string, ref?: string | null): string {
   const base = origin ?? (typeof window !== "undefined" ? window.location.origin : "");
   const url = new URL(path, base || "https://www.shopwithforma.com");
 
@@ -16,6 +17,11 @@ export function buildShareUrl(path: string, origin?: string): string {
   }
   if (!url.searchParams.has("utm_campaign")) {
     url.searchParams.set("utm_campaign", "forma");
+  }
+
+  const referralCode = normalizeReferralCode(ref);
+  if (referralCode) {
+    url.searchParams.set("ref", referralCode);
   }
 
   return url.toString();
@@ -37,8 +43,9 @@ export function getVerdictSharePayload(options: {
   retailer: string;
   priceEstimated?: boolean;
   path: string;
+  ref?: string | null;
 }): { title: string; text: string; url: string } {
-  const url = buildShareUrl(options.path);
+  const url = buildShareUrl(options.path, undefined, options.ref);
   const verdict = verdictSharePhrase(options.recommendation);
   const displayed = coercePrice(options.lowestPrice);
   const cleanedHeadline = stripPlaceholderMentions(options.headline);

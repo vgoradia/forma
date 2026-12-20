@@ -1,10 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { applyIncomingReferralCookie } from "@/lib/referral";
 import { withTimeout } from "@/lib/resilience";
 import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "./config";
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
+  applyIncomingReferralCookie(request, supabaseResponse);
 
   if (!isSupabaseConfigured()) {
     return supabaseResponse;
@@ -20,6 +22,7 @@ export async function updateSession(request: NextRequest) {
           request.cookies.set(name, value);
         });
         supabaseResponse = NextResponse.next({ request });
+        applyIncomingReferralCookie(request, supabaseResponse);
         cookiesToSet.forEach(({ name, value, options }) => {
           supabaseResponse.cookies.set(name, value, options);
         });

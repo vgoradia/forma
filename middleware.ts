@@ -1,8 +1,11 @@
 import { type NextRequest } from "next/server";
+import { applyIncomingReferralCookie } from "@/lib/referral";
 import { updateSession } from "@/lib/supabase/middleware";
 
 export async function middleware(request: NextRequest) {
-  return updateSession(request);
+  const response = await updateSession(request);
+  applyIncomingReferralCookie(request, response);
+  return response;
 }
 
 export const config = {
