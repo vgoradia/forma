@@ -1,3 +1,5 @@
+import { after } from "next/server";
+
 type ServerEventProps = Record<string, string | number | boolean | null | undefined>;
 
 const DEFAULT_HOST = "https://us.i.posthog.com";
@@ -43,11 +45,30 @@ export async function captureServerEvent(
         api_key: key,
         event: name,
         distinct_id: id,
-        properties: { ...properties, $lib: "forma-server" },
+        properties: { ...properties, $lib: "forma-server", $geoip_disable: true },
       }),
       signal: AbortSignal.timeout(2000),
     });
   } catch {
     // Analytics should never break the request that triggered it.
+  }
+}
+
+/**
+ * Queue a capture without blocking the response. Uses Next.js `after` in a
+ * request so the work can finish after the handler returns. Outside a request
+ * (unit tests), the capture starts immediately. Errors are swallowed.
+ */
+export function enqueueServerEvent(
+  name: string,
+  distinctId: string,
+  props?: ServerEventProps
+): void {
+  const send = () => captureServerEvent(name, distinctId, props);
+
+  try {
+    after(send);
+  } catch {
+    void send();
   }
 }

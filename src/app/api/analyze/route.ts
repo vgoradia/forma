@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
+import type { User } from "@supabase/supabase-js";
+import { enqueueServerEvent } from "@/lib/analytics-server";
 import { analyzeProduct } from "@/lib/ai";
 import { sanitizeProductAnalysis } from "@/lib/scan-validation";
 import { ANALYZE_REQUESTS_PER_MINUTE, checkRateLimit, denyRateLimit, getClientIp } from "@/lib/rate-limit";
 import { SCANS_UNAVAILABLE_MESSAGE } from "@/lib/scan-quota";
 import { toPublicScanError, validationErrorBody } from "@/lib/scan-errors";
-import { releaseScan, reserveScan } from "@/lib/scan-usage-server";
+import { guestSubjectKey, releaseScan, reserveScan } from "@/lib/scan-usage-server";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { validateImageUpload, validateProductUrl, validateTextQuery } from "@/lib/security";
@@ -119,12 +121,64 @@ function logAnalysisError(error: unknown) {
   console.error("Analysis error:", error instanceof Error ? error.name : "error");
 }
 
+function scanDistinctId(user: User | null, ip: string): string {
+  const userId = user?.id?.trim();
+  return userId ? userId : guestSubjectKey(ip);
+}
+
+function scanPlan(user: User | null, plan: "plus" | "free"): "guest" | "free" | "plus" {
+  if (!user) return "guest";
+  return plan;
+}
+
+function limitKind(
+  code: "scan_limit_reached" | "guest_limit_reached" | "fair_use_limit_reached" | "scans_unavailable"
+): "guest" | "free" | "fair_use" | null {
+  if (code === "guest_limit_reached") return "guest";
+  if (code === "scan_limit_reached") return "free";
+  if (code === "fair_use_limit_reached") return "fair_use";
+  return null;
+}
+
+function trackScanEvent(
+  name: string,
+  user: User | null,
+  ip: string,
+  props?: Record<string, string | number | boolean | null | undefined>
+) {
+  try {
+    enqueueServerEvent(name, scanDistinctId(user, ip), props);
+  } catch {
+    // Analytics should never break the scan response.
+  }
+}
+
+async function identityFromRequest(request: NextRequest): Promise<{ user: User | null; ip: string }> {
+  const ip = getClientIp(request);
+  let user: User | null = null;
+  if (isSupabaseConfigured()) {
+    try {
+      const supabase = await createClient();
+      const { data } = await supabase.auth.getUser();
+      user = data.user;
+    } catch {
+      user = null;
+    }
+  }
+  return { user, ip };
+}
+
 export async function POST(request: NextRequest) {
   try {
     return await postAnalyze(request);
   } catch (error) {
     logAnalysisError(error);
     const pub = toPublicScanError(error);
+    const identity = await identityFromRequest(request);
+    trackScanEvent("scan_failed", identity.user, identity.ip, {
+      error_type: pub.body.code,
+      status: pub.status,
+    });
     return NextResponse.json(pub.body, { status: pub.status });
   }
 }
@@ -165,6 +219,15 @@ async function postAnalyze(request: NextRequest) {
 
   const entitlement = await reserveScan({ user, ip });
   if (!entitlement.ok) {
+    const kind = limitKind(entitlement.code);
+    if (kind) {
+      trackScanEvent("scan_limit_hit", user, ip, { kind });
+    } else {
+      trackScanEvent("scan_failed", user, ip, {
+        error_type: entitlement.code,
+        status: entitlement.status,
+      });
+    }
     return NextResponse.json(
       {
         error: entitlement.message,
@@ -183,8 +246,14 @@ async function postAnalyze(request: NextRequest) {
       return NextResponse.json(validationErrorBody(parsed.error), { status: parsed.status });
     }
 
-    const analysis = await analyzeProduct(parsed.input);
-    return NextResponse.json(sanitizeProductAnalysis(analysis));
+    const analysis = sanitizeProductAnalysis(await analyzeProduct(parsed.input));
+    trackScanEvent("scan_completed", user, ip, {
+      plan: scanPlan(user, entitlement.plan),
+      intent: parsed.input.intent ?? "buy_check",
+      verdict: analysis.verdict.recommendation,
+      is_guest: !user,
+    });
+    return NextResponse.json(analysis);
   } catch (error) {
     if (entitlement.reserved) await releaseScan(entitlement.subjectKey, entitlement.month);
     throw error;
