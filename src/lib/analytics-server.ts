@@ -45,7 +45,7 @@ export async function captureServerEvent(
         api_key: key,
         event: name,
         distinct_id: id,
-        properties: { ...properties, $lib: "forma-server" },
+        properties: { ...properties, $lib: "forma-server", $geoip_disable: true },
       }),
       signal: AbortSignal.timeout(2000),
     });
@@ -64,13 +64,11 @@ export function enqueueServerEvent(
   distinctId: string,
   props?: ServerEventProps
 ): void {
-  const send = () => {
-    void captureServerEvent(name, distinctId, props);
-  };
+  const send = () => captureServerEvent(name, distinctId, props);
 
   try {
     after(send);
   } catch {
-    send();
+    void send();
   }
 }
