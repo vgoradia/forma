@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
   findUserIdByEmail: vi.fn(),
   customersRetrieve: vi.fn(),
   subscriptionsRetrieve: vi.fn(),
+  enqueueServerEvent: vi.fn(),
 }));
 
 vi.mock("@/lib/stripe/config", () => ({
@@ -28,6 +29,11 @@ vi.mock("@/lib/supabase/admin", () => ({
   findUserIdByEmail: mocks.findUserIdByEmail,
 }));
 
+vi.mock("@/lib/analytics-server", () => ({
+  enqueueServerEvent: mocks.enqueueServerEvent,
+  captureServerEvent: vi.fn(),
+}));
+
 import { POST } from "./route";
 
 function post() {
@@ -42,6 +48,7 @@ function post() {
 
 function subscription(status: string, userId: string | null = "user-1") {
   return {
+    id: "sub_1",
     status,
     metadata: userId ? { supabase_user_id: userId } : {},
     items: { data: [] },
@@ -56,6 +63,7 @@ beforeEach(() => {
   mocks.findUserIdByEmail.mockReset();
   mocks.customersRetrieve.mockReset();
   mocks.subscriptionsRetrieve.mockReset();
+  mocks.enqueueServerEvent.mockReset();
   mocks.isStripeConfigured.mockReturnValue(true);
   mocks.getStripeWebhookSecret.mockReturnValue("whsec_test");
   mocks.setUserPlan.mockResolvedValue(true);
@@ -466,5 +474,148 @@ describe("POST /api/stripe/webhook", () => {
     expect(response.status).toBe(200);
     expect(mocks.subscriptionsRetrieve).not.toHaveBeenCalled();
     expect(mocks.setUserPlan).not.toHaveBeenCalled();
+  });
+
+  it("captures plus_started when subscription checkout completes", async () => {
+    mocks.constructEvent.mockReturnValue({
+      id: "evt_checkout",
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          mode: "subscription",
+          client_reference_id: "user-1",
+          customer: "cus_123",
+          subscription: "sub_checkout",
+          metadata: {},
+        },
+      },
+    });
+
+    const response = await post();
+
+    expect(response.status).toBe(200);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "plus_started",
+      "user-1",
+      expect.objectContaining({
+        source: "stripe_webhook",
+        $insert_id: "plus_started:sub_checkout",
+      })
+    );
+    expect(JSON.stringify(mocks.enqueueServerEvent.mock.calls)).not.toContain("cus_123");
+  });
+
+  it("captures plus_started when a subscription is created already active", async () => {
+    mocks.constructEvent.mockReturnValue({
+      id: "evt_created",
+      type: "customer.subscription.created",
+      data: { object: { ...subscription("active"), customer: "cus_new" } },
+    });
+
+    const response = await post();
+
+    expect(response.status).toBe(200);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "plus_started",
+      "user-1",
+      expect.objectContaining({ $insert_id: "plus_started:sub_1" })
+    );
+  });
+
+  it("captures plus_started when an incomplete subscription becomes active", async () => {
+    mocks.constructEvent.mockReturnValue({
+      id: "evt_updated",
+      type: "customer.subscription.updated",
+      data: {
+        object: subscription("active"),
+        previous_attributes: { status: "incomplete" },
+      },
+    });
+
+    const response = await post();
+
+    expect(response.status).toBe(200);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "plus_started",
+      "user-1",
+      expect.objectContaining({ $insert_id: "plus_started:sub_1" })
+    );
+  });
+
+  it("captures plus_canceled when the subscription is deleted", async () => {
+    mocks.constructEvent.mockReturnValue({
+      id: "evt_deleted",
+      type: "customer.subscription.deleted",
+      data: { object: subscription("canceled") },
+    });
+
+    const response = await post();
+
+    expect(response.status).toBe(200);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "plus_canceled",
+      "user-1",
+      expect.objectContaining({
+        source: "stripe_webhook",
+        $insert_id: "plus_canceled:sub_1",
+      })
+    );
+  });
+
+  it("captures plus_canceled when a subscription updates to canceled", async () => {
+    mocks.constructEvent.mockReturnValue({
+      id: "evt_canceled",
+      type: "customer.subscription.updated",
+      data: { object: subscription("canceled") },
+    });
+
+    const response = await post();
+
+    expect(response.status).toBe(200);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "plus_canceled",
+      "user-1",
+      expect.objectContaining({ $insert_id: "plus_canceled:sub_1" })
+    );
+  });
+
+  it("does not capture Plus events when saving checkout fails", async () => {
+    mocks.setUserPlan.mockResolvedValue(false);
+    mocks.constructEvent.mockReturnValue({
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          mode: "subscription",
+          client_reference_id: "user-1",
+          metadata: {},
+        },
+      },
+    });
+
+    const response = await post();
+
+    expect(response.status).toBe(500);
+    expect(mocks.enqueueServerEvent).not.toHaveBeenCalled();
+  });
+
+  it("still acknowledges the webhook when analytics throws", async () => {
+    mocks.enqueueServerEvent.mockImplementation(() => {
+      throw new Error("posthog down");
+    });
+    mocks.constructEvent.mockReturnValue({
+      type: "checkout.session.completed",
+      data: {
+        object: {
+          mode: "subscription",
+          client_reference_id: "user-1",
+          metadata: {},
+        },
+      },
+    });
+
+    const response = await post();
+
+    expect(response.status).toBe(200);
+    expect(mocks.setUserPlan).toHaveBeenCalledWith("user-1", "plus");
   });
 });

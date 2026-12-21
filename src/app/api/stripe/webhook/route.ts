@@ -5,7 +5,7 @@ import { stripeCustomerId, subscriptionIdFromInvoice } from "@/lib/stripe/custom
 import { getStripeWebhookSecret, isStripeConfigured } from "@/lib/stripe/config";
 import { getStripe } from "@/lib/stripe/server";
 import { findUserIdByEmail, setUserPlan } from "@/lib/supabase/admin";
-import { captureServerEvent } from "@/lib/analytics-server";
+import { enqueueServerEvent } from "@/lib/analytics-server";
 
 export const runtime = "nodejs";
 
@@ -28,23 +28,79 @@ async function resolveSupabaseUserId(
   return findUserIdByEmail(customer.email);
 }
 
+function subscriptionInsertId(subscription: Stripe.Subscription, event: Stripe.Event): string {
+  const subscriptionId = subscription.id?.trim();
+  return subscriptionId || event.id;
+}
+
+function previousSubscriptionStatus(event: Stripe.Event): string | undefined {
+  const previous = event.data.previous_attributes;
+  if (!previous || typeof previous !== "object" || !("status" in previous)) return undefined;
+  return typeof previous.status === "string" ? previous.status : undefined;
+}
+
+function trackPlusEvent(
+  name: "plus_started" | "plus_canceled" | "plus_subscribed",
+  userId: string,
+  insertId?: string
+) {
+  try {
+    enqueueServerEvent(name, userId, {
+      source: "stripe_webhook",
+      ...(insertId ? { $insert_id: insertId } : {}),
+    });
+  } catch {
+    // Analytics should never break billing webhooks.
+  }
+}
+
+function trackSubscriptionFunnel(
+  event: Stripe.Event,
+  subscription: Stripe.Subscription,
+  userId: string
+) {
+  const insertBase = subscriptionInsertId(subscription, event);
+  const plan = planForSubscriptionStatus(subscription.status);
+
+  if (event.type === "customer.subscription.deleted" || subscription.status === "canceled") {
+    trackPlusEvent("plus_canceled", userId, insertBase ? `plus_canceled:${insertBase}` : undefined);
+    return;
+  }
+
+  if (plan !== "plus") return;
+
+  if (event.type === "customer.subscription.created") {
+    trackPlusEvent("plus_started", userId, insertBase ? `plus_started:${insertBase}` : undefined);
+    return;
+  }
+
+  if (event.type === "customer.subscription.updated") {
+    const previousStatus = previousSubscriptionStatus(event);
+    if (previousStatus && planForSubscriptionStatus(previousStatus) !== "plus") {
+      trackPlusEvent("plus_started", userId, insertBase ? `plus_started:${insertBase}` : undefined);
+    }
+  }
+}
+
 /**
  * Writes are merges of the same plan and customer id, so Stripe retries are safe.
  * Returns false only when the Supabase write itself fails.
  */
 async function syncPlanFromSubscription(
   stripe: Stripe,
-  subscription: Stripe.Subscription
+  subscription: Stripe.Subscription,
+  event: Stripe.Event
 ): Promise<boolean> {
   const userId = await resolveSupabaseUserId(stripe, subscription);
   if (!userId) return true;
 
   const plan = planForSubscriptionStatus(subscription.status);
   const customerId = stripeCustomerId(subscription.customer);
-  if (customerId) {
-    return setUserPlan(userId, plan, { stripeCustomerId: customerId });
-  }
-  return setUserPlan(userId, plan);
+  const saved = customerId
+    ? await setUserPlan(userId, plan, { stripeCustomerId: customerId })
+    : await setUserPlan(userId, plan);
+  if (saved) trackSubscriptionFunnel(event, subscription, userId);
+  return saved;
 }
 
 async function handleStripeEvent(stripe: Stripe, event: Stripe.Event): Promise<boolean> {
@@ -59,10 +115,20 @@ async function handleStripeEvent(stripe: Stripe, event: Stripe.Event): Promise<b
         ? await setUserPlan(userId, "plus", { stripeCustomerId: customerId })
         : await setUserPlan(userId, "plus");
       if (saved) {
-        await captureServerEvent("plus_subscribed", userId, {
-          source: "stripe_webhook",
-          ...(event.id ? { $insert_id: `plus_subscribed:${event.id}` } : {}),
-        });
+        const subscriptionRef = session.subscription;
+        const subscriptionId =
+          typeof subscriptionRef === "string"
+            ? subscriptionRef
+            : subscriptionRef && typeof subscriptionRef === "object"
+              ? subscriptionRef.id
+              : "";
+        const startedId = subscriptionId || event.id;
+        trackPlusEvent(
+          "plus_subscribed",
+          userId,
+          event.id ? `plus_subscribed:${event.id}` : undefined
+        );
+        trackPlusEvent("plus_started", userId, startedId ? `plus_started:${startedId}` : undefined);
       }
       return saved;
     }
@@ -70,7 +136,7 @@ async function handleStripeEvent(stripe: Stripe, event: Stripe.Event): Promise<b
     case "customer.subscription.updated":
     case "customer.subscription.deleted": {
       const subscription = event.data.object as Stripe.Subscription;
-      return syncPlanFromSubscription(stripe, subscription);
+      return syncPlanFromSubscription(stripe, subscription, event);
     }
     case "invoice.payment_failed": {
       const invoice = event.data.object as Stripe.Invoice;
@@ -78,7 +144,7 @@ async function handleStripeEvent(stripe: Stripe, event: Stripe.Event): Promise<b
       if (!subscriptionId) return true;
 
       const subscription = await stripe.subscriptions.retrieve(subscriptionId);
-      return syncPlanFromSubscription(stripe, subscription);
+      return syncPlanFromSubscription(stripe, subscription, event);
     }
     default:
       return true;

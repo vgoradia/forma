@@ -11,6 +11,7 @@ const mocks = vi.hoisted(() => ({
   rpc: vi.fn(),
   setUserPlan: vi.fn(),
   isStripeConfigured: vi.fn(),
+  enqueueServerEvent: vi.fn(),
 }));
 
 vi.mock("@/lib/ai", () => ({
@@ -39,6 +40,12 @@ vi.mock("@/lib/stripe/server", () => ({
   findActivePlusSubscription: vi.fn(),
 }));
 
+vi.mock("@/lib/analytics-server", () => ({
+  enqueueServerEvent: mocks.enqueueServerEvent,
+  captureServerEvent: vi.fn(),
+}));
+
+import { guestSubjectKey } from "@/lib/scan-usage-server";
 import { POST } from "./route";
 
 const usage = new Map<string, number>();
@@ -95,6 +102,7 @@ beforeEach(() => {
   mocks.rpc.mockReset();
   mocks.setUserPlan.mockReset();
   mocks.isStripeConfigured.mockReset();
+  mocks.enqueueServerEvent.mockReset();
   mocks.analyzeProduct.mockResolvedValue(generateMockAnalysis("linen shirt"));
   mocks.isSupabaseConfigured.mockReturnValue(true);
   mocks.isStripeConfigured.mockReturnValue(false);
@@ -393,6 +401,111 @@ describe("POST /api/analyze", () => {
       const response = await post({ query: "linen shirt" });
       expect(response.status).toBe(200);
       expect(mocks.analyzeProduct).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it("captures scan_completed with safe properties after a successful scan", async () => {
+    const response = await post({ query: "linen shirt", intent: "return_check" });
+    const body = await response.json();
+
+    expect(response.status).toBe(200);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "scan_completed",
+      "user-1",
+      expect.objectContaining({
+        plan: "free",
+        intent: "return_check",
+        verdict: body.verdict.recommendation,
+        is_guest: false,
+      })
+    );
+    const props = mocks.enqueueServerEvent.mock.calls[0]?.[2] as Record<string, unknown>;
+    expect(JSON.stringify(props)).not.toContain("linen shirt");
+    expect(JSON.stringify(props)).not.toContain("buyer@example.com");
+    expect(JSON.stringify(props)).not.toContain("203.0.113.10");
+  });
+
+  it("identifies guest scans with the hashed guest subject key", async () => {
+    currentUser = null;
+
+    const response = await post({ query: "linen shirt" });
+
+    expect(response.status).toBe(200);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "scan_completed",
+      guestSubjectKey("203.0.113.10"),
+      expect.objectContaining({
+        plan: "guest",
+        intent: "buy_check",
+        is_guest: true,
+      })
+    );
+    expect(mocks.enqueueServerEvent.mock.calls[0]?.[1]).not.toBe("203.0.113.10");
+  });
+
+  it("captures scan_limit_hit for guest, free, and fair-use blocks", async () => {
+    currentUser = null;
+    usage.set(`${guestSubjectKey("203.0.113.10")}|${monthKey()}`, 3);
+    const guest = await post({ query: "linen shirt" });
+    expect(guest.status).toBe(402);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "scan_limit_hit",
+      guestSubjectKey("203.0.113.10"),
+      { kind: "guest" }
+    );
+
+    mocks.enqueueServerEvent.mockClear();
+    currentUser = fakeUser();
+    usage.set(`user:user-1|${monthKey()}`, 8);
+    const free = await post({ query: "linen shirt" });
+    expect(free.status).toBe(402);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith("scan_limit_hit", "user-1", {
+      kind: "free",
+    });
+
+    mocks.enqueueServerEvent.mockClear();
+    currentUser = fakeUser("user-9", "plus");
+    usage.set(`plus:user-9|${monthKey()}`, 300);
+    const fairUse = await post({ query: "linen shirt" });
+    expect(fairUse.status).toBe(402);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith("scan_limit_hit", "user-9", {
+      kind: "fair_use",
+    });
+  });
+
+  it("captures scan_failed for provider errors and skips validation 400s", async () => {
+    mocks.analyzeProduct.mockRejectedValueOnce(
+      Object.assign(new Error("overloaded"), { status: 529, name: "APIError" })
+    );
+    const provider = await post({ query: "linen shirt" });
+    expect(provider.status).toBe(503);
+    expect(mocks.enqueueServerEvent).toHaveBeenCalledWith(
+      "scan_failed",
+      "user-1",
+      expect.objectContaining({
+        error_type: "provider_unavailable",
+        status: 503,
+      })
+    );
+    expect(JSON.stringify(mocks.enqueueServerEvent.mock.calls)).not.toContain("linen shirt");
+    expect(JSON.stringify(mocks.enqueueServerEvent.mock.calls)).not.toContain("overloaded");
+
+    mocks.enqueueServerEvent.mockClear();
+    const invalid = await post({ query: "" });
+    expect(invalid.status).toBe(400);
+    expect(mocks.enqueueServerEvent).not.toHaveBeenCalled();
+  });
+
+  it("still returns the scan when analytics throws", async () => {
+    mocks.enqueueServerEvent.mockImplementation(() => {
+      throw new Error("posthog down");
+    });
+
+    const response = await post({ query: "linen shirt" });
+
+    expect(response.status).toBe(200);
+    await expect(response.json()).resolves.toMatchObject({
+      identifiedProduct: expect.any(Object),
     });
   });
 });
