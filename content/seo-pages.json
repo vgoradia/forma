@@ -817,7 +817,7 @@
     "itemName": "Longchamp Le Pliage Original L Tote",
     "category": "Bags",
     "verdict": "Wait",
-    "reasoning": "The Longchamp Le Pliage Original L is lightweight, foldable, and durable, but at $185 for recycled polyamide canvas and leather trim, it is easy to overpay for a commuter tote. Structured nylon alternatives from Quince cover the same work and travel use case for $69.90 to $98.",
+    "reasoning": "The Longchamp Le Pliage Original L is lightweight, foldable, and durable, but at $185 for recycled polyamide canvas and leather trim, it is easy to overpay for a commuter tote. Nylon alternatives cover the same work and travel use case for $34.95 to $98.",
     "priceEstimate": {
       "low": 185,
       "high": 185,
@@ -834,15 +834,15 @@
     },
     "dupes": [
       {
-        "name": "Quince Revive Nylon Zip Top Tote",
-        "estimatedPrice": 69.9,
-        "why": "Recycled nylon shell with a full zip top and minimalist daily-tote silhouette at $69.90. Adds interior organization that the classic Le Pliage lacks.",
+        "name": "L.L.Bean Everyday Lightweight Tote",
+        "estimatedPrice": 34.95,
+        "why": "Lightweight nylon tote with a zip-top closure, interior zip pocket, and a packable shape at $34.95. The Large size is 15 inches high by 17 inches wide.",
         "sources": [
           {
-            "retailer": "Quince",
-            "url": "https://www.quince.com/women/women-s-recycled-nylon-zip-top-tote",
-            "checkedOn": "2026-12-20",
-            "price": 69.9
+            "retailer": "L.L.Bean",
+            "url": "https://www.llbean.com/llb/shop/78927?page=everyday-lightweight-tote",
+            "checkedOn": "2026-12-21",
+            "price": 34.95
           }
         ]
       },
@@ -871,7 +871,7 @@
       },
       {
         "question": "Is the Longchamp Le Pliage worth $185 if I carry a laptop daily?",
-        "answer": "The Le Pliage holds a laptop easily, but it has no internal padding or dividers. If you want built-in pockets without buying an organizer insert, a $69.90 to $98 nylon tote is often more practical."
+        "answer": "The Le Pliage holds a laptop easily, but it has no internal padding or dividers. If you want built-in pockets without buying an organizer insert, a $34.95 to $98 nylon tote is often more practical."
       }
     ],
     "reviewed": true
@@ -882,7 +882,7 @@
     "itemName": "Aritzia The Super Puff",
     "category": "Outerwear",
     "verdict": "Buy",
-    "reasoning": "The Aritzia Super Puff cliMATTE ($275 to $298) earns its reputation for serious winter warmth, wind resistance, and a flattering boxy fit that holds up across seasons. If you live in a cold climate and will wear it daily, it is worth buying; if you just want reliable 700-fill down for less, Quince and Uniqlo offer strong alternatives around $150 to $159.90.",
+    "reasoning": "The Aritzia Super Puff cliMATTE ($275 to $298) earns its reputation for serious winter warmth, wind resistance, and a flattering boxy fit that holds up across seasons. If you live in a cold climate and will wear it daily, it is worth buying; if you just want reliable down insulation for less, Quince's 700+ fill goose down puffer and Uniqlo's down long coat are strong alternatives around $150 to $159.90.",
     "priceEstimate": {
       "low": 275,
       "high": 298,
@@ -934,7 +934,7 @@
     "faqs": [
       {
         "question": "Is the Aritzia Super Puff actually warm enough for freezing winters?",
-        "answer": "Yes. Its goose down insulation, storm cuffs, and wind-resistant shell handle sub-freezing commutes well, especially if you layer a knit underneath."
+        "answer": "Yes. Its 800+ fill premium down insulation, storm cuffs, and wind-resistant shell handle sub-freezing commutes well, especially if you layer a knit underneath."
       },
       {
         "question": "Does the Aritzia Super Puff go on sale?",
