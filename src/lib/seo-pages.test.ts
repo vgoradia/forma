@@ -58,6 +58,15 @@ const STATIC_PATHS = [
   "/affiliate-disclosure",
 ];
 
+const BATCH_2_GUIDES = [
+  { type: "dupes", slug: "ugg-classic-ultra-mini-dupes" },
+  { type: "dupes", slug: "longchamp-le-pliage-tote-dupes" },
+  { type: "worth-it", slug: "aritzia-super-puff" },
+  { type: "dupes", slug: "aritzia-super-puff-dupes" },
+  { type: "worth-it", slug: "stanley-quencher-h2-0-flowstate-tumbler" },
+  { type: "dupes", slug: "stanley-quencher-dupes" },
+] as const;
+
 const FORBIDDEN_COPY = [
   /\b\d[\d,]*\s+reviews?\b/i,
   /\b\d[\d,]*\s+(users|shoppers|customers|people|downloads)\b/i,
@@ -560,9 +569,35 @@ describe("seo guide metadata and json-ld", () => {
     assert.match(file, /"reviewed": false/);
     assert.match(file, /"reviewed": true/);
     assert.match(exampleCopy, /example guide/i);
-    assert.equal(reviewed.length >= 8 && reviewed.length <= 10, true);
+    assert.equal(reviewed.length, 16);
     assert.equal(reviewed.some((entry) => entry.type === "worth-it"), true);
     assert.equal(reviewed.some((entry) => entry.type === "dupes"), true);
+    for (const guide of BATCH_2_GUIDES) {
+      const entry = getSeoPage(guide.type, guide.slug);
+      assert.ok(entry, guide.slug);
+      assert.equal(entry.reviewed, true, guide.slug);
+    }
+  });
+
+  it("renders the Batch 2 holiday and winter guides and lists them in the sitemap", async () => {
+    const urls = sitemap().map((entry) => entry.url);
+    for (const guide of BATCH_2_GUIDES) {
+      const entry = getSeoPage(guide.type, guide.slug);
+      assert.ok(entry, guide.slug);
+      assert.equal(entry.reviewed, true, guide.slug);
+      assert.equal(urls.includes(absoluteUrl(seoPagePath(entry))), true, guide.slug);
+      assert.deepEqual(jsonLdIssues(seoPageStructuredData(entry)), [], guide.slug);
+      const metadata =
+        guide.type === "worth-it"
+          ? await worthItMetadata({ params: Promise.resolve({ slug: guide.slug }) })
+          : await dupesMetadata({ params: Promise.resolve({ slug: guide.slug }) });
+      assert.deepEqual(metadata.robots, { index: true, follow: true }, guide.slug);
+      const page =
+        guide.type === "worth-it"
+          ? await WorthItGuidePage({ params: Promise.resolve({ slug: guide.slug }) })
+          : await DupesGuidePage({ params: Promise.resolve({ slug: guide.slug }) });
+      assert.ok(page, guide.slug);
+    }
   });
 
   it("requires a source for every price on a reviewed guide", () => {
