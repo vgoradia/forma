@@ -34,6 +34,9 @@ const PUBLIC_PRICING_FILES = [
   "src/components/site-footer.tsx",
   "src/app/pricing/page.tsx",
   "src/app/page.tsx",
+  "src/lib/pricing-examples.ts",
+  "src/components/pricing-example-verdicts.tsx",
+  "src/components/pricing-plan-comparison.tsx",
 ];
 
 describe("public pricing copy", () => {

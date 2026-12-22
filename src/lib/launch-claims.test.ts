@@ -36,6 +36,9 @@ const PUBLIC_COPY = [
   "src/lib/product-hunt.ts",
   "src/app/keep-or-return/page.tsx",
   "src/lib/keep-or-return.ts",
+  "src/lib/pricing-examples.ts",
+  "src/components/pricing-example-verdicts.tsx",
+  "src/components/pricing-plan-comparison.tsx",
 ];
 
 describe("launch claims", () => {

@@ -1,7 +1,14 @@
 import type { Metadata } from "next";
 import { getAppUrl } from "@/lib/app-url";
 import { CONTACT_EMAIL, OPERATOR_NAME } from "@/lib/legal";
-import { formaPlusOfferAmount, FREE_PLAN_NAME, PLUS_PLAN_NAME, PLUS_RENEWAL } from "@/lib/pricing-copy";
+import {
+  formaPlusOfferAmount,
+  FREE_PLAN_NAME,
+  PLUS_PLAN_NAME,
+  PLUS_RENEWAL,
+  pricingFaqs,
+  pricingMetaDescription,
+} from "@/lib/pricing-copy";
 
 export const HOME_TITLE = "Forma — Buy or skip before you checkout";
 
@@ -148,6 +155,38 @@ export function homepageStructuredData(plusPriceLabel: string) {
         operatingSystem: "Web",
         offers,
         publisher: { "@id": organizationId },
+      },
+    ],
+  };
+}
+
+/** Pricing page WebPage plus FAQPage, matching the Keep or Return graph shape. */
+export function pricingStructuredData(plusPriceLabel: string) {
+  const url = absoluteUrl("/pricing");
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebPage",
+        "@id": `${url}#page`,
+        name: "Pricing — Forma",
+        description: pricingMetaDescription(plusPriceLabel),
+        url,
+        inLanguage: "en",
+        isPartOf: { "@id": `${absoluteUrl("/")}#website` },
+      },
+      {
+        "@type": "FAQPage",
+        "@id": `${url}#faq`,
+        url,
+        mainEntity: pricingFaqs().map((faq) => ({
+          "@type": "Question",
+          name: faq.question,
+          acceptedAnswer: {
+            "@type": "Answer",
+            text: faq.answer,
+          },
+        })),
       },
     ],
   };
