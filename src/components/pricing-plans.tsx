@@ -25,17 +25,17 @@ function Check() {
   );
 }
 
-function UpgradeButton() {
+export function PricingUpgradeButton({ resumeCheckout = true }: { resumeCheckout?: boolean }) {
   const { isPlus, isAuthenticated, loading, pending, message, startCheckout } = useFormaPlusCheckout();
 
-  const resume = (
+  const resume = resumeCheckout ? (
     <PricingUpgradeResume
       loading={loading}
       isAuthenticated={isAuthenticated}
       isPlus={isPlus}
       startCheckout={startCheckout}
     />
-  );
+  ) : null;
 
   if (!loading && isPlus) {
     return (
@@ -118,7 +118,7 @@ export function PricingPlans({ titleAs = "h3" }: { titleAs?: "h2" | "h3" }) {
           ))}
         </ul>
         <div className="mt-auto pt-6">
-          <UpgradeButton />
+          <PricingUpgradeButton />
           <p className="mt-3 text-xs leading-relaxed text-forma-muted">{PLUS_RENEWAL}</p>
         </div>
       </article>
