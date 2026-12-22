@@ -45,6 +45,7 @@ vi.mock("@/lib/analytics-server", () => ({
   captureServerEvent: vi.fn(),
 }));
 
+import { ipRateLimitKey } from "@/lib/rate-limit";
 import { guestSubjectKey } from "@/lib/scan-usage-server";
 import { POST } from "./route";
 
@@ -167,8 +168,9 @@ describe("POST /api/analyze", () => {
     expect(usage.get(`user:user-1|${monthKey()}`)).toBe(1);
     expect(mocks.rpc).toHaveBeenCalledWith(
       "rate_limit_hit",
-      expect.objectContaining({ p_key: "analyze:ip:203.0.113.10", p_max: 6, p_window_seconds: 60 })
+      expect.objectContaining({ p_key: ipRateLimitKey("analyze", "203.0.113.10"), p_max: 6, p_window_seconds: 60 })
     );
+    expect(ipRateLimitKey("analyze", "203.0.113.10")).not.toContain("203.0.113.10");
     expect(mocks.rpc).toHaveBeenCalledWith(
       "rate_limit_hit",
       expect.objectContaining({ p_key: "analyze:user:user-1", p_max: 6 })
@@ -297,8 +299,11 @@ describe("POST /api/analyze", () => {
 
     expect(mocks.rpc).toHaveBeenCalledWith(
       "rate_limit_hit",
-      expect.objectContaining({ p_key: "analyze:ip:198.51.100.7" })
+      expect.objectContaining({ p_key: ipRateLimitKey("analyze", "198.51.100.7") })
     );
+    expect(
+      mocks.rpc.mock.calls.some((call) => String(call[1]?.p_key ?? "").includes("198.51.100.7"))
+    ).toBe(false);
   });
 
   it("fails closed in production when the admin client or consume_scan is unavailable", async () => {

@@ -7,7 +7,7 @@ import {
   normalizeSignupSource,
   normalizeUserAgent,
 } from "@/lib/email-signup";
-import { checkRateLimit, denyRateLimit, getClientIp } from "@/lib/rate-limit";
+import { checkRateLimit, denyRateLimit, getClientIp, ipRateLimitKey } from "@/lib/rate-limit";
 import { getSupabaseAdmin } from "@/lib/supabase/admin";
 
 const MAX_BODY_CHARS = 4_000;
@@ -24,7 +24,7 @@ function emailRateKey(email: string): string {
 export async function POST(request: Request) {
   try {
     const ipLimit = await checkRateLimit(
-      `email-signup:ip:${getClientIp(request)}`,
+      ipRateLimitKey("email-signup", getClientIp(request)),
       SIGNUPS_PER_IP_PER_MINUTE,
       60
     );
