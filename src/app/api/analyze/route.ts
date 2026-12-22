@@ -3,7 +3,13 @@ import type { User } from "@supabase/supabase-js";
 import { enqueueServerEvent } from "@/lib/analytics-server";
 import { analyzeProduct } from "@/lib/ai";
 import { sanitizeProductAnalysis } from "@/lib/scan-validation";
-import { ANALYZE_REQUESTS_PER_MINUTE, checkRateLimit, denyRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  ANALYZE_REQUESTS_PER_MINUTE,
+  checkRateLimit,
+  denyRateLimit,
+  getClientIp,
+  ipRateLimitKey,
+} from "@/lib/rate-limit";
 import { SCANS_UNAVAILABLE_MESSAGE } from "@/lib/scan-quota";
 import { toPublicScanError, validationErrorBody } from "@/lib/scan-errors";
 import { guestSubjectKey, releaseScan, reserveScan } from "@/lib/scan-usage-server";
@@ -185,7 +191,7 @@ export async function POST(request: NextRequest) {
 
 async function postAnalyze(request: NextRequest) {
   const ip = getClientIp(request);
-  const ipLimit = await checkRateLimit(`analyze:ip:${ip}`, ANALYZE_REQUESTS_PER_MINUTE);
+  const ipLimit = await checkRateLimit(ipRateLimitKey("analyze", ip), ANALYZE_REQUESTS_PER_MINUTE);
   if (!ipLimit.ok) {
     return denyRateLimit(
       ipLimit,

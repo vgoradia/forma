@@ -12,7 +12,7 @@ export const metadata: Metadata = pageMetadata({
 
 export default function PrivacyPage() {
   return (
-    <LegalPage title="Privacy Policy" updated="Last updated: November 2026">
+    <LegalPage title="Privacy Policy" updated="Last updated: December 2026">
       <LegalSection title="Summary">
         <p>
           {OPERATOR_NAME} operates Forma at shopwithforma.com (&quot;we&quot;, &quot;us&quot;). We collect what we need
@@ -101,6 +101,8 @@ export default function PrivacyPage() {
           account stay in our database until you delete the scan history or ask us to delete the account. Shared
           verdict links stay public until we remove them. Stripe keeps payment records as needed for billing, taxes,
           and disputes. Analytics and error logs, when those tools are enabled, follow that provider&apos;s retention.
+          Rate-limit counters used to prevent abuse store a SHA-256 hash of the client IP rather than the raw address.
+          Stale counters are pruned after 7 days.
         </p>
       </LegalSection>
 

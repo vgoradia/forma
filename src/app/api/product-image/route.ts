@@ -1,12 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { checkRateLimit, denyRateLimit, getClientIp, MAX_IMAGE_LOOKUP_REQUESTS } from "@/lib/rate-limit";
+import {
+  checkRateLimit,
+  denyRateLimit,
+  getClientIp,
+  ipRateLimitKey,
+  MAX_IMAGE_LOOKUP_REQUESTS,
+} from "@/lib/rate-limit";
 import { resolveProductImageUrl, resolveQueryImageUrl } from "@/lib/resolve-image";
 import { messageForScanError, toPublicScanError, validationErrorBody } from "@/lib/scan-errors";
 import { validateTextQuery } from "@/lib/security";
 
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
-  const limit = await checkRateLimit(`product-image:${ip}`, MAX_IMAGE_LOOKUP_REQUESTS);
+  const limit = await checkRateLimit(ipRateLimitKey("product-image", ip), MAX_IMAGE_LOOKUP_REQUESTS);
 
   if (!limit.ok) {
     return denyRateLimit(
