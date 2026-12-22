@@ -10,6 +10,7 @@ vi.mock("@/lib/supabase/admin", () => ({
   getSupabaseAdmin: mocks.getSupabaseAdmin,
 }));
 
+import { ipRateLimitKey } from "@/lib/rate-limit";
 import { POST } from "./route";
 
 function request(body: unknown, headers?: HeadersInit) {
@@ -63,10 +64,15 @@ describe("POST /api/email-signup", () => {
     await expect(response.json()).resolves.toEqual({ ok: true });
     expect(mocks.rpc).toHaveBeenCalledWith(
       "rate_limit_hit",
-      expect.objectContaining({ p_key: "email-signup:ip:203.0.113.10", p_max: 8, p_window_seconds: 60 })
+      expect.objectContaining({
+        p_key: ipRateLimitKey("email-signup", "203.0.113.10"),
+        p_max: 8,
+        p_window_seconds: 60,
+      })
     );
     const emailCall = mocks.rpc.mock.calls.find((call) => String(call[1]?.p_key).startsWith("email-signup:email:"));
     expect(emailCall?.[1].p_key).not.toContain("person@example.com");
+    expect(mocks.rpc.mock.calls.some((call) => String(call[1]?.p_key ?? "").includes("203.0.113.10"))).toBe(false);
     expect(mocks.insert).toHaveBeenCalledWith({
       email: "person@example.com",
       source: "landing",

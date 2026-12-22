@@ -17,12 +17,16 @@ vi.mock("@/lib/safe-public-fetch", () => ({
   ResponseTooLargeError: class ResponseTooLargeError extends Error {},
 }));
 
-vi.mock("@/lib/rate-limit", () => ({
-  checkRateLimit: mocks.checkRateLimit,
-  getClientIp: () => "203.0.113.10",
-  MAX_IMAGE_LOOKUP_REQUESTS: 120,
-}));
+vi.mock("@/lib/rate-limit", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/lib/rate-limit")>();
+  return {
+    ...actual,
+    checkRateLimit: mocks.checkRateLimit,
+    getClientIp: () => "203.0.113.10",
+  };
+});
 
+import { ipRateLimitKey } from "@/lib/rate-limit";
 import { GET } from "./route";
 
 const jpeg = Uint8Array.from([0xff, 0xd8, 0xff, 0xd9]);
@@ -46,6 +50,8 @@ describe("image proxy", () => {
     const response = await GET(imageRequest("https://images.example.com/poncho.jpg"));
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toContain("image/jpeg");
+    expect(mocks.checkRateLimit).toHaveBeenCalledWith(ipRateLimitKey("image-proxy", "203.0.113.10"), 120);
+    expect(ipRateLimitKey("image-proxy", "203.0.113.10")).not.toContain("203.0.113.10");
     expect(mocks.fetchPublicHttp).toHaveBeenCalledTimes(2);
     const firstHeaders = mocks.fetchPublicHttp.mock.calls[0]?.[1].headers as Record<string, string>;
     const secondHeaders = mocks.fetchPublicHttp.mock.calls[1]?.[1].headers as Record<string, string>;

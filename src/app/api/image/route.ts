@@ -5,7 +5,7 @@ import {
   IMAGE_PLACEHOLDER_SVG,
   imageFetchHeaders,
 } from "@/lib/image-proxy";
-import { checkRateLimit, getClientIp, MAX_IMAGE_LOOKUP_REQUESTS } from "@/lib/rate-limit";
+import { checkRateLimit, getClientIp, ipRateLimitKey, MAX_IMAGE_LOOKUP_REQUESTS } from "@/lib/rate-limit";
 import { fetchPublicHttp, ResponseTooLargeError, UnsafeUrlError } from "@/lib/safe-public-fetch";
 import { isAllowedProxyImageUrl } from "@/lib/security";
 
@@ -78,7 +78,7 @@ async function fetchImageBytes(target: string): Promise<{ bytes: Uint8Array; con
 export async function GET(request: NextRequest) {
   const started = performance.now();
   const ip = getClientIp(request);
-  const limit = await checkRateLimit(`image-proxy:${ip}`, MAX_IMAGE_LOOKUP_REQUESTS);
+  const limit = await checkRateLimit(ipRateLimitKey("image-proxy", ip), MAX_IMAGE_LOOKUP_REQUESTS);
 
   if (!limit.ok) {
     logProxy(started, false, "", "retryAfter" in limit ? 429 : 503);
