@@ -9,13 +9,13 @@ export function PricingPlanComparison() {
   const rows = planComparisonRows();
 
   return (
-    <section className="mt-12" aria-labelledby="pricing-comparison-heading">
-      <h2 id="pricing-comparison-heading" className="text-xl font-semibold text-gray-900">
+    <section className="mt-8" aria-labelledby="pricing-comparison-heading">
+      <h2 id="pricing-comparison-heading" className="text-lg font-semibold text-gray-900 sm:text-xl">
         {PLAN_COMPARISON_HEADING}
       </h2>
-      <p className="mt-2 max-w-2xl text-sm leading-relaxed text-forma-muted">{PLAN_COMPARISON_INTRO}</p>
+      <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-forma-muted">{PLAN_COMPARISON_INTRO}</p>
 
-      <div className="mt-5 overflow-hidden rounded-2xl border border-forma-border bg-white">
+      <div className="mt-3 overflow-hidden rounded-2xl border border-forma-border bg-white">
         <table className="hidden w-full table-fixed border-collapse text-left md:table">
           <caption className="sr-only">Guest, free account, and Forma Plus comparison</caption>
           <thead>
@@ -50,13 +50,13 @@ export function PricingPlanComparison() {
 
         <ul className="divide-y divide-forma-border md:hidden">
           {rows.map((row) => (
-            <li key={row.feature} className="min-w-0 p-4">
+            <li key={row.feature} className="min-w-0 px-3 py-3">
               <p className="text-sm font-semibold text-gray-900">{row.feature}</p>
-              <dl className="mt-3 space-y-2">
+              <dl className="mt-2 grid grid-cols-3 gap-2">
                 {PLAN_COMPARISON_COLUMNS.map((column) => (
                   <div key={column.id} className="min-w-0">
-                    <dt className="text-xs font-semibold uppercase tracking-wide text-forma-muted">{column.label}</dt>
-                    <dd className="mt-0.5 text-sm leading-relaxed text-gray-700">{row[column.id]}</dd>
+                    <dt className="text-[10px] font-semibold uppercase tracking-wide text-forma-muted">{column.label}</dt>
+                    <dd className="mt-0.5 text-xs leading-snug text-gray-700">{row[column.id]}</dd>
                   </div>
                 ))}
               </dl>

@@ -16,7 +16,7 @@ import {
 import { PRICING_EXAMPLE_REFS, pricingExampleHeadline, pricingExampleVerdicts } from "@/lib/pricing-examples";
 import { GUEST_SCANS_PER_MONTH } from "@/lib/scan-quota";
 import { absoluteUrl, pricingStructuredData } from "@/lib/seo";
-import { SEO_PRICE_NOTE, getSeoPage, seoPages, serializeJsonLd } from "@/lib/seo-pages";
+import { getSeoPage, seoPages, serializeJsonLd } from "@/lib/seo-pages";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 
 const root = process.cwd();
@@ -86,7 +86,10 @@ describe("pricing page conversion copy", () => {
         "Can I cancel Forma Plus anytime?",
       ]
     );
-    assert.equal(faqs.find((faq) => faq.question === "Are prices exact?")?.answer.includes(SEO_PRICE_NOTE), true);
+    assert.equal(
+      faqs.find((faq) => faq.question === "Are prices exact?")?.answer,
+      "No. Forma prices are estimates, not live retailer prices. Confirm the price on the store's site before you buy."
+    );
 
     const data = pricingStructuredData(getFormaPlusPriceLabel());
     const serialized = serializeJsonLd(data);
@@ -141,6 +144,20 @@ describe("pricing page conversion copy", () => {
       PRICING_EXAMPLE_REFS.map((ref) => ref.slug),
       ["aritzia-super-puff", "lululemon-align-pant-dupes", "stanley-quencher-dupes"]
     );
+    assert.deepEqual(
+      examples.map((example) => example.headline),
+      [
+        "The Aritzia Super Puff cliMATTE ($275 to $298) earns its reputation for serious winter warmth, wind resistance, and a flattering boxy fit that holds up across seasons.",
+        "Wait before you pay $98 for the Align High-Rise Pant.",
+        "You do not need to spend $45 on the Stanley Quencher H2.0 just for a 40 oz insulated cupholder tumbler.",
+      ]
+    );
+    assert.equal(
+      pricingExampleHeadline(
+        "You do not need to spend $45 on the Stanley Quencher H2.0 just for a 40 oz insulated cupholder tumbler. Simple Modern delivers the same form factor for $24.99."
+      ),
+      "You do not need to spend $45 on the Stanley Quencher H2.0 just for a 40 oz insulated cupholder tumbler."
+    );
 
     for (const example of examples) {
       const entry = getSeoPage(example.type, example.slug);
@@ -149,11 +166,10 @@ describe("pricing page conversion copy", () => {
       assert.equal(example.reviewed, true);
       assert.equal(entry.verdict, example.verdict);
       assert.equal(example.itemName, entry.itemName);
-      assert.equal(example.headline, pricingExampleHeadline(entry.reasoning));
       assert.equal(example.href, `/${entry.type}/${entry.slug}`);
       assert.match(example.priceNote, /Estimated price/);
-      assert.match(example.priceNote, /Estimate, not a live retailer price/);
-      assert.equal(example.headline.length > 0, true);
+      assert.match(example.priceNote, /checked/);
+      assert.equal(example.headline.includes("H2.") && !example.headline.includes("H2.0"), false);
       assert.equal(seoPages.some((page) => page.slug === example.slug && page.reviewed), true);
     }
 
@@ -203,7 +219,16 @@ describe("pricing page conversion copy", () => {
     assert.match(page, /PricingPlanComparison/);
     assert.match(page, /RETURNS_SEASON_CTA/);
     assert.match(page, /getFormaPlusPriceLabel/);
+    assert.match(page, /PricingUpgradeButton/);
+    assert.match(page, /resumeCheckout=\{false\}/);
     assert.equal(page.includes("$9.99"), false);
+    assert.equal(page.includes("Cancel anytime"), false);
+    assert.equal(page.includes("Stripe handles checkout"), false);
+    assert.match(source("src/components/pricing-plans.tsx"), /PLUS_RENEWAL/);
+    assert.match(
+      pricingFaqs().find((faq) => faq.question === "Can I cancel Forma Plus anytime?")?.answer ?? "",
+      /cancel anytime/i
+    );
 
     const comparison = source("src/components/pricing-plan-comparison.tsx");
     assert.match(comparison, /md:hidden/);

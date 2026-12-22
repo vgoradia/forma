@@ -39,11 +39,7 @@ export function pricingMetaDescription(plusPrice: string): string {
   return `${freePlanLead()} Forma Plus (${plusPrice}) is unlimited scans with generous fair-use. Cancel anytime.`;
 }
 
-export const PRICING_NOTES = [
-  "A free scan does not ask for a credit card.",
-  "Forma Plus renews monthly until you cancel. You can cancel anytime in Profile.",
-  "Stripe handles checkout. Forma does not store your card number.",
-] as const;
+export const PRICING_NOTES = ["A free scan does not ask for a credit card."] as const;
 
 /** Numeric amount for structured data. Display copy keeps the full price label. */
 export function formaPlusOfferAmount(label: string): string | null {
@@ -54,7 +50,7 @@ export function formaPlusOfferAmount(label: string): string | null {
 export const PRICING_EXAMPLES_HEADING = "See what Forma catches";
 
 export const PRICING_EXAMPLES_INTRO =
-  "Three reviewed Forma guides: a Buy, a Wait, and a Skip. Prices on those cards are estimates.";
+  "Three reviewed Forma guides: a Buy, a Wait, and a Skip. Prices are estimates, not live retailer prices.";
 
 export const PLAN_COMPARISON_HEADING = "Guest, free account, or Forma Plus";
 
@@ -104,8 +100,6 @@ export function planComparisonRows() {
 
 export const RETURNS_SEASON_EYEBROW = "Holiday returns";
 
-export const RETURNS_SEASON_TITLE = "Already bought it?";
-
 export const RETURNS_SEASON_BODY =
   "Scan a gift or a recent buy for a Keep, Return, or Exchange call, with estimated prices and dupes.";
 
@@ -129,7 +123,7 @@ export function pricingFaqs() {
     {
       question: "Are prices exact?",
       answer:
-        "No. Forma labels prices as estimates. Estimate, not a live retailer price. Confirm it on the store site before you buy.",
+        "No. Forma prices are estimates, not live retailer prices. Confirm the price on the store's site before you buy.",
     },
     {
       question: "What is Keep or Return mode?",

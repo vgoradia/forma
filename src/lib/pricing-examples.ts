@@ -1,5 +1,4 @@
 import {
-  SEO_PRICE_NOTE,
   getSeoPage,
   priceEstimateSentence,
   seoPagePath,
@@ -34,7 +33,12 @@ export type PricingExampleVerdict = {
 };
 
 function sentences(text: string): string[] {
-  return (text.match(/[^.!?]+[.!?]+/g) ?? [text]).map((part) => part.trim()).filter(Boolean);
+  const parts = text.match(/.*?[.!?]+(?=\s|$)/g) ?? [];
+  const consumed = parts.join("");
+  const rest = text.slice(consumed.length).trim();
+  const sentences = parts.map((part) => part.trim()).filter(Boolean);
+  if (rest) sentences.push(rest);
+  return sentences.length > 0 ? sentences : [text.trim()].filter(Boolean);
 }
 
 /** First useful sentence from a reviewed guide, without inventing a new claim. */
@@ -73,7 +77,7 @@ export function pricingExampleVerdicts(
       verdict: entry.verdict,
       itemName: entry.itemName,
       headline: pricingExampleHeadline(entry.reasoning),
-      priceNote: `${priceEstimateSentence(entry)} ${SEO_PRICE_NOTE}`,
+      priceNote: priceEstimateSentence(entry),
       href: seoPagePath(entry),
       reviewed: true,
     };
