@@ -37,7 +37,17 @@ describe("guide open graph cards", () => {
     assert.equal(guideOgAlt(dupes), `${dupes.itemName} dupes — Forma`);
     assert.equal(guideOgDupeLabel(1), "1 dupe");
     assert.equal(guideOgDupeLabel(dupes.dupes.length).endsWith("dupes"), dupes.dupes.length !== 1);
-    assert.match(guideOgPriceRange(worthIt), /^\$/);
+    assert.match(guideOgPriceRange(worthIt), /^Est\. \$/);
+    assert.match(guideOgPriceRange(dupes), /^Est\. \$/);
+    assert.equal(guideOgPriceRange(worthIt).startsWith("Est. "), true);
+    if (worthIt.priceEstimate.low === worthIt.priceEstimate.high) {
+      assert.equal(guideOgPriceRange(worthIt), `Est. $${worthIt.priceEstimate.low.toFixed(2)}`);
+    } else {
+      assert.equal(
+        guideOgPriceRange(worthIt),
+        `Est. $${worthIt.priceEstimate.low.toFixed(2)}–$${worthIt.priceEstimate.high.toFixed(2)}`
+      );
+    }
 
     const worthItRoute = source("src/app/worth-it/[slug]/opengraph-image.tsx");
     const dupesRoute = source("src/app/dupes/[slug]/opengraph-image.tsx");

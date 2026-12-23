@@ -44,8 +44,8 @@ function clip(text: string, max: number): string {
 
 export function guideOgPriceRange(entry: Pick<SeoPageEntry, "priceEstimate">): string {
   const { low, high } = entry.priceEstimate;
-  if (low === high) return formatPrice(low);
-  return `${formatPrice(low)}–${formatPrice(high)}`;
+  if (low === high) return `Est. ${formatPrice(low)}`;
+  return `Est. ${formatPrice(low)}–${formatPrice(high)}`;
 }
 
 export function guideOgDupeLabel(count: number): string {
