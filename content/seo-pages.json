@@ -1173,5 +1173,483 @@
       }
     ],
     "reviewed": true
+  },
+  {
+    "slug": "patagonia-better-sweater-fleece-jacket",
+    "type": "worth-it",
+    "itemName": "Patagonia Better Sweater Fleece Jacket",
+    "category": "Outerwear",
+    "verdict": "Wait",
+    "reasoning": "Wait. evo lists the men's Patagonia Better Sweater Jacket at $169, with Black in stock from S through XXXL. The page lists 10-oz 100% recycled polyester knit fleece, a full zip with a stand-up collar, raglan sleeves, two zippered handwarmer pockets, and a zippered left-chest pocket. Buy it if you want this sweater-knit fleece and will wear it often. Skip $169 if you only need a warm zip fleece.",
+    "priceEstimate": {
+      "low": 169,
+      "high": 169,
+      "currency": "USD",
+      "checkedOn": "2026-12-23",
+      "sources": [
+        {
+          "retailer": "evo",
+          "url": "https://www.evo.com/products/156183-patagonia-better-sweaterr-jacket-men-s",
+          "checkedOn": "2026-12-23",
+          "price": 169
+        },
+        {
+          "retailer": "Backcountry",
+          "url": "https://www.backcountry.com/patagonia-better-sweater-fleece-jacket-mens",
+          "checkedOn": "2026-12-23",
+          "price": 169
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Quince Men's Sweater-Knit Fleece Full-Zip Jacket",
+        "estimatedPrice": 52,
+        "why": "Quince lists this men's sweater-knit fleece at $52. The page says it is made of 100% recycled polyester fleece with a smooth knit exterior, a brushed interior, a zip chest pocket, and zip hand pockets. It is a different jacket from the Patagonia Better Sweater.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/men/sweater-knit-fleece-full-zip-jacket-1",
+            "checkedOn": "2026-12-23",
+            "price": 52
+          }
+        ]
+      },
+      {
+        "name": "Uniqlo Fleece Full-Zip Jacket",
+        "estimatedPrice": 29.9,
+        "why": "Uniqlo lists the unisex Fleece Full-Zip Jacket at $29.90. The page describes 100% polyester fleece, a stand-up collar, and raglan sleeves. Dark gray uses 55% recycled polyester fiber; other listed colors use 100% recycled polyester fiber. It is not a sweater-knit Better Sweater.",
+        "sources": [
+          {
+            "retailer": "Uniqlo",
+            "url": "https://www.uniqlo.com/us/en/products/E450195-000/00",
+            "checkedOn": "2026-12-23",
+            "price": 29.9
+          }
+        ]
+      },
+      {
+        "name": "Men's L.L.Bean Sweater Fleece Full-Zip Jacket",
+        "estimatedPrice": 110,
+        "why": "L.L.Bean lists the men's Sweater Fleece Full-Zip Jacket at $110. The page lists 100% premium polyester fleece, a sweater-knit exterior, a brushed interior, two zippered hand pockets, one zippered chest pocket, and a droptail hem. That is a different cloth and cut from the Patagonia jacket.",
+        "sources": [
+          {
+            "retailer": "L.L.Bean",
+            "url": "https://www.llbean.com/llb/shop/120785",
+            "checkedOn": "2026-12-23",
+            "price": 110
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Patagonia Better Sweater Fleece Jacket worth it?",
+        "answer": "At the $169 evo listed for the men's jacket, wait unless you want this sweater-knit fleece and will wear it often. If you only need a warm zip fleece, Quince lists a sweater-knit fleece at $52 and Uniqlo lists a Fleece Full-Zip Jacket at $29.90."
+      },
+      {
+        "question": "What does the Better Sweater page list for fabric and pockets?",
+        "answer": "The evo product page lists 10-oz 100% recycled polyester knit fleece, a full-zip jacket with a zip-through stand-up collar, raglan sleeves, two zippered handwarmer pockets, and a zippered left-chest pocket. It also says the jacket is made in a Fair Trade Certified factory."
+      },
+      {
+        "question": "Who should skip the Better Sweater?",
+        "answer": "Skip the $169 jacket if you will wear a fleece only now and then, or if a sweater-knit face is not the point. L.L.Bean lists a men's Sweater Fleece Full-Zip Jacket at $110 in 100% premium polyester fleece, which is a different jacket."
+      },
+      {
+        "question": "Is $169 the price I will pay today?",
+        "answer": "Not necessarily. $169 is the price on the evo and Backcountry pages checked for this guide, for the men's Better Sweater Jacket. Another retailer or color can change. Confirm the price in your cart. This figure is an estimate from that check, not a live feed."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "patagonia-better-sweater-dupes",
+    "type": "dupes",
+    "itemName": "Patagonia Better Sweater Fleece Jacket",
+    "category": "Outerwear",
+    "verdict": "Skip",
+    "reasoning": "Skip paying $169 for the men's Patagonia Better Sweater if you only want a warm zip fleece. evo lists that jacket at $169 in 10-oz recycled polyester knit fleece. Quince lists a sweater-knit fleece at $52, Uniqlo lists a Fleece Full-Zip Jacket at $29.90, and L.L.Bean lists a sweater fleece at $110. Those are different jackets. Buy the Patagonia only if you want that one.",
+    "priceEstimate": {
+      "low": 169,
+      "high": 169,
+      "currency": "USD",
+      "checkedOn": "2026-12-23",
+      "sources": [
+        {
+          "retailer": "evo",
+          "url": "https://www.evo.com/products/156183-patagonia-better-sweaterr-jacket-men-s",
+          "checkedOn": "2026-12-23",
+          "price": 169
+        },
+        {
+          "retailer": "Backcountry",
+          "url": "https://www.backcountry.com/patagonia-better-sweater-fleece-jacket-mens",
+          "checkedOn": "2026-12-23",
+          "price": 169
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Quince Men's Sweater-Knit Fleece Full-Zip Jacket",
+        "estimatedPrice": 52,
+        "why": "Quince lists this men's sweater-knit fleece at $52. The page says it is made of 100% recycled polyester fleece with a smooth knit exterior, a brushed interior, a zip chest pocket, and zip hand pockets. It is a different jacket from the Patagonia Better Sweater.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/men/sweater-knit-fleece-full-zip-jacket-1",
+            "checkedOn": "2026-12-23",
+            "price": 52
+          }
+        ]
+      },
+      {
+        "name": "Uniqlo Fleece Full-Zip Jacket",
+        "estimatedPrice": 29.9,
+        "why": "Uniqlo lists the unisex Fleece Full-Zip Jacket at $29.90. The page describes 100% polyester fleece, a stand-up collar, and raglan sleeves. Dark gray uses 55% recycled polyester fiber; other listed colors use 100% recycled polyester fiber. It is not a sweater-knit Better Sweater.",
+        "sources": [
+          {
+            "retailer": "Uniqlo",
+            "url": "https://www.uniqlo.com/us/en/products/E450195-000/00",
+            "checkedOn": "2026-12-23",
+            "price": 29.9
+          }
+        ]
+      },
+      {
+        "name": "Men's L.L.Bean Sweater Fleece Full-Zip Jacket",
+        "estimatedPrice": 110,
+        "why": "L.L.Bean lists the men's Sweater Fleece Full-Zip Jacket at $110. The page lists 100% premium polyester fleece, a sweater-knit exterior, a brushed interior, two zippered hand pockets, one zippered chest pocket, and a droptail hem. That is a different cloth and cut from the Patagonia jacket.",
+        "sources": [
+          {
+            "retailer": "L.L.Bean",
+            "url": "https://www.llbean.com/llb/shop/120785",
+            "checkedOn": "2026-12-23",
+            "price": 110
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Better Sweater alternative?",
+        "answer": "Quince lists the men's Sweater-Knit Fleece Full-Zip Jacket at $52. Uniqlo lists the Fleece Full-Zip Jacket at $29.90. Neither page describes the Patagonia Better Sweater. Compare fabric, pockets, and fit on the product pages before you buy."
+      },
+      {
+        "question": "How is the Quince sweater-knit fleece different?",
+        "answer": "Quince lists $52 and describes 100% recycled polyester fleece with a knit exterior, a brushed interior, a zip chest pocket, and zip hand pockets. evo lists the Patagonia jacket at $169 in 10-oz recycled polyester knit fleece. The lower price is not a claim that the jackets wear the same way."
+      },
+      {
+        "question": "Is the Uniqlo fleece the same cloth?",
+        "answer": "No. Uniqlo lists 100% polyester fleece, a stand-up collar, and raglan sleeves at $29.90. The page says dark gray uses 55% recycled polyester fiber and other listed colors use 100% recycled polyester fiber. It does not describe a sweater-knit Better Sweater face."
+      },
+      {
+        "question": "Should I still buy the Patagonia jacket?",
+        "answer": "Buy it if you want the Better Sweater in particular and $169 is the price in your cart. Skip it if a warm zip fleece is enough. L.L.Bean lists a sweater fleece at $110. These figures are estimates from the check date, not live prices."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "nike-dunk-low",
+    "type": "worth-it",
+    "itemName": "Nike Dunk Low",
+    "category": "Shoes",
+    "verdict": "Buy",
+    "reasoning": "Buy the Nike Dunk Low Retro, style DD1391-102, if you will wear a white low sneaker often and the pair in your cart is $120. Nike lists White/White/University Blue at $120, with the current price equal to the initial price. The product description says the upper uses premium leather. Skip another Dunk if that color costs more and you only want the shape.",
+    "priceEstimate": {
+      "low": 120,
+      "high": 120,
+      "currency": "USD",
+      "checkedOn": "2026-12-23",
+      "sources": [
+        {
+          "retailer": "Nike",
+          "url": "https://www.nike.com/t/dunk-low-retro-mens-shoes-RrfSUR27/DD1391-102",
+          "checkedOn": "2026-12-23",
+          "price": 120
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "PUMA Palermo Leather men's sneaker",
+        "estimatedPrice": 85,
+        "why": "PUMA lists the men's Palermo Leather in PUMA White-Vapor Gray-Gum at $85 and says the item is excluded from discounts. The page names a suede Formstrip and synthetic leather on the tongue, eyestay, and quarter panel underlay. Nike lists premium leather on the Dunk Low Retro.",
+        "sources": [
+          {
+            "retailer": "PUMA",
+            "url": "https://us.puma.com/us/en/pd/palermo-leather-mens-sneakers/396464",
+            "checkedOn": "2026-12-23",
+            "price": 85
+          }
+        ]
+      },
+      {
+        "name": "adidas Originals Forum Low, men's",
+        "estimatedPrice": 99.95,
+        "why": "Zappos lists the men's adidas Originals Forum Low in Footwear White/Footwear White/Team Royal Blue at $99.95. The page describes a coated leather upper, a leather and synthetic upper, an adjustable strap, and a synthetic outsole. It is a different shoe from the Dunk Low Retro.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-adidas-originals-forum-low-footwear-white-footwear-white-team-royal-blue/product/9457631/color/841567",
+            "checkedOn": "2026-12-23",
+            "price": 99.95
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Nike Dunk Low worth $120?",
+        "answer": "Yes, if you will wear the White/White/University Blue Dunk Low Retro often and style DD1391-102 is $120 in your cart. Nike lists that as both the current price and the initial price. A different Dunk color can be a different price, so check the style number."
+      },
+      {
+        "question": "What does Nike say the Dunk Low Retro upper is?",
+        "answer": "The product description for DD1391-102 says this basketball icon channels '80s vibes with premium leather in the upper. The benefits also list premium leather in the upper, a foam midsole, a padded low-cut collar, and a rubber outsole with a hoops pivot circle."
+      },
+      {
+        "question": "Who should skip the Dunk Low?",
+        "answer": "Skip it if you will not wear a white sneaker, or if the color you want costs more than $120 and you only like the shape. The PUMA Palermo Leather is listed at $85, and Zappos lists an adidas Forum Low at $99.95. Both pages describe different uppers."
+      },
+      {
+        "question": "Is every Dunk Low the same price?",
+        "answer": "No. This guide's $120 estimate is for Dunk Low Retro style DD1391-102, the White/White/University Blue shoe on the Nike page checked for this guide. Other Dunk styles can be listed higher. Confirm the style number and the price before you buy."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "nike-dunk-low-dupes",
+    "type": "dupes",
+    "itemName": "Nike Dunk Low sneaker",
+    "category": "Shoes",
+    "verdict": "Wait",
+    "reasoning": "Wait, and buy the Dunk only if you want that shoe. Nike lists Dunk Low Retro DD1391-102 in White/White/University Blue at $120, with premium leather in the upper. The PUMA Palermo Leather below is $85. The adidas Forum Low on Zappos is $99.95. The gaps are small, and the uppers are not the same. Choose the Dunk for the leather Nike describes.",
+    "priceEstimate": {
+      "low": 120,
+      "high": 120,
+      "currency": "USD",
+      "checkedOn": "2026-12-23",
+      "sources": [
+        {
+          "retailer": "Nike",
+          "url": "https://www.nike.com/t/dunk-low-retro-mens-shoes-RrfSUR27/DD1391-102",
+          "checkedOn": "2026-12-23",
+          "price": 120
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "PUMA Palermo Leather men's sneaker",
+        "estimatedPrice": 85,
+        "why": "PUMA lists the men's Palermo Leather in PUMA White-Vapor Gray-Gum at $85 and says the item is excluded from discounts. The page names a suede Formstrip and synthetic leather on the tongue, eyestay, and quarter panel underlay. Nike lists premium leather on the Dunk Low Retro.",
+        "sources": [
+          {
+            "retailer": "PUMA",
+            "url": "https://us.puma.com/us/en/pd/palermo-leather-mens-sneakers/396464",
+            "checkedOn": "2026-12-23",
+            "price": 85
+          }
+        ]
+      },
+      {
+        "name": "adidas Originals Forum Low, men's",
+        "estimatedPrice": 99.95,
+        "why": "Zappos lists the men's adidas Originals Forum Low in Footwear White/Footwear White/Team Royal Blue at $99.95. The page describes a coated leather upper, a leather and synthetic upper, an adjustable strap, and a synthetic outsole. It is a different shoe from the Dunk Low Retro.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-adidas-originals-forum-low-footwear-white-footwear-white-team-royal-blue/product/9457631/color/841567",
+            "checkedOn": "2026-12-23",
+            "price": 99.95
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a real alternative to the Dunk Low?",
+        "answer": "The men's PUMA Palermo Leather in PUMA White-Vapor Gray-Gum, listed at $85, and the men's adidas Originals Forum Low on Zappos, listed at $99.95. Both are current shoes, not copies of the Dunk. Nike lists Dunk Low Retro DD1391-102 at $120."
+      },
+      {
+        "question": "How is the PUMA Palermo different from the Dunk?",
+        "answer": "PUMA's page names a suede Formstrip and synthetic leather on the tongue, eyestay, and quarter panel underlay, plus a T-toe. Nike's description for DD1391-102 names premium leather in the upper. The Palermo is $85 and the Dunk is $120. That gap is not a reason to treat them as the same shoe."
+      },
+      {
+        "question": "Is the Forum Low much cheaper than the Dunk?",
+        "answer": "Not by much. Zappos lists the Forum Low at $99.95, and Nike lists the Dunk Low Retro at $120. The Zappos page describes a coated leather upper and an adjustable strap. Buy the Dunk if you want the shoe Nike describes."
+      },
+      {
+        "question": "Are these sneaker prices current?",
+        "answer": "They are estimates from the Nike, PUMA, and Zappos pages checked on the date next to each price. PUMA says that Palermo color is excluded from discounts. Another Dunk style can have another price. Confirm the product page before you buy."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "lululemon-everywhere-belt-bag",
+    "type": "worth-it",
+    "itemName": "lululemon Everywhere Belt Bag",
+    "category": "Bags",
+    "verdict": "Buy",
+    "reasoning": "Buy the Black/Black Everywhere Belt Bag 1L if you will carry a small belt bag often and you want this one. lululemon lists it at $38 and in stock. The page lists a 1L volume, dimensions of 7.5 by 2 by 5 inches, a strap that extends to 41.7 inches, an exterior zippered pocket, interior pockets, and a body of 100% recycled nylon. Skip it if a $13.98 belt bag is enough.",
+    "priceEstimate": {
+      "low": 38,
+      "high": 38,
+      "currency": "USD",
+      "checkedOn": "2026-12-23",
+      "sources": [
+        {
+          "retailer": "lululemon",
+          "url": "https://shop.lululemon.com/p/everywhere-belt-bag/p2c308toaw?color=4780",
+          "checkedOn": "2026-12-23",
+          "price": 38
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "ODODOS Unisex Mini Belt Bag, black",
+        "estimatedPrice": 13.98,
+        "why": "Amazon lists the black ODODOS Unisex Mini Belt Bag, ASIN B09ZXF9Z9T, at $13.98 and in stock. The listing gives nylon, a 1 liter storage volume, and a 48-inch strap. lululemon lists a recycled nylon body on the 1L Everywhere Belt Bag.",
+        "sources": [
+          {
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B09ZXF9Z9T",
+            "checkedOn": "2026-12-23",
+            "price": 13.98
+          }
+        ]
+      },
+      {
+        "name": "lululemon Everywhere Belt Bag Large 2L",
+        "estimatedPrice": 48,
+        "why": "lululemon lists the Black/Black Everywhere Belt Bag Large 2L at $48 and in stock. The page lists a 2L volume, a two-way zipper, an exterior zippered pocket, and interior pockets. It is the larger bag from the same brand, not a lower-priced substitute for the 1L bag.",
+        "sources": [
+          {
+            "retailer": "lululemon",
+            "url": "https://shop.lululemon.com/p/everywhere-belt-bag-large/y6a8u335ag?color=4780",
+            "checkedOn": "2026-12-23",
+            "price": 48
+          }
+        ]
+      },
+      {
+        "name": "Athleta All About Large Crossbody Belt Bag",
+        "estimatedPrice": 55,
+        "why": "Athleta lists the All About Large Crossbody Belt Bag at $55 and in stock. The page lists 69% polyester and 31% recycled polyester, a water-repellent DWR finish, and adjustable straps from 34 inches to 45 inches. It is a larger bag at a higher price than the 1L Everywhere Belt Bag.",
+        "sources": [
+          {
+            "retailer": "Athleta",
+            "url": "https://athleta.gap.com/browse/product.do?pid=474624002",
+            "checkedOn": "2026-12-23",
+            "price": 55
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the lululemon Everywhere Belt Bag worth it?",
+        "answer": "At $38 for the Black/Black 1L bag, yes if you will carry a belt bag often and you want this one. Skip it if you only need a small bag for keys and a phone. Amazon lists the black ODODOS Mini Belt Bag at $13.98."
+      },
+      {
+        "question": "What size is the Everywhere Belt Bag 1L?",
+        "answer": "lululemon lists a 1L volume, bag dimensions of 7.5 by 2 by 5 inches, and a strap length of 41.7 inches when fully extended. The page also lists an exterior zippered pocket and interior pockets. The larger 2L bag is a different product."
+      },
+      {
+        "question": "What does lululemon say the 1L bag is made of?",
+        "answer": "The Black/Black 1L page lists the body as 100% nylon (recycled), the mesh as 100% polyester (recycled), and the lining as 100% polyester (recycled). It also says 100% of the polyester and nylon in the product is recycled, excluding trims."
+      },
+      {
+        "question": "Who should skip the 1L Everywhere Belt Bag?",
+        "answer": "Skip the $38 bag if you will not carry it often, or if you need more room. lululemon lists the Black/Black 2L bag at $48. Athleta lists a large crossbody belt bag at $55. Those are larger bags, not the 1L Everywhere Belt Bag."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "lululemon-everywhere-belt-bag-dupes",
+    "type": "dupes",
+    "itemName": "lululemon Everywhere Belt Bag",
+    "category": "Bags",
+    "verdict": "Wait",
+    "reasoning": "Wait before you pay $38 for the Everywhere Belt Bag 1L if a small belt bag is all you need. lululemon lists the Black/Black 1L bag at $38, with a 1L volume and a recycled nylon body. Amazon lists the ODODOS Mini Belt Bag at $13.98. Buy the lululemon bag if you want that one. The 2L bag at $48 and the Athleta large bag at $55 are larger, not cheaper.",
+    "priceEstimate": {
+      "low": 38,
+      "high": 38,
+      "currency": "USD",
+      "checkedOn": "2026-12-23",
+      "sources": [
+        {
+          "retailer": "lululemon",
+          "url": "https://shop.lululemon.com/p/everywhere-belt-bag/p2c308toaw?color=4780",
+          "checkedOn": "2026-12-23",
+          "price": 38
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "ODODOS Unisex Mini Belt Bag, black",
+        "estimatedPrice": 13.98,
+        "why": "Amazon lists the black ODODOS Unisex Mini Belt Bag, ASIN B09ZXF9Z9T, at $13.98 and in stock. The listing gives nylon, a 1 liter storage volume, and a 48-inch strap. lululemon lists a recycled nylon body on the 1L Everywhere Belt Bag.",
+        "sources": [
+          {
+            "retailer": "Amazon",
+            "url": "https://www.amazon.com/dp/B09ZXF9Z9T",
+            "checkedOn": "2026-12-23",
+            "price": 13.98
+          }
+        ]
+      },
+      {
+        "name": "lululemon Everywhere Belt Bag Large 2L",
+        "estimatedPrice": 48,
+        "why": "lululemon lists the Black/Black Everywhere Belt Bag Large 2L at $48 and in stock. The page lists a 2L volume, a two-way zipper, an exterior zippered pocket, and interior pockets. It is the larger bag from the same brand, not a lower-priced substitute for the 1L bag.",
+        "sources": [
+          {
+            "retailer": "lululemon",
+            "url": "https://shop.lululemon.com/p/everywhere-belt-bag-large/y6a8u335ag?color=4780",
+            "checkedOn": "2026-12-23",
+            "price": 48
+          }
+        ]
+      },
+      {
+        "name": "Athleta All About Large Crossbody Belt Bag",
+        "estimatedPrice": 55,
+        "why": "Athleta lists the All About Large Crossbody Belt Bag at $55 and in stock. The page lists 69% polyester and 31% recycled polyester, a water-repellent DWR finish, and adjustable straps from 34 inches to 45 inches. It is a larger bag at a higher price than the 1L Everywhere Belt Bag.",
+        "sources": [
+          {
+            "retailer": "Athleta",
+            "url": "https://athleta.gap.com/browse/product.do?pid=474624002",
+            "checkedOn": "2026-12-23",
+            "price": 55
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Everywhere Belt Bag alternative?",
+        "answer": "Amazon lists the black ODODOS Unisex Mini Belt Bag at $13.98. The listing gives nylon, a 1 liter volume, and a 48-inch strap. lululemon lists the 1L Everywhere Belt Bag at $38. The lower price is not a claim that the bags are the same."
+      },
+      {
+        "question": "How is the ODODOS bag different?",
+        "answer": "The Amazon listing describes nylon and a 1 liter storage volume. lululemon lists the 1L bag body as 100% recycled nylon, with recycled polyester mesh and lining. Compare the fabric and pockets on both pages before you treat them as the same bag."
+      },
+      {
+        "question": "Should I buy the 2L bag instead?",
+        "answer": "Buy the 2L bag if you need the larger size. lululemon lists the Black/Black Everywhere Belt Bag Large 2L at $48 and in stock, with a two-way zipper. That bag costs more than the 1L bag at $38. It is not a lower-priced dupe."
+      },
+      {
+        "question": "Are these belt bag prices current?",
+        "answer": "They are estimates from pages checked on the date next to each price. lululemon listed the 1L bag at $38 and the 2L bag at $48. Amazon listed the ODODOS bag at $13.98, and Athleta listed the large bag at $55. Confirm each page before you buy."
+      }
+    ],
+    "reviewed": true
   }
 ]
