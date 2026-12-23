@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ScanYourOwn, SeoFrame, WorthItGuideLink } from "@/components/seo-landing-page";
+import {
+  GuideConversionCards,
+  ScanYourOwn,
+  SeoFrame,
+  WorthItGuideLink,
+  guideEmailSource,
+} from "@/components/seo-landing-page";
 import {
   DUPES_INDEX_DESCRIPTION,
   dupesIndexMetadata,
@@ -39,6 +45,8 @@ export default function DupesIndexPage() {
       <div className="mt-8">
         <ScanYourOwn content="dupes" />
       </div>
+
+      <GuideConversionCards source={guideEmailSource("hub")} />
     </SeoFrame>
   );
 }

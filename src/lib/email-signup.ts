@@ -9,6 +9,16 @@ export function normalizeSignupEmail(value: unknown): string | null {
   return email;
 }
 
+/** Sources written by public email forms. The API still accepts any sanitized source. */
+export const EMAIL_SIGNUP_SOURCES = {
+  landing: "landing",
+  scan: "scan",
+  verdict: "verdict",
+  guideWorthIt: "guide_worth_it",
+  guideDupes: "guide_dupes",
+  guidesHub: "guides_hub",
+} as const;
+
 export function normalizeSignupSource(value: unknown): string {
   if (typeof value !== "string") return "unknown";
   const source = value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, "").slice(0, 40);

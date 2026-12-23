@@ -44,15 +44,19 @@ export function shareImage() {
  * Title, description, canonical, and share tags for one URL.
  * Next.js replaces a parent `openGraph` or `twitter` object instead of deep-merging it,
  * so a page that sets either field must include the image here or the card is blank.
+ * Pass `includeShareImage: false` when a colocated `opengraph-image` file should supply the card.
  */
 export function pageMetadata({
   path,
   title,
   description,
+  includeShareImage = true,
 }: {
   path: string;
   title: string;
   description: string;
+  /** Set false when a colocated `opengraph-image` file should supply the card. */
+  includeShareImage?: boolean;
 }): Metadata {
   const url = absoluteUrl(path);
   const image = shareImage();
@@ -66,13 +70,13 @@ export function pageMetadata({
       url,
       type: "website",
       siteName: "Forma",
-      images: [image],
+      ...(includeShareImage ? { images: [image] } : {}),
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
-      images: [image],
+      ...(includeShareImage ? { images: [image] } : {}),
     },
   };
 }

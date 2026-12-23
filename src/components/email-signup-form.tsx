@@ -6,7 +6,17 @@ import { cn } from "@/lib/utils";
 
 type Status = { tone: "ok" | "error"; text: string };
 
-export function EmailSignupForm({ source, className }: { source: string; className?: string }) {
+export function EmailSignupForm({
+  source,
+  className,
+  heading = "Get launch deals and weekly buy-or-skip picks",
+  helper = "Optional. We only email Forma updates you asked for.",
+}: {
+  source: string;
+  className?: string;
+  heading?: string;
+  helper?: string;
+}) {
   const [email, setEmail] = useState("");
   const [pending, setPending] = useState(false);
   const [status, setStatus] = useState<Status | null>(null);
@@ -60,7 +70,7 @@ export function EmailSignupForm({ source, className }: { source: string; classNa
       className={cn("rounded-2xl border border-forma-border bg-white p-4 sm:p-5", className)}
     >
       <label htmlFor={inputId} className="block text-sm font-semibold text-gray-900">
-        Get launch deals and weekly buy-or-skip picks
+        {heading}
       </label>
       <div className="mt-3 flex flex-col gap-2 sm:flex-row">
         <input
@@ -91,7 +101,7 @@ export function EmailSignupForm({ source, className }: { source: string; classNa
           {status.text}
         </p>
       ) : (
-        <p className="mt-2 text-xs text-forma-muted">Optional. We only email Forma updates you asked for.</p>
+        <p className="mt-2 text-xs text-forma-muted">{helper}</p>
       )}
     </form>
   );
