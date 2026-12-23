@@ -26,4 +26,19 @@ describe("sitemap", () => {
       assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
     }
   });
+
+  it("includes the Batch 3 gift and returns guides and lists 33 URLs", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.length, 33);
+    for (const path of [
+      "/worth-it/patagonia-better-sweater-fleece-jacket",
+      "/dupes/patagonia-better-sweater-dupes",
+      "/worth-it/nike-dunk-low",
+      "/dupes/nike-dunk-low-dupes",
+      "/worth-it/lululemon-everywhere-belt-bag",
+      "/dupes/lululemon-everywhere-belt-bag-dupes",
+    ]) {
+      assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
+    }
+  });
 });
