@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ScanYourOwn, SeoFrame, WorthItGuideLink } from "@/components/seo-landing-page";
+import {
+  GuideConversionCards,
+  ScanYourOwn,
+  SeoFrame,
+  WorthItGuideLink,
+  guideEmailSource,
+} from "@/components/seo-landing-page";
 import {
   isSeoIndexServed,
   publishedWorthItPages,
@@ -40,6 +46,8 @@ export default function WorthItIndexPage() {
       <div className="mt-8">
         <ScanYourOwn content="worth-it" />
       </div>
+
+      <GuideConversionCards source={guideEmailSource("hub")} />
     </SeoFrame>
   );
 }

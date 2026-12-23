@@ -14,7 +14,7 @@ import WorthItGuidePage, {
   generateStaticParams as worthItParams,
 } from "@/app/worth-it/[slug]/page";
 import WorthItIndexPage, { metadata as worthItIndex } from "@/app/worth-it/page";
-import { absoluteUrl, SHARE_IMAGE } from "@/lib/seo";
+import { absoluteUrl } from "@/lib/seo";
 import {
   getSeoPage,
   guidesForDeploy,
@@ -454,7 +454,7 @@ describe("production gating", () => {
 });
 
 describe("seo guide metadata and json-ld", () => {
-  it("gives each guide a canonical url, a unique description, and the shared card image", () => {
+  it("gives each guide a canonical url, a unique description, and no generic share image", () => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();
     for (const entry of seoPages) {
@@ -465,7 +465,9 @@ describe("seo guide metadata and json-ld", () => {
       assert.equal(metadata.description, seoPageDescription(entry));
       assert.equal(metadata.alternates?.canonical, absoluteUrl(seoPagePath(entry)));
       assert.equal(metadata.openGraph?.url, absoluteUrl(seoPagePath(entry)));
-      assert.equal(imageUrl(metadata), absoluteUrl(SHARE_IMAGE.path));
+      assert.equal(metadata.openGraph && "images" in metadata.openGraph, false);
+      assert.equal(metadata.twitter && "images" in metadata.twitter, false);
+      assert.equal(imageUrl(metadata), "");
       assert.match(String(metadata.description), /estimate/i);
       if (entry.priceEstimate.low === entry.priceEstimate.high) {
         assert.match(priceEstimateSentence(entry), /^Estimated price \$/);

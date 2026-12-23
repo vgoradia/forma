@@ -128,6 +128,17 @@ describe("POST /api/email-signup", () => {
     expect(mocks.insert).not.toHaveBeenCalled();
   });
 
+  it("stores guide and hub signup sources after sanitizing", async () => {
+    for (const source of ["guide_worth_it", "guide_dupes", "guides_hub"]) {
+      mocks.insert.mockClear();
+      const response = await POST(request({ email: `${source}@example.com`, source }));
+      expect(response.status).toBe(200);
+      expect(mocks.insert).toHaveBeenCalledWith(
+        expect.objectContaining({ email: `${source}@example.com`, source })
+      );
+    }
+  });
+
   it("rate-limits with rate_limit_hit and does not insert", async () => {
     mocks.rpc.mockResolvedValue({ data: false, error: null });
 

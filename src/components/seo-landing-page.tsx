@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { EmailSignupForm } from "@/components/email-signup-form";
 import { MarketingHeader } from "@/components/marketing-header";
 import { SiteFooter } from "@/components/site-footer";
+import { EMAIL_SIGNUP_SOURCES } from "@/lib/email-signup";
+import { KEEP_OR_RETURN_PATH } from "@/lib/keep-or-return";
 import {
   SEO_PRICE_NOTE,
   formatPriceSources,
@@ -13,9 +16,21 @@ import {
   seoScanPath,
   serializeJsonLd,
   type SeoPageEntry,
+  type SeoPageType,
   type SeoVerdict,
 } from "@/lib/seo-pages";
 import { cn, formatPrice } from "@/lib/utils";
+
+export const GUIDE_EMAIL_HEADING = "Want our next worth-it & dupe verdicts?";
+export const GUIDE_EMAIL_HELPER =
+  "Get new verified shopping verdicts and return-season roundups — no spam.";
+export const KEEP_OR_RETURN_GUIDE_CTA =
+  "Already bought it or got it as a gift? Check whether to keep or return it →";
+
+export function guideEmailSource(type: SeoPageType | "hub"): string {
+  if (type === "hub") return EMAIL_SIGNUP_SOURCES.guidesHub;
+  return type === "worth-it" ? EMAIL_SIGNUP_SOURCES.guideWorthIt : EMAIL_SIGNUP_SOURCES.guideDupes;
+}
 
 const verdictTone: Record<
   SeoVerdict,
@@ -83,6 +98,52 @@ export function ScanYourOwn({ content, className }: { content: string; className
       Scan your own
       <ArrowRight className="h-4 w-4" aria-hidden="true" />
     </Link>
+  );
+}
+
+export function KeepOrReturnGuideCta({ className }: { className?: string }) {
+  return (
+    <Link
+      href={KEEP_OR_RETURN_PATH}
+      className={cn(
+        "flex min-h-11 w-full items-center rounded-2xl border border-forma-border bg-white px-4 py-3 text-sm font-semibold leading-snug text-gray-900 transition hover:border-indigo-200 sm:px-5",
+        className
+      )}
+    >
+      {KEEP_OR_RETURN_GUIDE_CTA}
+    </Link>
+  );
+}
+
+export function GuideEmailSignup({
+  source,
+  className,
+}: {
+  source: string;
+  className?: string;
+}) {
+  return (
+    <EmailSignupForm
+      source={source}
+      heading={GUIDE_EMAIL_HEADING}
+      helper={GUIDE_EMAIL_HELPER}
+      className={cn("p-4", className)}
+    />
+  );
+}
+
+export function GuideConversionCards({
+  source,
+  className,
+}: {
+  source: string;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mt-8 space-y-3", className)}>
+      <KeepOrReturnGuideCta />
+      <GuideEmailSignup source={source} />
+    </div>
   );
 }
 
@@ -225,6 +286,8 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
         </p>
         <ScanYourOwn content={entry.slug} className="mt-4" />
       </section>
+
+      <GuideConversionCards source={guideEmailSource(entry.type)} />
     </SeoFrame>
   );
 }

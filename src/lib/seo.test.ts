@@ -136,6 +136,23 @@ describe("page share metadata", () => {
         assert.equal(String(ogImage.url), absoluteUrl(KEEP_OR_RETURN_OG.path));
         continue;
       }
+      if (/^\/(worth-it|dupes)\/[^/]+$/.test(path)) {
+        const metadata = resolved[path] ?? pages[path];
+        assert.equal(typeof metadata.title, "string");
+        assert.equal(typeof metadata.description, "string");
+        assert.equal(metadata.alternates?.canonical, absoluteUrl(path));
+        const og = metadata.openGraph;
+        assert.ok(og);
+        assert.equal(og.title, metadata.title);
+        assert.equal(og.description, metadata.description);
+        assert.equal(og.url, metadata.alternates?.canonical);
+        assert.equal("images" in og, false);
+        const twitter = metadata.twitter;
+        assert.ok(twitter);
+        assert.equal("card" in twitter ? twitter.card : undefined, "summary_large_image");
+        assert.equal("images" in twitter, false);
+        continue;
+      }
       assertShareMetadata(resolved[path] ?? pages[path], path);
     }
 

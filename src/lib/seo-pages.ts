@@ -407,6 +407,8 @@ export function seoPageMetadata(entry: SeoPageEntry): Metadata {
       path: seoPagePath(entry),
       title: seoPageTitle(entry),
       description: seoPageDescription(entry),
+      // Omit images so Next.js uses the route-level opengraph-image.tsx.
+      includeShareImage: false,
     }),
     robots: seoRobots(entry.reviewed),
   };
