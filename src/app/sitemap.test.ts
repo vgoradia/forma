@@ -27,9 +27,8 @@ describe("sitemap", () => {
     }
   });
 
-  it("includes the Batch 3 gift and returns guides and lists 33 URLs", () => {
+  it("includes the Batch 3 gift and returns guides", () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 33);
     for (const path of [
       "/worth-it/patagonia-better-sweater-fleece-jacket",
       "/dupes/patagonia-better-sweater-dupes",
@@ -37,6 +36,21 @@ describe("sitemap", () => {
       "/dupes/nike-dunk-low-dupes",
       "/worth-it/lululemon-everywhere-belt-bag",
       "/dupes/lululemon-everywhere-belt-bag-dupes",
+    ]) {
+      assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
+    }
+  });
+
+  it("includes the Batch 4 returns and gift-card guides and lists 39 URLs", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.length, 39);
+    for (const path of [
+      "/worth-it/alo-yoga-accolade-crewneck",
+      "/dupes/alo-yoga-accolade-crewneck-dupes",
+      "/worth-it/new-balance-9060",
+      "/dupes/new-balance-9060-dupes",
+      "/worth-it/coach-tabby-shoulder-bag-26",
+      "/dupes/coach-tabby-shoulder-bag-26-dupes",
     ]) {
       assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
     }

@@ -1651,5 +1651,553 @@
       }
     ],
     "reviewed": true
+  },
+  {
+    "slug": "alo-yoga-accolade-crewneck",
+    "type": "worth-it",
+    "itemName": "Alo Yoga Accolade Crewneck",
+    "category": "Tops",
+    "verdict": "Wait",
+    "reasoning": "Wait. Alo lists the Navy Accolade Crew Neck Pullover at $138. The page lists a unisex boxy oversized fit, a chrome ALO logo, ribbed cuffs and hem, a dropped-shoulder cut, and midweight French terry that is 65% cotton and 35% polyester. Buy it if you want this Alo crew and will wear it often. Skip $138 if a French terry crew is enough. Quince lists a men's organic French terry crew at $46, and Gap lists a VintageSoft crew at $39.",
+    "priceEstimate": {
+      "low": 138,
+      "high": 138,
+      "currency": "USD",
+      "checkedOn": "2026-12-24",
+      "sources": [
+        {
+          "retailer": "Alo Yoga",
+          "url": "https://www.aloyoga.com/products/u3031rg-accolade-crew-neck-pullover-navy",
+          "checkedOn": "2026-12-24",
+          "price": 138
+        },
+        {
+          "retailer": "Alo Yoga",
+          "url": "https://www.aloyoga.com/products/u3031rg-accolade-crew-neck-pullover-black",
+          "checkedOn": "2026-12-24",
+          "price": 138
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Quince Men's Organic Midweight French Terry Crewneck",
+        "estimatedPrice": 46,
+        "why": "Quince lists the men's Organic Midweight French Terry Crewneck at $46. The page says it is 100% organic cotton French terry. Alo lists 65% cotton and 35% polyester French terry on the Accolade pullover. It is a different sweatshirt.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/men/men-s-organic-cotton-midweight-french-terry-crewneck",
+            "checkedOn": "2026-12-24",
+            "price": 46
+          }
+        ]
+      },
+      {
+        "name": "Quince Organic French Terry Crew",
+        "estimatedPrice": 42,
+        "why": "Quince lists the women's Organic French Terry Crew at $42. The page lists 100% organic cotton, a curved hemline, raw-cut edges, and batwing sleeves. Alo lists a unisex boxy Accolade pullover. The lower price is not a claim that the cuts match.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/women/organic-cotton-french-terry-crew",
+            "checkedOn": "2026-12-24",
+            "price": 42
+          }
+        ]
+      },
+      {
+        "name": "Gap Adult VintageSoft Crew Sweatshirt",
+        "estimatedPrice": 39,
+        "why": "Gap lists the Adult VintageSoft Crew Sweatshirt in Tapestry navy blue at a sale price of $39, with an original price of $49.95 on the same page. The page lists midweight fleece, a classic fit, and 77% cotton with 23% recycled polyester. It is not the Alo Accolade French terry.",
+        "sources": [
+          {
+            "retailer": "Gap",
+            "url": "https://www.gap.com/browse/product.do?pid=416620032",
+            "checkedOn": "2026-12-24",
+            "price": 39
+          },
+          {
+            "retailer": "Gap",
+            "url": "https://www.gap.com/browse/product.do?pid=416620032",
+            "checkedOn": "2026-12-24",
+            "price": 49.95
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Alo Yoga Accolade Crewneck worth it?",
+        "answer": "At the $138 Alo listed for the Navy pullover, wait unless you want this Accolade crew and will wear it often. If you only need a crewneck sweatshirt, Quince lists a men's French terry crew at $46 and Gap lists a VintageSoft crew at $39."
+      },
+      {
+        "question": "What does Alo say the Accolade pullover is made of?",
+        "answer": "The Navy product page lists midweight French terry that is smooth on the outside and fleecy on the inside, in 65% cotton and 35% polyester. It also lists a classic crewneck, ribbed cuffs and hem, a dropped-shoulder fit, and a chrome ALO logo."
+      },
+      {
+        "question": "How does the Accolade pullover fit?",
+        "answer": "Alo lists a unisex style designed for a boxy, oversized look, and says to size down once if you prefer a closer fit. The Navy page lists sizes XXS through 2XL in a Regular length. Check the size guide on the product page before you buy."
+      },
+      {
+        "question": "Who should skip the Accolade Crewneck?",
+        "answer": "Skip the $138 pullover if you will wear a crewneck only now and then, or if the Alo logo and boxy cut are not the point. Quince lists a women's Organic French Terry Crew at $42. Gap lists the VintageSoft crew at $39, with $49.95 as the original price on that page."
+      },
+      {
+        "question": "Is $138 the price I will pay today?",
+        "answer": "Not necessarily. $138 is the price on the Alo Navy and Black Accolade Crew Neck Pullover pages checked for this guide. Another color can change. Confirm the price in your cart. This figure is an estimate from that check, not a live feed."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "alo-yoga-accolade-crewneck-dupes",
+    "type": "dupes",
+    "itemName": "Alo Yoga Accolade Crewneck",
+    "category": "Tops",
+    "verdict": "Skip",
+    "reasoning": "Skip paying $138 for the Alo Accolade Crew Neck Pullover if you only want a crewneck sweatshirt. Alo lists the Navy pullover at $138 in 65% cotton and 35% polyester French terry. Quince lists a men's organic French terry crew at $46 and a women's Organic French Terry Crew at $42. Gap lists the Adult VintageSoft Crew at $39. Those are different sweatshirts. Buy the Alo only if you want that one.",
+    "priceEstimate": {
+      "low": 138,
+      "high": 138,
+      "currency": "USD",
+      "checkedOn": "2026-12-24",
+      "sources": [
+        {
+          "retailer": "Alo Yoga",
+          "url": "https://www.aloyoga.com/products/u3031rg-accolade-crew-neck-pullover-navy",
+          "checkedOn": "2026-12-24",
+          "price": 138
+        },
+        {
+          "retailer": "Alo Yoga",
+          "url": "https://www.aloyoga.com/products/u3031rg-accolade-crew-neck-pullover-black",
+          "checkedOn": "2026-12-24",
+          "price": 138
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Quince Men's Organic Midweight French Terry Crewneck",
+        "estimatedPrice": 46,
+        "why": "Quince lists the men's Organic Midweight French Terry Crewneck at $46. The page says it is 100% organic cotton French terry. Alo lists 65% cotton and 35% polyester French terry on the Accolade pullover. It is a different sweatshirt.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/men/men-s-organic-cotton-midweight-french-terry-crewneck",
+            "checkedOn": "2026-12-24",
+            "price": 46
+          }
+        ]
+      },
+      {
+        "name": "Quince Organic French Terry Crew",
+        "estimatedPrice": 42,
+        "why": "Quince lists the women's Organic French Terry Crew at $42. The page lists 100% organic cotton, a curved hemline, raw-cut edges, and batwing sleeves. Alo lists a unisex boxy Accolade pullover. The lower price is not a claim that the cuts match.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/women/organic-cotton-french-terry-crew",
+            "checkedOn": "2026-12-24",
+            "price": 42
+          }
+        ]
+      },
+      {
+        "name": "Gap Adult VintageSoft Crew Sweatshirt",
+        "estimatedPrice": 39,
+        "why": "Gap lists the Adult VintageSoft Crew Sweatshirt in Tapestry navy blue at a sale price of $39, with an original price of $49.95 on the same page. The page lists midweight fleece, a classic fit, and 77% cotton with 23% recycled polyester. It is not the Alo Accolade French terry.",
+        "sources": [
+          {
+            "retailer": "Gap",
+            "url": "https://www.gap.com/browse/product.do?pid=416620032",
+            "checkedOn": "2026-12-24",
+            "price": 39
+          },
+          {
+            "retailer": "Gap",
+            "url": "https://www.gap.com/browse/product.do?pid=416620032",
+            "checkedOn": "2026-12-24",
+            "price": 49.95
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Accolade Crewneck alternative?",
+        "answer": "Quince lists the men's Organic Midweight French Terry Crewneck at $46 and the women's Organic French Terry Crew at $42. Gap lists the Adult VintageSoft Crew Sweatshirt at $39. None of those pages describes the Alo Accolade pullover. Compare fabric and fit before you buy."
+      },
+      {
+        "question": "How is the Quince men's crew different?",
+        "answer": "Quince lists $46 and describes 100% organic cotton French terry. Alo lists the Navy Accolade pullover at $138 in 65% cotton and 35% polyester French terry, with a boxy unisex cut. The lower price is not a claim that the sweatshirts wear the same way."
+      },
+      {
+        "question": "Is the Gap VintageSoft crew the same cloth?",
+        "answer": "No. Gap lists midweight fleece, a classic fit, and 77% cotton with 23% recycled polyester at a sale price of $39. The same page lists an original price of $49.95. It does not describe the Alo Accolade French terry or the boxy oversized cut."
+      },
+      {
+        "question": "Should I still buy the Alo pullover?",
+        "answer": "Buy it if you want the Accolade Crew Neck Pullover in particular and $138 is the price in your cart. Skip it if a crewneck sweatshirt is enough. Quince lists a women's French terry crew at $42. These figures are estimates from the check date, not live prices."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "new-balance-9060",
+    "type": "worth-it",
+    "itemName": "New Balance 9060",
+    "category": "Shoes",
+    "verdict": "Buy",
+    "reasoning": "Buy the men's New Balance 9060 in White/Grey/Beige, style U9060ECU, if you will wear this shoe often and the pair in your cart is $160. Foot Locker lists that color at $160 and in stock. The page lists a mesh upper with pigskin suede overlays, a dual-density sculpted pod midsole with ABZORB and SBS, and a diamond outsole pattern inspired by the 860. Skip another 9060 color if it costs more and you only want the shape.",
+    "priceEstimate": {
+      "low": 160,
+      "high": 160,
+      "currency": "USD",
+      "checkedOn": "2026-12-24",
+      "sources": [
+        {
+          "retailer": "Foot Locker",
+          "url": "https://www.footlocker.com/product/new-balance-9060-mens/U9060ECU.html",
+          "checkedOn": "2026-12-24",
+          "price": 160
+        },
+        {
+          "retailer": "Champs Sports",
+          "url": "https://www.champssports.com/product/new-balance-9060-mens/U9060ECU.html",
+          "checkedOn": "2026-12-24",
+          "price": 160
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "New Balance 574, men's, Black/White",
+        "estimatedPrice": 100,
+        "why": "Foot Locker lists the men's New Balance 574 in Black/White at $100 and in stock. The page lists a suede and mesh upper, ENCAP midsole cushioning, and EVA heel cushioning. It is a different shoe from the 9060, which Foot Locker lists with a sculpted pod midsole.",
+        "sources": [
+          {
+            "retailer": "Foot Locker",
+            "url": "https://www.footlocker.com/product/new-balance-574-mens/ML574EVB.html",
+            "checkedOn": "2026-12-24",
+            "price": 100
+          }
+        ]
+      },
+      {
+        "name": "New Balance 530, men's, Pebble/Fast Track",
+        "estimatedPrice": 109.99,
+        "why": "Foot Locker lists the men's New Balance 530 in Pebble/Fast Track at $109.99. The page lists a mesh upper with synthetic overlays, a segmented ABZORB midsole, and a synthetic and textile upper. The 9060 page lists pigskin suede overlays and a dual-density pod midsole.",
+        "sources": [
+          {
+            "retailer": "Foot Locker",
+            "url": "https://www.footlocker.com/product/new-balance-530-mens/U530COA.html",
+            "checkedOn": "2026-12-24",
+            "price": 109.99
+          }
+        ]
+      },
+      {
+        "name": "ASICS GEL-1130, men's, White/Clay Canyon",
+        "estimatedPrice": 110,
+        "why": "Foot Locker lists the men's ASICS GEL-1130 in White/Clay Canyon at $110 and in stock. The page lists a mesh upper with suede and synthetic leather overlays, heel GEL technology, and a TRUSSTIC support system. It is a different shoe from the New Balance 9060.",
+        "sources": [
+          {
+            "retailer": "Foot Locker",
+            "url": "https://www.footlocker.com/product/asics-gel-1130-mens/1A256113.html",
+            "checkedOn": "2026-12-24",
+            "price": 110
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the New Balance 9060 worth $160?",
+        "answer": "Yes, if you will wear the White/Grey/Beige men's 9060 often and style U9060ECU is $160 in your cart. Foot Locker and Champs Sports both listed that color at $160. A different 9060 color can be a different price, so check the style number."
+      },
+      {
+        "question": "What does Foot Locker say the 9060 is made of?",
+        "answer": "The U9060ECU page lists a mesh upper with pigskin suede overlays, a dual-density sculpted pod midsole with ABZORB and SBS, a tongue logo inspired by the 991 lace jewel, a translucent CR device at the heel, and a diamond outsole pattern inspired by the 860."
+      },
+      {
+        "question": "Who should skip the 9060?",
+        "answer": "Skip it if you will not wear a chunky lifestyle sneaker, or if the color you want costs more than $160 and you only like the shape. Foot Locker lists a men's 574 at $100 and a men's 530 at $109.99. Both pages describe different uppers and midsoles."
+      },
+      {
+        "question": "Is every 9060 the same price?",
+        "answer": "No. This guide's $160 estimate is for men's 9060 style U9060ECU, the White/Grey/Beige shoe on the Foot Locker and Champs Sports pages checked for this guide. Other 9060 colors on those sites can be listed lower. Confirm the style number and the price before you buy."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "new-balance-9060-dupes",
+    "type": "dupes",
+    "itemName": "New Balance 9060 sneaker",
+    "category": "Shoes",
+    "verdict": "Wait",
+    "reasoning": "Wait, and buy the 9060 only if you want that shoe. Foot Locker lists men's 9060 U9060ECU in White/Grey/Beige at $160. The men's 574 in Black/White is $100. The men's 530 in Pebble/Fast Track is $109.99. The men's ASICS GEL-1130 in White/Clay Canyon is $110. Those are different shoes. Choose the 9060 for the midsole and upper Foot Locker describes.",
+    "priceEstimate": {
+      "low": 160,
+      "high": 160,
+      "currency": "USD",
+      "checkedOn": "2026-12-24",
+      "sources": [
+        {
+          "retailer": "Foot Locker",
+          "url": "https://www.footlocker.com/product/new-balance-9060-mens/U9060ECU.html",
+          "checkedOn": "2026-12-24",
+          "price": 160
+        },
+        {
+          "retailer": "Champs Sports",
+          "url": "https://www.champssports.com/product/new-balance-9060-mens/U9060ECU.html",
+          "checkedOn": "2026-12-24",
+          "price": 160
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "New Balance 574, men's, Black/White",
+        "estimatedPrice": 100,
+        "why": "Foot Locker lists the men's New Balance 574 in Black/White at $100 and in stock. The page lists a suede and mesh upper, ENCAP midsole cushioning, and EVA heel cushioning. It is a different shoe from the 9060, which Foot Locker lists with a sculpted pod midsole.",
+        "sources": [
+          {
+            "retailer": "Foot Locker",
+            "url": "https://www.footlocker.com/product/new-balance-574-mens/ML574EVB.html",
+            "checkedOn": "2026-12-24",
+            "price": 100
+          }
+        ]
+      },
+      {
+        "name": "New Balance 530, men's, Pebble/Fast Track",
+        "estimatedPrice": 109.99,
+        "why": "Foot Locker lists the men's New Balance 530 in Pebble/Fast Track at $109.99. The page lists a mesh upper with synthetic overlays, a segmented ABZORB midsole, and a synthetic and textile upper. The 9060 page lists pigskin suede overlays and a dual-density pod midsole.",
+        "sources": [
+          {
+            "retailer": "Foot Locker",
+            "url": "https://www.footlocker.com/product/new-balance-530-mens/U530COA.html",
+            "checkedOn": "2026-12-24",
+            "price": 109.99
+          }
+        ]
+      },
+      {
+        "name": "ASICS GEL-1130, men's, White/Clay Canyon",
+        "estimatedPrice": 110,
+        "why": "Foot Locker lists the men's ASICS GEL-1130 in White/Clay Canyon at $110 and in stock. The page lists a mesh upper with suede and synthetic leather overlays, heel GEL technology, and a TRUSSTIC support system. It is a different shoe from the New Balance 9060.",
+        "sources": [
+          {
+            "retailer": "Foot Locker",
+            "url": "https://www.footlocker.com/product/asics-gel-1130-mens/1A256113.html",
+            "checkedOn": "2026-12-24",
+            "price": 110
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a real alternative to the 9060?",
+        "answer": "The men's New Balance 574 in Black/White, listed at $100, the men's New Balance 530 in Pebble/Fast Track, listed at $109.99, and the men's ASICS GEL-1130 in White/Clay Canyon, listed at $110. All three are current shoes, not copies of the 9060. Foot Locker lists U9060ECU at $160."
+      },
+      {
+        "question": "How is the 574 different from the 9060?",
+        "answer": "Foot Locker's 574 page lists a suede and mesh upper and ENCAP midsole cushioning. The 9060 page lists pigskin suede overlays and a dual-density sculpted pod midsole with ABZORB and SBS. The 574 is $100 and the 9060 is $160. That gap is not a reason to treat them as the same shoe."
+      },
+      {
+        "question": "Is the 530 much cheaper than the 9060?",
+        "answer": "Foot Locker lists the men's 530 at $109.99 and the men's 9060 U9060ECU at $160. The 530 page describes a mesh upper with synthetic overlays and a segmented ABZORB midsole. Buy the 9060 if you want the shoe that page describes."
+      },
+      {
+        "question": "Are these sneaker prices current?",
+        "answer": "They are estimates from the Foot Locker and Champs Sports pages checked on the date next to each price. Foot Locker listed the 9060 at $160, the 574 at $100, the 530 at $109.99, and the GEL-1130 at $110. Confirm each product page before you buy."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "coach-tabby-shoulder-bag-26",
+    "type": "worth-it",
+    "itemName": "Coach Tabby Shoulder Bag 26",
+    "category": "Bags",
+    "verdict": "Wait",
+    "reasoning": "Wait. Coach lists the Tabby Shoulder Bag 26, style CCX04, in natural grain leather, Maple, and brass at $475. The page lists natural grain leather, a leather lining, a 10 inch length, two detachable straps, an outside zip pocket, and a snap closure. Buy it if you want this Coach bag and will carry it often. Skip $475 if a leather shoulder bag is enough. Quince lists the Sloane Shoulder Bag at $124.",
+    "priceEstimate": {
+      "low": 475,
+      "high": 475,
+      "currency": "USD",
+      "checkedOn": "2026-12-24",
+      "sources": [
+        {
+          "retailer": "Coach",
+          "url": "https://www.coach.com/products/tabby-shoulder-bag-26/CCX04.html",
+          "checkedOn": "2026-12-24",
+          "price": 475
+        },
+        {
+          "retailer": "Coach",
+          "url": "https://www.coach.com/products/tabby-shoulder-bag-26/CH857.html",
+          "checkedOn": "2026-12-24",
+          "price": 475
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Quince Sloane Shoulder Bag, black",
+        "estimatedPrice": 124,
+        "why": "Quince lists the black Sloane Shoulder Bag at $124 and in stock. The page lists 100% premium leather, two detachable straps, two interior slip pockets, and one interior zip pocket. Coach lists natural grain leather and a leather lining on Tabby style CCX04.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/women/leather-convertible-crescent-shoulder-bag",
+            "checkedOn": "2026-12-24",
+            "price": 124
+          }
+        ]
+      },
+      {
+        "name": "Quince Italian Leather Box Shoulder Bag, black",
+        "estimatedPrice": 154,
+        "why": "Quince lists the black Italian Leather Box Shoulder Bag at $154 and in stock. The page lists Italian leather, 100% top grain leather, interior compartments, and a convertible strap for shoulder or crossbody wear. It is a different bag from the Coach Tabby 26.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/women/italian-leather-box-shoulder-bag",
+            "checkedOn": "2026-12-24",
+            "price": 154
+          }
+        ]
+      },
+      {
+        "name": "Madewell Briar Shoulder Bag, oxblood",
+        "estimatedPrice": 168,
+        "why": "Madewell lists The Briar Shoulder Bag in oxblood at $168. The page lists 100% leather, a magnetic closure, an interior pocket, an adjustable strap that converts to a crossbody, and a slim triple-compartment silhouette. It is not the Coach Tabby.",
+        "sources": [
+          {
+            "retailer": "Madewell",
+            "url": "https://www.madewell.com/p/the-briar-shoulder-bag/OA790/",
+            "checkedOn": "2026-12-24",
+            "price": 168
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Coach Tabby Shoulder Bag 26 worth it?",
+        "answer": "At the $475 Coach listed for style CCX04, wait unless you want this Tabby bag and will carry it often. If you only need a leather shoulder bag, Quince lists the Sloane Shoulder Bag at $124 and Madewell lists The Briar Shoulder Bag at $168."
+      },
+      {
+        "question": "What does Coach say the CCX04 Tabby is made of?",
+        "answer": "The CCX04 page lists natural grain leather and a leather lining. It also lists a 10 inch length, a 5.5 inch height, a 2.75 inch width, an outside zip pocket, inside snap and multifunction pockets, and a snap closure."
+      },
+      {
+        "question": "How can the Tabby 26 be carried?",
+        "answer": "Coach lists two detachable straps on CCX04: a short strap with a 9.5 inch drop, and a long strap with a 21.5 inch drop for shoulder or crossbody wear. The page says you can carry it by hand, as a short shoulder bag, or crossbody."
+      },
+      {
+        "question": "Who should skip the Tabby Shoulder Bag 26?",
+        "answer": "Skip the $475 bag if you will not carry it often, or if the Coach hardware is not the point. Quince lists the Italian Leather Box Shoulder Bag at $154. Those are different bags from the Tabby 26."
+      },
+      {
+        "question": "Is $475 the price I will pay today?",
+        "answer": "Not necessarily. $475 is the price on the Coach CCX04 and CH857 Tabby Shoulder Bag 26 pages checked for this guide. Another leather or a pillow-quilted Tabby can change. Confirm the price in your cart. This figure is an estimate from that check, not a live feed."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "coach-tabby-shoulder-bag-26-dupes",
+    "type": "dupes",
+    "itemName": "Coach Tabby Shoulder Bag 26",
+    "category": "Bags",
+    "verdict": "Skip",
+    "reasoning": "Skip paying $475 for the Coach Tabby Shoulder Bag 26 if you only want a leather shoulder bag. Coach lists style CCX04 at $475 in natural grain leather. Quince lists the Sloane Shoulder Bag at $124 and the Italian Leather Box Shoulder Bag at $154. Madewell lists The Briar Shoulder Bag at $168. Those are different bags. Buy the Tabby only if you want that one.",
+    "priceEstimate": {
+      "low": 475,
+      "high": 475,
+      "currency": "USD",
+      "checkedOn": "2026-12-24",
+      "sources": [
+        {
+          "retailer": "Coach",
+          "url": "https://www.coach.com/products/tabby-shoulder-bag-26/CCX04.html",
+          "checkedOn": "2026-12-24",
+          "price": 475
+        },
+        {
+          "retailer": "Coach",
+          "url": "https://www.coach.com/products/tabby-shoulder-bag-26/CH857.html",
+          "checkedOn": "2026-12-24",
+          "price": 475
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Quince Sloane Shoulder Bag, black",
+        "estimatedPrice": 124,
+        "why": "Quince lists the black Sloane Shoulder Bag at $124 and in stock. The page lists 100% premium leather, two detachable straps, two interior slip pockets, and one interior zip pocket. Coach lists natural grain leather and a leather lining on Tabby style CCX04.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/women/leather-convertible-crescent-shoulder-bag",
+            "checkedOn": "2026-12-24",
+            "price": 124
+          }
+        ]
+      },
+      {
+        "name": "Quince Italian Leather Box Shoulder Bag, black",
+        "estimatedPrice": 154,
+        "why": "Quince lists the black Italian Leather Box Shoulder Bag at $154 and in stock. The page lists Italian leather, 100% top grain leather, interior compartments, and a convertible strap for shoulder or crossbody wear. It is a different bag from the Coach Tabby 26.",
+        "sources": [
+          {
+            "retailer": "Quince",
+            "url": "https://www.quince.com/women/italian-leather-box-shoulder-bag",
+            "checkedOn": "2026-12-24",
+            "price": 154
+          }
+        ]
+      },
+      {
+        "name": "Madewell Briar Shoulder Bag, oxblood",
+        "estimatedPrice": 168,
+        "why": "Madewell lists The Briar Shoulder Bag in oxblood at $168. The page lists 100% leather, a magnetic closure, an interior pocket, an adjustable strap that converts to a crossbody, and a slim triple-compartment silhouette. It is not the Coach Tabby.",
+        "sources": [
+          {
+            "retailer": "Madewell",
+            "url": "https://www.madewell.com/p/the-briar-shoulder-bag/OA790/",
+            "checkedOn": "2026-12-24",
+            "price": 168
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Tabby Shoulder Bag 26 alternative?",
+        "answer": "Quince lists the black Sloane Shoulder Bag at $124 and the black Italian Leather Box Shoulder Bag at $154. Madewell lists The Briar Shoulder Bag at $168. None of those pages describes the Coach Tabby. Compare leather, straps, and pockets before you buy."
+      },
+      {
+        "question": "How is the Sloane bag different from the Tabby?",
+        "answer": "Quince lists $124 and describes 100% premium leather, two detachable straps, two interior slip pockets, and one interior zip pocket. Coach lists CCX04 at $475 in natural grain leather with a leather lining and an outside zip pocket. The lower price is not a claim that the bags are the same."
+      },
+      {
+        "question": "Is the Madewell Briar the same shape?",
+        "answer": "No. Madewell lists The Briar Shoulder Bag at $168, with 100% leather, a magnetic closure, an interior pocket, and a slim triple-compartment silhouette. Coach lists the Tabby 26 as a structured archival shape with Signature hardware. Compare the product pages before you treat them as the same bag."
+      },
+      {
+        "question": "Should I still buy the Coach Tabby?",
+        "answer": "Buy it if you want the Tabby Shoulder Bag 26 in particular and $475 is the price in your cart. Skip it if a leather shoulder bag is enough. Quince lists the Sloane bag at $124. These figures are estimates from the check date, not live prices."
+      }
+    ],
+    "reviewed": true
   }
 ]
