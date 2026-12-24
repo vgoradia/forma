@@ -12,7 +12,7 @@ import {
   renderGuideOgImage,
 } from "./guide-og-card";
 import { getSeoPage, seoPageMetadata, seoPages } from "./seo-pages";
-import { SHARE_IMAGE } from "./seo";
+import { SHARE_IMAGE, absoluteUrl } from "./seo";
 
 const root = process.cwd();
 
@@ -33,8 +33,8 @@ describe("guide open graph cards", () => {
     const dupes = getSeoPage("dupes", "stanley-quencher-dupes");
     assert.ok(worthIt);
     assert.ok(dupes);
-    assert.equal(guideOgAlt(worthIt), `${worthIt.itemName} — ${worthIt.verdict} — Forma`);
-    assert.equal(guideOgAlt(dupes), `${dupes.itemName} dupes — Forma`);
+    assert.equal(guideOgAlt(worthIt), `${worthIt.itemName} worth-it guide — ${worthIt.verdict} — Forma`);
+    assert.equal(guideOgAlt(dupes), `${dupes.itemName} dupes guide — ${dupes.verdict} — Forma`);
     assert.equal(guideOgDupeLabel(1), "1 dupe");
     assert.equal(guideOgDupeLabel(dupes.dupes.length).endsWith("dupes"), dupes.dupes.length !== 1);
     assert.match(guideOgPriceRange(worthIt), /^Est\. \$/);
@@ -69,8 +69,12 @@ describe("guide open graph cards", () => {
 
     for (const entry of seoPages) {
       const metadata = seoPageMetadata(entry);
-      assert.equal(metadata.openGraph && "images" in metadata.openGraph, false, entry.slug);
-      assert.equal(JSON.stringify(metadata).includes(SHARE_IMAGE.path), false, entry.slug);
+      const serialized = JSON.stringify(metadata);
+      assert.equal(serialized.includes(absoluteUrl(SHARE_IMAGE.path)), false, entry.slug);
+      assert.equal(serialized.includes(`${entry.slug}/opengraph-image`), true, entry.slug);
+      assert.equal(serialized.includes(guideOgAlt(entry)), true, entry.slug);
+      assert.equal(serialized.includes("Forma worth-it guide"), false, entry.slug);
+      assert.equal(serialized.includes("Forma dupes guide"), false, entry.slug);
     }
   });
 

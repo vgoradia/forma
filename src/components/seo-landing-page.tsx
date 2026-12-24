@@ -221,6 +221,8 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
         <ScanYourOwn content={entry.slug} className="mt-4" />
       </div>
 
+      <KeepOrReturnGuideCta className="mt-3" />
+
       <section className="mt-8 rounded-2xl border border-forma-border bg-white p-4 sm:p-5" aria-labelledby="price-heading">
         <h2 id="price-heading" className="text-lg font-semibold text-gray-900">
           Estimated price
@@ -287,7 +289,9 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
         <ScanYourOwn content={entry.slug} className="mt-4" />
       </section>
 
-      <GuideConversionCards source={guideEmailSource(entry.type)} />
+      <div className="mt-8">
+        <GuideEmailSignup source={guideEmailSource(entry.type)} />
+      </div>
     </SeoFrame>
   );
 }

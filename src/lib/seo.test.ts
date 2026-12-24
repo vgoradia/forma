@@ -17,6 +17,7 @@ import { generateMetadata as worthItMetadata } from "@/app/worth-it/[slug]/page"
 import { metadata as worthItIndexMetadata } from "@/app/worth-it/page";
 import { metadata as keepOrReturnMetadata } from "@/app/keep-or-return/page";
 import { KEEP_OR_RETURN_OG } from "@/lib/keep-or-return";
+import { getSeoPage, seoPageOgAlt, seoPageShareImage } from "@/lib/seo-pages";
 import { getFormaPlusPriceLabel } from "@/lib/stripe/public-config";
 import {
   HOME_DESCRIPTION,
@@ -146,11 +147,21 @@ describe("page share metadata", () => {
         assert.equal(og.title, metadata.title);
         assert.equal(og.description, metadata.description);
         assert.equal(og.url, metadata.alternates?.canonical);
-        assert.equal("images" in og, false);
         const twitter = metadata.twitter;
         assert.ok(twitter);
         assert.equal("card" in twitter ? twitter.card : undefined, "summary_large_image");
-        assert.equal("images" in twitter, false);
+        const slug = path.split("/")[2] ?? "";
+        const type = path.startsWith("/worth-it/") ? "worth-it" : "dupes";
+        const entry = getSeoPage(type, slug);
+        assert.ok(entry, path);
+        const expected = seoPageShareImage(entry);
+        const guideOgImage = firstImage(og.images);
+        const guideTwitterImage = firstImage(twitter.images);
+        assert.equal(String(guideOgImage.url), expected.url);
+        assert.equal(String(guideTwitterImage.url), expected.url);
+        assert.equal(guideOgImage.alt, seoPageOgAlt(entry));
+        assert.equal(guideTwitterImage.alt, seoPageOgAlt(entry));
+        assert.equal(guideOgImage.alt === "Forma worth-it guide" || guideOgImage.alt === "Forma dupes guide", false);
         continue;
       }
       assertShareMetadata(resolved[path] ?? pages[path], path);
