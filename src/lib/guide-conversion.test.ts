@@ -35,11 +35,25 @@ describe("guide conversion cards", () => {
     const landing = source("src/components/seo-landing-page.tsx");
     const worthItHub = source("src/app/worth-it/page.tsx");
     const dupesHub = source("src/app/dupes/page.tsx");
-    for (const file of [landing, worthItHub, dupesHub]) {
+    for (const file of [worthItHub, dupesHub]) {
       assert.match(file, /GuideConversionCards/);
       assert.equal(/price drop/i.test(file), false);
     }
+    assert.equal(/price drop/i.test(landing), false);
     assert.match(landing, /href=\{KEEP_OR_RETURN_PATH\}/);
     assert.match(landing, /EmailSignupForm/);
+
+    const page = landing.slice(landing.indexOf("export function SeoLandingPage"));
+    const verdictAt = page.indexOf("Your verdict");
+    const scanAt = page.indexOf("<ScanYourOwn");
+    const calloutAt = page.indexOf("<KeepOrReturnGuideCta");
+    const priceAt = page.indexOf("price-heading");
+    const emailAt = page.indexOf("<GuideEmailSignup");
+    assert.equal(verdictAt >= 0 && scanAt > verdictAt, true);
+    assert.equal(calloutAt > scanAt, true);
+    assert.equal(priceAt > calloutAt, true);
+    assert.equal(emailAt > priceAt, true);
+    assert.equal(page.includes("<GuideConversionCards"), false);
+    assert.match(page, /<KeepOrReturnGuideCta className="mt-3" \/>/);
   });
 });

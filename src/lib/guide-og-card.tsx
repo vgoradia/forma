@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
-import { seoPageHeading, type SeoPageEntry, type SeoVerdict } from "@/lib/seo-pages";
+import { seoPageHeading, seoPageOgAlt, type SeoPageEntry, type SeoVerdict } from "@/lib/seo-pages";
 import { imageDataUri } from "@/lib/site-og-card";
 import { formatPrice } from "@/lib/utils";
 
@@ -53,8 +53,7 @@ export function guideOgDupeLabel(count: number): string {
 }
 
 export function guideOgAlt(entry: Pick<SeoPageEntry, "type" | "itemName" | "verdict" | "dupes">): string {
-  if (entry.type === "worth-it") return `${entry.itemName} — ${entry.verdict} — Forma`;
-  return `${entry.itemName} dupes — Forma`;
+  return seoPageOgAlt(entry);
 }
 
 const VERDICT_PILL: Record<SeoVerdict, string> = {

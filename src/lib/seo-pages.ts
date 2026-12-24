@@ -397,19 +397,60 @@ export function seoPageDescription(entry: SeoPageEntry): string {
   return `${entry.verdict} on a ${entry.itemName}. ${priceEstimateSentence(entry)} Not a live store price.`;
 }
 
+export const SEO_OG_IMAGE = {
+  width: 1200,
+  height: 630,
+  type: "image/png",
+} as const;
+
+/** Per-guide share-image alt. Includes the item, verdict, and guide type. */
+export function seoPageOgAlt(entry: Pick<SeoPageEntry, "type" | "itemName" | "verdict">): string {
+  const guideType = entry.type === "worth-it" ? "worth-it guide" : "dupes guide";
+  return `${entry.itemName} ${guideType} — ${entry.verdict} — Forma`;
+}
+
+export function seoPageShareImage(entry: SeoPageEntry) {
+  return {
+    url: absoluteUrl(`${seoPagePath(entry)}/opengraph-image`),
+    width: SEO_OG_IMAGE.width,
+    height: SEO_OG_IMAGE.height,
+    alt: seoPageOgAlt(entry),
+    type: SEO_OG_IMAGE.type,
+  };
+}
+
 export function seoRobots(indexable: boolean): Metadata["robots"] {
   return indexable ? { index: true, follow: true } : { index: false, follow: false };
 }
 
 export function seoPageMetadata(entry: SeoPageEntry): Metadata {
+  const image = seoPageShareImage(entry);
+  const title = seoPageTitle(entry);
+  const description = seoPageDescription(entry);
+  const url = absoluteUrl(seoPagePath(entry));
   return {
     ...pageMetadata({
       path: seoPagePath(entry),
-      title: seoPageTitle(entry),
-      description: seoPageDescription(entry),
-      // Omit images so Next.js uses the route-level opengraph-image.tsx.
+      title,
+      description,
+      // Point at the colocated opengraph-image route with a per-page alt.
+      // Explicit images override the static `alt` export on that route.
       includeShareImage: false,
     }),
+    openGraph: {
+      title,
+      description,
+      url,
+      type: "website",
+      siteName: "Forma",
+      images: [image],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [image],
+    },
     robots: seoRobots(entry.reviewed),
   };
 }

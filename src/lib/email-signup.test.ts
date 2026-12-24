@@ -11,6 +11,7 @@ describe("email signup sources", () => {
     assert.equal(EMAIL_SIGNUP_SOURCES.guideWorthIt, "guide_worth_it");
     assert.equal(EMAIL_SIGNUP_SOURCES.guideDupes, "guide_dupes");
     assert.equal(EMAIL_SIGNUP_SOURCES.guidesHub, "guides_hub");
+    assert.equal(EMAIL_SIGNUP_SOURCES.keepOrReturn, "keep_or_return");
   });
 
   it("strips unsafe characters and falls back when the source is empty", () => {

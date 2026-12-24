@@ -86,12 +86,12 @@ export function EmailSignupForm({
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@email.com"
-          className="w-full rounded-xl border border-forma-border bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-stone-600"
+          className="min-h-11 w-full rounded-xl border border-forma-border bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-stone-600"
         />
         <button
           type="submit"
           disabled={pending}
-          className="shrink-0 rounded-xl bg-forma-primary px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
+          className="min-h-11 shrink-0 rounded-xl bg-forma-primary px-4 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
         >
           {pending ? "Sending…" : "Sign up"}
         </button>

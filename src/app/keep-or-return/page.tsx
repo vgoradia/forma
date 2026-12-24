@@ -1,14 +1,22 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, RefreshCcw, Tag, Undo2 } from "lucide-react";
+import { EmailSignupForm } from "@/components/email-signup-form";
 import { MarketingHeader } from "@/components/marketing-header";
 import { SiteFooter } from "@/components/site-footer";
+import { EMAIL_SIGNUP_SOURCES } from "@/lib/email-signup";
 import {
+  KEEP_OR_RETURN_EMAIL_HEADING,
+  KEEP_OR_RETURN_EMAIL_HELPER,
   KEEP_OR_RETURN_FAQS,
+  KEEP_OR_RETURN_GIFTS_HEADING,
+  KEEP_OR_RETURN_GIFTS_INTRO,
   KEEP_OR_RETURN_SCAN_HREF,
   keepOrReturnMetadata,
+  keepOrReturnPopularGifts,
   keepOrReturnStructuredData,
 } from "@/lib/keep-or-return";
+import { seoPagePath } from "@/lib/seo-pages";
 
 export const metadata: Metadata = keepOrReturnMetadata();
 
@@ -53,6 +61,7 @@ const checks = [
 
 export default function KeepOrReturnPage() {
   const jsonLd = keepOrReturnStructuredData();
+  const gifts = keepOrReturnPopularGifts();
 
   return (
     <div className="flex min-h-screen flex-col bg-[#f9fafb]">
@@ -89,6 +98,62 @@ export default function KeepOrReturnPage() {
                 Still deciding whether to buy?
               </Link>
             </div>
+          </div>
+        </section>
+
+        {gifts.length > 0 ? (
+          <section className="border-y border-forma-border bg-white px-5 py-14 sm:px-8 sm:py-16" aria-labelledby="popular-gifts-heading">
+            <div className="mx-auto max-w-5xl">
+              <h2 id="popular-gifts-heading" className="text-3xl font-bold text-gray-900">
+                {KEEP_OR_RETURN_GIFTS_HEADING}
+              </h2>
+              <p className="mt-3 max-w-2xl text-forma-muted">{KEEP_OR_RETURN_GIFTS_INTRO}</p>
+              <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+                {gifts.map((gift) => (
+                  <li key={gift.worthIt?.slug ?? gift.dupes?.slug} className="rounded-2xl border border-forma-border bg-[#f9fafb] p-5">
+                    <h3 className="font-semibold text-gray-900">{gift.itemName}</h3>
+                    <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                      {gift.worthIt ? (
+                        <Link
+                          href={seoPagePath(gift.worthIt)}
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-forma-border bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:border-indigo-200"
+                        >
+                          Worth-it guide
+                        </Link>
+                      ) : null}
+                      {gift.dupes ? (
+                        <Link
+                          href={seoPagePath(gift.dupes)}
+                          className="inline-flex min-h-11 items-center justify-center rounded-xl border border-forma-border bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 transition hover:border-indigo-200"
+                        >
+                          Dupes guide
+                        </Link>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+              <p className="mt-6 text-sm text-forma-muted">
+                More reviewed guides:{" "}
+                <Link href="/worth-it" className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 font-semibold text-forma-primary hover:underline">
+                  Worth it
+                </Link>
+                {" · "}
+                <Link href="/dupes" className="inline-flex min-h-11 min-w-11 items-center justify-center px-1 font-semibold text-forma-primary hover:underline">
+                  Dupes
+                </Link>
+              </p>
+            </div>
+          </section>
+        ) : null}
+
+        <section className="px-5 py-10 sm:px-8 sm:py-12" aria-label="Email updates">
+          <div className="mx-auto max-w-xl">
+            <EmailSignupForm
+              source={EMAIL_SIGNUP_SOURCES.keepOrReturn}
+              heading={KEEP_OR_RETURN_EMAIL_HEADING}
+              helper={KEEP_OR_RETURN_EMAIL_HELPER}
+            />
           </div>
         </section>
 

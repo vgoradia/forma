@@ -32,7 +32,9 @@ import {
   seoPageDescription,
   seoPageHeading,
   seoPageMetadata,
+  seoPageOgAlt,
   seoPagePath,
+  seoPageShareImage,
   seoPageStructuredData,
   seoPageTitle,
   seoPages,
@@ -126,12 +128,21 @@ function clonePages(reviewed: boolean | ((page: SeoPageEntry) => boolean)): SeoP
   }));
 }
 
-function imageUrl(metadata: Metadata): string {
-  const images = metadata.openGraph?.images;
+function firstShareImage(images: unknown): { url: string; alt: string } {
   const first = Array.isArray(images) ? images[0] : images;
-  if (typeof first === "string") return first;
-  if (first && typeof first === "object" && "url" in first) return String(first.url);
-  return "";
+  if (typeof first === "string") return { url: first, alt: "" };
+  if (first && typeof first === "object" && "url" in first) {
+    const image = first as { url: unknown; alt?: unknown };
+    return {
+      url: String(image.url),
+      alt: typeof image.alt === "string" ? image.alt : "",
+    };
+  }
+  return { url: "", alt: "" };
+}
+
+function imageUrl(metadata: Metadata): string {
+  return firstShareImage(metadata.openGraph?.images).url;
 }
 
 describe("seo page slugs", () => {
@@ -454,9 +465,10 @@ describe("production gating", () => {
 });
 
 describe("seo guide metadata and json-ld", () => {
-  it("gives each guide a canonical url, a unique description, and no generic share image", () => {
+  it("gives each guide a canonical url, a unique description, and item-specific share image alt text", () => {
     const titles = new Set<string>();
     const descriptions = new Set<string>();
+    const alts = new Set<string>();
     for (const entry of seoPages) {
       const metadata = seoPageMetadata(entry);
       titles.add(String(metadata.title));
@@ -465,9 +477,19 @@ describe("seo guide metadata and json-ld", () => {
       assert.equal(metadata.description, seoPageDescription(entry));
       assert.equal(metadata.alternates?.canonical, absoluteUrl(seoPagePath(entry)));
       assert.equal(metadata.openGraph?.url, absoluteUrl(seoPagePath(entry)));
-      assert.equal(metadata.openGraph && "images" in metadata.openGraph, false);
-      assert.equal(metadata.twitter && "images" in metadata.twitter, false);
-      assert.equal(imageUrl(metadata), "");
+      const ogImage = firstShareImage(metadata.openGraph?.images);
+      const twitterImage = firstShareImage(metadata.twitter?.images);
+      const expected = seoPageShareImage(entry);
+      assert.equal(ogImage.url, expected.url);
+      assert.equal(twitterImage.url, expected.url);
+      assert.equal(ogImage.alt, seoPageOgAlt(entry));
+      assert.equal(twitterImage.alt, seoPageOgAlt(entry));
+      assert.equal(ogImage.alt.includes(entry.itemName), true, entry.slug);
+      assert.equal(ogImage.alt.includes(entry.verdict), true, entry.slug);
+      assert.match(ogImage.alt, entry.type === "worth-it" ? /worth-it guide/ : /dupes guide/);
+      assert.equal(ogImage.alt === "Forma worth-it guide" || ogImage.alt === "Forma dupes guide", false);
+      alts.add(ogImage.alt);
+      assert.equal(imageUrl(metadata), expected.url);
       assert.match(String(metadata.description), /estimate/i);
       if (entry.priceEstimate.low === entry.priceEstimate.high) {
         assert.match(priceEstimateSentence(entry), /^Estimated price \$/);
@@ -483,6 +505,7 @@ describe("seo guide metadata and json-ld", () => {
     }
     assert.equal(titles.size, seoPages.length);
     assert.equal(descriptions.size, seoPages.length);
+    assert.equal(alts.size, seoPages.length);
     assert.equal(seoPageHeading(getSeoPage("worth-it", "black-satin-slip-dress")!), "Is the black satin slip dress worth it?");
     assert.equal(seoPageHeading(getSeoPage("dupes", "cream-wool-coat")!), "Cream wool coat dupes");
     assert.equal(seoScanPath("worth-it"), "/scan?utm_source=seo&utm_content=worth-it");

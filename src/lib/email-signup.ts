@@ -17,6 +17,7 @@ export const EMAIL_SIGNUP_SOURCES = {
   guideWorthIt: "guide_worth_it",
   guideDupes: "guide_dupes",
   guidesHub: "guides_hub",
+  keepOrReturn: "keep_or_return",
 } as const;
 
 export function normalizeSignupSource(value: unknown): string {
