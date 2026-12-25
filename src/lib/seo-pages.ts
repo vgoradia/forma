@@ -307,6 +307,10 @@ export function publishedWorthItPages(pages: readonly SeoPageEntry[] = seoPages)
   return publishedGuides("worth-it", pages);
 }
 
+export function publishedDupesPages(pages: readonly SeoPageEntry[] = seoPages): SeoPageEntry[] {
+  return publishedGuides("dupes", pages);
+}
+
 export function worthItIndexIsIndexable(pages: readonly SeoPageEntry[] = seoPages): boolean {
   return publishedWorthItPages(pages).length > 0;
 }
@@ -574,7 +578,28 @@ export function seoPageStructuredData(entry: SeoPageEntry): SeoJsonLd {
   };
 }
 
-export function worthItIndexStructuredData(): SeoJsonLd {
+function publishedGuideItemList(
+  type: SeoPageType,
+  pages: readonly SeoPageEntry[],
+  name: string
+): JsonLdNode {
+  const published = publishedGuides(type, pages);
+  const path = `/${type}`;
+  return {
+    "@type": "ItemList",
+    "@id": `${absoluteUrl(path)}#itemlist`,
+    name,
+    numberOfItems: published.length,
+    itemListElement: published.map((entry, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: seoPageHeading(entry),
+      url: absoluteUrl(seoPagePath(entry)),
+    })),
+  };
+}
+
+export function worthItIndexStructuredData(pages: readonly SeoPageEntry[] = seoPages): SeoJsonLd {
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -583,6 +608,21 @@ export function worthItIndexStructuredData(): SeoJsonLd {
         "@id": `${absoluteUrl("/worth-it")}#breadcrumb`,
         itemListElement: [breadcrumbItem(1, "Forma", "/"), breadcrumbItem(2, "Worth it", "/worth-it")],
       },
+      publishedGuideItemList("worth-it", pages, "Worth it"),
+    ],
+  };
+}
+
+export function dupesIndexStructuredData(pages: readonly SeoPageEntry[] = seoPages): SeoJsonLd {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "BreadcrumbList",
+        "@id": `${absoluteUrl("/dupes")}#breadcrumb`,
+        itemListElement: [breadcrumbItem(1, "Forma", "/"), breadcrumbItem(2, "Dupes", "/dupes")],
+      },
+      publishedGuideItemList("dupes", pages, "Dupes"),
     ],
   };
 }
@@ -653,6 +693,26 @@ export function jsonLdIssues(data: unknown): string[] {
         const answer = question.acceptedAnswer;
         if (!isRecord(answer) || answer["@type"] !== "Answer" || typeof answer.text !== "string" || !answer.text.trim()) {
           issues.push(`faq ${index} needs an Answer text`);
+        }
+      });
+    }
+  }
+
+  const itemList = nodes.find((node) => node["@type"] === "ItemList");
+  if (itemList) {
+    const items = itemList.itemListElement;
+    if (!Array.isArray(items)) {
+      issues.push("ItemList needs itemListElement");
+    } else {
+      items.forEach((item, index) => {
+        if (!isRecord(item) || item["@type"] !== "ListItem") {
+          issues.push(`item list ${index} must be a ListItem`);
+          return;
+        }
+        if (item.position !== index + 1) issues.push(`item list position ${index} must be ${index + 1}`);
+        if (typeof item.name !== "string" || !item.name.trim()) issues.push(`item list ${index} needs a name`);
+        if (typeof item.url !== "string" || !item.url.startsWith("https://")) {
+          issues.push(`item list ${index} needs an absolute url`);
         }
       });
     }

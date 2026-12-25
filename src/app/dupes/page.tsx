@@ -10,6 +10,7 @@ import {
 import {
   DUPES_INDEX_DESCRIPTION,
   dupesIndexMetadata,
+  dupesIndexStructuredData,
   isSeoIndexServed,
   publishedGuides,
 } from "@/lib/seo-pages";
@@ -23,7 +24,7 @@ export default function DupesIndexPage() {
   const published = publishedGuides("dupes");
 
   return (
-    <SeoFrame>
+    <SeoFrame jsonLd={dupesIndexStructuredData()}>
       <p className="text-sm font-medium text-forma-primary">Dupes</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">Dupes</h1>
       <p className="mt-4 text-base leading-relaxed text-forma-muted">{DUPES_INDEX_DESCRIPTION}</p>
