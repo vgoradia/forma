@@ -2199,5 +2199,597 @@
       }
     ],
     "reviewed": true
+  },
+  {
+    "slug": "hoka-clifton-11",
+    "type": "worth-it",
+    "itemName": "HOKA Clifton 11",
+    "category": "Shoes",
+    "verdict": "Buy",
+    "reasoning": "Buy the men's HOKA Clifton 11 if you will wear this daily trainer often and the pair in your cart is $155. Zappos, Foot Locker, and Champs Sports list the men's Clifton 11 at $155. Zappos lists compression-molded EVA foam, an elevated mesh upper, reflective details, silicone touchpoints, a double-lace lock, and a 9.97 oz weight. Skip another Clifton if the color costs more and you only want the shape.",
+    "priceEstimate": {
+      "low": 155,
+      "high": 155,
+      "currency": "USD",
+      "checkedOn": "2026-12-25",
+      "sources": [
+        {
+          "retailer": "Zappos",
+          "url": "https://www.zappos.com/p/mens-hoka-clifton-11/product/10047344",
+          "checkedOn": "2026-12-25",
+          "price": 155
+        },
+        {
+          "retailer": "Foot Locker",
+          "url": "https://www.footlocker.com/product/hoka-clifton-11-mens/BB426572.html",
+          "checkedOn": "2026-12-25",
+          "price": 155
+        },
+        {
+          "retailer": "Champs Sports",
+          "url": "https://www.champssports.com/product/hoka-clifton-11-mens/BB426572.html",
+          "checkedOn": "2026-12-25",
+          "price": 155
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "HOKA Rincon 5, men's",
+        "estimatedPrice": 124.95,
+        "why": "Zappos lists the men's HOKA Rincon 5 at $124.95. The page lists a minimal mesh upper, a compression-molded EVA midsole, Smooth MetaRocker, and a Durabrasion rubber outsole. Zappos lists light cushioning on the Rincon 5 and maximum cushioning on the Clifton 11.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-hoka-rincon-5/product/10047345",
+            "checkedOn": "2026-12-25",
+            "price": 124.95
+          }
+        ]
+      },
+      {
+        "name": "Brooks Ghost 18, men's, Black/Black/Ebony",
+        "estimatedPrice": 149.95,
+        "why": "Zappos lists the men's Brooks Ghost 18 in Black/Black/Ebony at $149.95. The page lists a triple jacquard air mesh upper, nitrogen-infused DNA Loft V3 cushioning, and a rubber outsole. It is a different shoe from the HOKA Clifton 11.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-brooks-ghost-18/product/10041249",
+            "checkedOn": "2026-12-25",
+            "price": 149.95
+          }
+        ]
+      },
+      {
+        "name": "ASICS GEL-Cumulus 28, men's",
+        "estimatedPrice": 109.95,
+        "why": "Zappos lists the men's ASICS GEL-Cumulus 28 at a sale price of $109.95, with a list price of $145 on the same page. The page lists an engineered mesh upper, FF BLAST MAX foam, PureGEL under the heel, and a FLUIDRIDE outsole. It is not the Clifton 11.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-asics-gel-cumulus-28/product/10061872",
+            "checkedOn": "2026-12-25",
+            "price": 109.95
+          },
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-asics-gel-cumulus-28/product/10061872",
+            "checkedOn": "2026-12-25",
+            "price": 145
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the HOKA Clifton 11 worth $155?",
+        "answer": "Yes, if you will wear the men's Clifton 11 often and the pair in your cart is $155. Zappos, Foot Locker, and Champs Sports listed that shoe at $155. A different Clifton color can be a different price, so check the product page."
+      },
+      {
+        "question": "What does Zappos say the Clifton 11 is made of?",
+        "answer": "The men's Clifton 11 page lists compression-molded EVA foam, an elevated mesh upper, reflective details, tactile silicone touchpoints, a double-lace lock, a cotton lining, an EVA insole, and a 9.97 oz weight. Foot Locker lists an engineered mesh upper and compression molded EVA foam."
+      },
+      {
+        "question": "Who should skip the Clifton 11?",
+        "answer": "Skip it if you will not wear a cushioned daily trainer, or if the color you want costs more than $155 and you only like the shape. Zappos lists a men's Rincon 5 at $124.95 and a men's GEL-Cumulus 28 at $109.95 on sale. Both pages describe different shoes."
+      },
+      {
+        "question": "Is every Clifton the same price?",
+        "answer": "No. This guide's $155 estimate is for the men's Clifton 11 on the Zappos, Foot Locker, and Champs Sports pages checked for this guide. A Clifton 11 GTX is a different shoe. Confirm the model and the price before you buy."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "hoka-clifton-11-dupes",
+    "type": "dupes",
+    "itemName": "HOKA Clifton 11",
+    "category": "Shoes",
+    "verdict": "Wait",
+    "reasoning": "Wait, and buy the Clifton 11 only if you want that shoe. Zappos lists the men's Clifton 11 at $155. The men's HOKA Rincon 5 is $124.95. The men's Brooks Ghost 18 is $149.95. The men's ASICS GEL-Cumulus 28 is $109.95 on sale, with $145 as the list price. Those are different shoes. Choose the Clifton 11 for the foam and upper Zappos describes.",
+    "priceEstimate": {
+      "low": 155,
+      "high": 155,
+      "currency": "USD",
+      "checkedOn": "2026-12-25",
+      "sources": [
+        {
+          "retailer": "Zappos",
+          "url": "https://www.zappos.com/p/mens-hoka-clifton-11/product/10047344",
+          "checkedOn": "2026-12-25",
+          "price": 155
+        },
+        {
+          "retailer": "Foot Locker",
+          "url": "https://www.footlocker.com/product/hoka-clifton-11-mens/BB426572.html",
+          "checkedOn": "2026-12-25",
+          "price": 155
+        },
+        {
+          "retailer": "Champs Sports",
+          "url": "https://www.champssports.com/product/hoka-clifton-11-mens/BB426572.html",
+          "checkedOn": "2026-12-25",
+          "price": 155
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "HOKA Rincon 5, men's",
+        "estimatedPrice": 124.95,
+        "why": "Zappos lists the men's HOKA Rincon 5 at $124.95. The page lists a minimal mesh upper, a compression-molded EVA midsole, Smooth MetaRocker, and a Durabrasion rubber outsole. Zappos lists light cushioning on the Rincon 5 and maximum cushioning on the Clifton 11.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-hoka-rincon-5/product/10047345",
+            "checkedOn": "2026-12-25",
+            "price": 124.95
+          }
+        ]
+      },
+      {
+        "name": "Brooks Ghost 18, men's, Black/Black/Ebony",
+        "estimatedPrice": 149.95,
+        "why": "Zappos lists the men's Brooks Ghost 18 in Black/Black/Ebony at $149.95. The page lists a triple jacquard air mesh upper, nitrogen-infused DNA Loft V3 cushioning, and a rubber outsole. It is a different shoe from the HOKA Clifton 11.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-brooks-ghost-18/product/10041249",
+            "checkedOn": "2026-12-25",
+            "price": 149.95
+          }
+        ]
+      },
+      {
+        "name": "ASICS GEL-Cumulus 28, men's",
+        "estimatedPrice": 109.95,
+        "why": "Zappos lists the men's ASICS GEL-Cumulus 28 at a sale price of $109.95, with a list price of $145 on the same page. The page lists an engineered mesh upper, FF BLAST MAX foam, PureGEL under the heel, and a FLUIDRIDE outsole. It is not the Clifton 11.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-asics-gel-cumulus-28/product/10061872",
+            "checkedOn": "2026-12-25",
+            "price": 109.95
+          },
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-asics-gel-cumulus-28/product/10061872",
+            "checkedOn": "2026-12-25",
+            "price": 145
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a real alternative to the Clifton 11?",
+        "answer": "The men's HOKA Rincon 5, listed at $124.95, the men's Brooks Ghost 18, listed at $149.95, and the men's ASICS GEL-Cumulus 28, listed at $109.95 on sale. All three are current shoes, not copies of the Clifton 11. Zappos lists the men's Clifton 11 at $155."
+      },
+      {
+        "question": "How is the Rincon 5 different from the Clifton 11?",
+        "answer": "Zappos lists light cushioning on the Rincon 5 and maximum cushioning on the Clifton 11. The Rincon 5 page lists a minimal mesh upper and a Durabrasion rubber outsole. The Clifton 11 is $155 and the Rincon 5 is $124.95. That gap is not a reason to treat them as the same shoe."
+      },
+      {
+        "question": "Is the Ghost 18 much cheaper than the Clifton 11?",
+        "answer": "Zappos lists the men's Ghost 18 at $149.95 and the men's Clifton 11 at $155. The Ghost 18 page describes a triple jacquard air mesh upper and DNA Loft V3 cushioning. Buy the Clifton 11 if you want the shoe that page describes."
+      },
+      {
+        "question": "Are these sneaker prices current?",
+        "answer": "They are estimates from the Zappos, Foot Locker, and Champs Sports pages checked on the date next to each price. Zappos listed the Clifton 11 at $155, the Rincon 5 at $124.95, the Ghost 18 at $149.95, and the GEL-Cumulus 28 at $109.95 on sale. Confirm each product page before you buy."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "dr-martens-1460-smooth-leather-boot",
+    "type": "worth-it",
+    "itemName": "Dr. Martens 1460 Smooth Leather Boot",
+    "category": "Shoes",
+    "verdict": "Wait",
+    "reasoning": "Wait. Dr. Martens lists the black 1460 Smooth Leather Lace Up Boots, style 11822006, at $180. The page lists a 100% leather upper, an inner of 25% leather and 75% textile, a PVC sole, yellow welt stitching, and an air-cushioned sole. Zappos lists the black Smooth pair at $179.95. Buy it if you want this 1460 and will wear it often. Skip $180 if a leather lace-up boot is enough.",
+    "priceEstimate": {
+      "low": 179.95,
+      "high": 180,
+      "currency": "USD",
+      "checkedOn": "2026-12-25",
+      "sources": [
+        {
+          "retailer": "Dr. Martens",
+          "url": "https://www.drmartens.com/us/en/1460-smooth-leather-lace-up-boots-black/p/11822006",
+          "checkedOn": "2026-12-25",
+          "price": 180
+        },
+        {
+          "retailer": "Zappos",
+          "url": "https://www.zappos.com/p/unisex-dr-martens-1460-smooth-leather-lace-up-boots-black-smooth/product/9959607/color/103",
+          "checkedOn": "2026-12-25",
+          "price": 179.95
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Clarks Desert Boots, men's, Beeswax",
+        "estimatedPrice": 140,
+        "why": "Zappos lists the men's Clarks Desert Boots in Beeswax at $140. The page lists premium leather, a lace fastening, and a plantation crepe sole. Dr. Martens lists a Smooth leather 1460 with an air-cushioned sole. It is a different boot.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-clarks-desert-boots/product/105990",
+            "checkedOn": "2026-12-25",
+            "price": 140
+          }
+        ]
+      },
+      {
+        "name": "Dr. Martens Combs Leather",
+        "estimatedPrice": 119.95,
+        "why": "Zappos lists the unisex Dr. Martens Combs Leather at a sale price of $119.95, with a list price of $140 on the same page. The page lists Crazy Horse or Wyoming leather, metal eyelets, a sidewall stitch, and a PVC outsole. The 1460 Smooth page lists Goodyear welt construction.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/unisex-dr-martens-combs-leather/product/9398541",
+            "checkedOn": "2026-12-25",
+            "price": 119.95
+          },
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/unisex-dr-martens-combs-leather/product/9398541",
+            "checkedOn": "2026-12-25",
+            "price": 140
+          }
+        ]
+      },
+      {
+        "name": "Steve Madden Troopah-C, men's, Black",
+        "estimatedPrice": 87.5,
+        "why": "Zappos lists the men's Steve Madden Troopah-C in Black at a sale price of $87.50, with a list price of $130 on the same page. The page lists a smooth leather upper, a lace-up closure, a side zip, welted construction, and a man-made lug sole. It is not the 1460.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-steve-madden-troopah-c-black/product/8985159/color/3",
+            "checkedOn": "2026-12-25",
+            "price": 87.5
+          },
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-steve-madden-troopah-c-black/product/8985159/color/3",
+            "checkedOn": "2026-12-25",
+            "price": 130
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Dr. Martens 1460 Smooth Leather Boot worth it?",
+        "answer": "At the $180 Dr. Martens listed for the black 1460 Smooth, wait unless you want this boot and will wear it often. Zappos listed the black Smooth pair at $179.95. If you only need a leather lace-up boot, Zappos lists Clarks Desert Boots at $140 and Dr. Martens Combs Leather at $119.95."
+      },
+      {
+        "question": "What does Dr. Martens say the 1460 Smooth is made of?",
+        "answer": "The black 1460 Smooth page lists a 100% leather upper, an inner of 25% leather and 75% textile, and a 100% PVC sole. It also lists yellow welt stitching, a scripted heel loop, a wide rounded toe, and an air-cushioned sole. Zappos lists Goodyear welt construction on the black Smooth pair."
+      },
+      {
+        "question": "Who should skip the 1460 Smooth?",
+        "answer": "Skip the $180 boot if you will not wear it often, or if the yellow welt stitching is not the point. Zappos lists Clarks Desert Boots at $140 and the men's Steve Madden Troopah-C at $87.50. Those are different boots from the 1460."
+      },
+      {
+        "question": "Is $180 the price I will pay today?",
+        "answer": "Not necessarily. $180 is the price on the Dr. Martens black 1460 Smooth page checked for this guide. Zappos listed the black Smooth pair at $179.95. Another color can change. Confirm the price in your cart. This figure is an estimate from that check, not a live feed."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "dr-martens-1460-smooth-leather-boot-dupes",
+    "type": "dupes",
+    "itemName": "Dr. Martens 1460 Smooth Leather Boot",
+    "category": "Shoes",
+    "verdict": "Skip",
+    "reasoning": "Skip paying $180 for the Dr. Martens 1460 Smooth Leather Boot if you only want a leather lace-up boot. Dr. Martens lists the black 1460 Smooth at $180. Zappos lists Clarks Desert Boots at $140, Dr. Martens Combs Leather at $119.95, and the men's Steve Madden Troopah-C at $87.50. Those are different boots. Buy the 1460 only if you want that one.",
+    "priceEstimate": {
+      "low": 179.95,
+      "high": 180,
+      "currency": "USD",
+      "checkedOn": "2026-12-25",
+      "sources": [
+        {
+          "retailer": "Dr. Martens",
+          "url": "https://www.drmartens.com/us/en/1460-smooth-leather-lace-up-boots-black/p/11822006",
+          "checkedOn": "2026-12-25",
+          "price": 180
+        },
+        {
+          "retailer": "Zappos",
+          "url": "https://www.zappos.com/p/unisex-dr-martens-1460-smooth-leather-lace-up-boots-black-smooth/product/9959607/color/103",
+          "checkedOn": "2026-12-25",
+          "price": 179.95
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Clarks Desert Boots, men's, Beeswax",
+        "estimatedPrice": 140,
+        "why": "Zappos lists the men's Clarks Desert Boots in Beeswax at $140. The page lists premium leather, a lace fastening, and a plantation crepe sole. Dr. Martens lists a Smooth leather 1460 with an air-cushioned sole. It is a different boot.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-clarks-desert-boots/product/105990",
+            "checkedOn": "2026-12-25",
+            "price": 140
+          }
+        ]
+      },
+      {
+        "name": "Dr. Martens Combs Leather",
+        "estimatedPrice": 119.95,
+        "why": "Zappos lists the unisex Dr. Martens Combs Leather at a sale price of $119.95, with a list price of $140 on the same page. The page lists Crazy Horse or Wyoming leather, metal eyelets, a sidewall stitch, and a PVC outsole. The 1460 Smooth page lists Goodyear welt construction.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/unisex-dr-martens-combs-leather/product/9398541",
+            "checkedOn": "2026-12-25",
+            "price": 119.95
+          },
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/unisex-dr-martens-combs-leather/product/9398541",
+            "checkedOn": "2026-12-25",
+            "price": 140
+          }
+        ]
+      },
+      {
+        "name": "Steve Madden Troopah-C, men's, Black",
+        "estimatedPrice": 87.5,
+        "why": "Zappos lists the men's Steve Madden Troopah-C in Black at a sale price of $87.50, with a list price of $130 on the same page. The page lists a smooth leather upper, a lace-up closure, a side zip, welted construction, and a man-made lug sole. It is not the 1460.",
+        "sources": [
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-steve-madden-troopah-c-black/product/8985159/color/3",
+            "checkedOn": "2026-12-25",
+            "price": 87.5
+          },
+          {
+            "retailer": "Zappos",
+            "url": "https://www.zappos.com/p/mens-steve-madden-troopah-c-black/product/8985159/color/3",
+            "checkedOn": "2026-12-25",
+            "price": 130
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced 1460 Smooth alternative?",
+        "answer": "Zappos lists Clarks Desert Boots at $140, Dr. Martens Combs Leather at $119.95, and the men's Steve Madden Troopah-C at $87.50. None of those pages describes the 1460 Smooth. Compare leather, sole, and shaft before you buy."
+      },
+      {
+        "question": "How is the Combs Leather different from the 1460?",
+        "answer": "Zappos lists the Combs Leather at $119.95 and describes a sidewall stitch and a PVC outsole. The 1460 Smooth page lists Goodyear welt construction and an air-cushioned sole. The lower price is not a claim that the boots wear the same way."
+      },
+      {
+        "question": "Is the Clarks Desert Boot the same shape?",
+        "answer": "No. Zappos lists the men's Clarks Desert Boots at $140, with premium leather, a lace fastening, and a plantation crepe sole. Dr. Martens lists the 1460 as a Smooth leather lace-up boot with yellow welt stitching. Compare the product pages before you treat them as the same boot."
+      },
+      {
+        "question": "Should I still buy the 1460 Smooth?",
+        "answer": "Buy it if you want the 1460 Smooth Leather Boot in particular and $180 is the price in your cart. Skip it if a leather lace-up boot is enough. Zappos lists the Troopah-C at $87.50. These figures are estimates from the check date, not live prices."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "marc-jacobs-the-tote-bag-medium",
+    "type": "worth-it",
+    "itemName": "Marc Jacobs The Tote Bag Medium",
+    "category": "Bags",
+    "verdict": "Wait",
+    "reasoning": "Wait. Nordstrom lists The Canvas Medium Tote Bag at $198. The page lists canvas, a top zip closure, top handles, an optional adjustable strap, one interior zip pocket, and two wall pockets. The Marc Jacobs page lists cotton canvas, a chunky top zip, one slip pocket, one card slot, and a removable crossbody strap. Buy it if you want this tote and will carry it often. Skip $198 if a canvas tote is enough.",
+    "priceEstimate": {
+      "low": 198,
+      "high": 198,
+      "currency": "USD",
+      "checkedOn": "2026-12-25",
+      "sources": [
+        {
+          "retailer": "Marc Jacobs",
+          "url": "https://www.marcjacobs.com/us-en/the-medium-tote-bag/M0016161.html",
+          "checkedOn": "2026-12-25",
+          "price": 198
+        },
+        {
+          "retailer": "Nordstrom",
+          "url": "https://www.nordstrom.com/s/marc-jacobs-the-canvas-medium-tote-bag/5518367",
+          "checkedOn": "2026-12-25",
+          "price": 198
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "L.L.Bean Boat and Tote Open-Top, Medium, Antique Olive",
+        "estimatedPrice": 39.95,
+        "why": "L.L.Bean lists the Medium Boat and Tote Open-Top in Antique Olive at $39.95. The page lists 24 oz cotton canvas, a double-layer base, double-stitched seams, and handles tested to 500 pounds. It is an open-top canvas tote, not the Marc Jacobs zip tote.",
+        "sources": [
+          {
+            "retailer": "L.L.Bean",
+            "url": "https://www.llbean.com/llb/shop/33381",
+            "checkedOn": "2026-12-25",
+            "price": 39.95
+          }
+        ]
+      },
+      {
+        "name": "Baggu Medium Nylon Reversible Tote",
+        "estimatedPrice": 58,
+        "why": "Baggu lists the Medium Nylon Reversible Tote at $58. The page lists recycled heavyweight nylon, two 13 inch drop shoulder straps, double snap closures, and an internal zip pouch. Nordstrom lists canvas on The Canvas Medium Tote Bag. The lower price is not a claim that the bags match.",
+        "sources": [
+          {
+            "retailer": "Baggu",
+            "url": "https://baggu.com/products/medium-nylon-reversible-tote",
+            "checkedOn": "2026-12-25",
+            "price": 58
+          }
+        ]
+      },
+      {
+        "name": "Lands' End Medium 5 Pocket Open Top Canvas Tote",
+        "estimatedPrice": 39.95,
+        "why": "Lands' End lists the Medium 5 Pocket Open Top Canvas Tote at $39.95, with a promo price of $29.96 with code HOLIDAYS on the same page. The page lists 100 percent cotton canvas, an outside pocket, four interior pockets, and a key ring. It is not the Marc Jacobs tote.",
+        "sources": [
+          {
+            "retailer": "Lands' End",
+            "url": "https://www.landsend.com/products/canvas-pocket-tote/id_299717",
+            "checkedOn": "2026-12-25",
+            "price": 39.95
+          },
+          {
+            "retailer": "Lands' End",
+            "url": "https://www.landsend.com/products/canvas-pocket-tote/id_299717",
+            "checkedOn": "2026-12-25",
+            "price": 29.96
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Marc Jacobs Medium Tote worth it?",
+        "answer": "At the $198 Nordstrom listed for The Canvas Medium Tote Bag, wait unless you want this tote and will carry it often. If you only need a canvas tote, L.L.Bean lists the Medium Boat and Tote Open-Top at $39.95 and Baggu lists the Medium Nylon Reversible Tote at $58."
+      },
+      {
+        "question": "What does Nordstrom say the Medium Tote is made of?",
+        "answer": "The Nordstrom page lists canvas, a top zip closure, top handles, an optional adjustable strap, one interior zip pocket, and two wall pockets. It lists 13 inch width, 10 inch height, and 7 inch depth. The Marc Jacobs page lists cotton canvas and a removable crossbody strap."
+      },
+      {
+        "question": "How can the Medium Tote be carried?",
+        "answer": "Nordstrom lists top handles and an optional adjustable strap, with a 4 inch strap drop and an 18 inch to 28 inch convertible strap drop. The Marc Jacobs page says you can carry it by the top handles or attach the adjustable, removable crossbody strap."
+      },
+      {
+        "question": "Who should skip the Medium Tote?",
+        "answer": "Skip the $198 bag if you will not carry it often, or if the Marc Jacobs branding is not the point. L.L.Bean lists the Medium Boat and Tote at $39.95. Lands' End lists a Medium 5 Pocket Open Top Canvas Tote at $39.95. Those are different bags."
+      },
+      {
+        "question": "Is $198 the price I will pay today?",
+        "answer": "Not necessarily. $198 is the price on the Marc Jacobs and Nordstrom Canvas Medium Tote pages checked for this guide. Another fabric or a print tote can change. Confirm the price in your cart. This figure is an estimate from that check, not a live feed."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "marc-jacobs-the-tote-bag-medium-dupes",
+    "type": "dupes",
+    "itemName": "Marc Jacobs The Tote Bag Medium",
+    "category": "Bags",
+    "verdict": "Skip",
+    "reasoning": "Skip paying $198 for The Canvas Medium Tote Bag if you only want a canvas tote. Nordstrom lists that bag at $198. L.L.Bean lists the Medium Boat and Tote Open-Top at $39.95. Baggu lists the Medium Nylon Reversible Tote at $58. Lands' End lists a Medium 5 Pocket Open Top Canvas Tote at $39.95. Those are different bags. Buy the Marc Jacobs tote only if you want that one.",
+    "priceEstimate": {
+      "low": 198,
+      "high": 198,
+      "currency": "USD",
+      "checkedOn": "2026-12-25",
+      "sources": [
+        {
+          "retailer": "Marc Jacobs",
+          "url": "https://www.marcjacobs.com/us-en/the-medium-tote-bag/M0016161.html",
+          "checkedOn": "2026-12-25",
+          "price": 198
+        },
+        {
+          "retailer": "Nordstrom",
+          "url": "https://www.nordstrom.com/s/marc-jacobs-the-canvas-medium-tote-bag/5518367",
+          "checkedOn": "2026-12-25",
+          "price": 198
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "L.L.Bean Boat and Tote Open-Top, Medium, Antique Olive",
+        "estimatedPrice": 39.95,
+        "why": "L.L.Bean lists the Medium Boat and Tote Open-Top in Antique Olive at $39.95. The page lists 24 oz cotton canvas, a double-layer base, double-stitched seams, and handles tested to 500 pounds. It is an open-top canvas tote, not the Marc Jacobs zip tote.",
+        "sources": [
+          {
+            "retailer": "L.L.Bean",
+            "url": "https://www.llbean.com/llb/shop/33381",
+            "checkedOn": "2026-12-25",
+            "price": 39.95
+          }
+        ]
+      },
+      {
+        "name": "Baggu Medium Nylon Reversible Tote",
+        "estimatedPrice": 58,
+        "why": "Baggu lists the Medium Nylon Reversible Tote at $58. The page lists recycled heavyweight nylon, two 13 inch drop shoulder straps, double snap closures, and an internal zip pouch. Nordstrom lists canvas on The Canvas Medium Tote Bag. The lower price is not a claim that the bags match.",
+        "sources": [
+          {
+            "retailer": "Baggu",
+            "url": "https://baggu.com/products/medium-nylon-reversible-tote",
+            "checkedOn": "2026-12-25",
+            "price": 58
+          }
+        ]
+      },
+      {
+        "name": "Lands' End Medium 5 Pocket Open Top Canvas Tote",
+        "estimatedPrice": 39.95,
+        "why": "Lands' End lists the Medium 5 Pocket Open Top Canvas Tote at $39.95, with a promo price of $29.96 with code HOLIDAYS on the same page. The page lists 100 percent cotton canvas, an outside pocket, four interior pockets, and a key ring. It is not the Marc Jacobs tote.",
+        "sources": [
+          {
+            "retailer": "Lands' End",
+            "url": "https://www.landsend.com/products/canvas-pocket-tote/id_299717",
+            "checkedOn": "2026-12-25",
+            "price": 39.95
+          },
+          {
+            "retailer": "Lands' End",
+            "url": "https://www.landsend.com/products/canvas-pocket-tote/id_299717",
+            "checkedOn": "2026-12-25",
+            "price": 29.96
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Medium Tote alternative?",
+        "answer": "L.L.Bean lists the Medium Boat and Tote Open-Top at $39.95. Baggu lists the Medium Nylon Reversible Tote at $58. Lands' End lists the Medium 5 Pocket Open Top Canvas Tote at $39.95. None of those pages describes the Marc Jacobs tote. Compare fabric, closure, and pockets before you buy."
+      },
+      {
+        "question": "How is the Boat and Tote different?",
+        "answer": "L.L.Bean lists $39.95 and describes 24 oz cotton canvas, an open top, a double-layer base, and handles tested to 500 pounds. Nordstrom lists The Canvas Medium Tote Bag at $198 with a top zip closure. The lower price is not a claim that the bags are the same."
+      },
+      {
+        "question": "Is the Baggu tote the same cloth?",
+        "answer": "No. Baggu lists the Medium Nylon Reversible Tote at $58 in recycled heavyweight nylon, with two 13 inch drop straps and an internal zip pouch. Nordstrom lists canvas on The Canvas Medium Tote Bag. Compare the product pages before you treat them as the same bag."
+      },
+      {
+        "question": "Should I still buy the Marc Jacobs tote?",
+        "answer": "Buy it if you want The Canvas Medium Tote Bag in particular and $198 is the price in your cart. Skip it if a canvas tote is enough. L.L.Bean lists the Medium Boat and Tote at $39.95. These figures are estimates from the check date, not live prices."
+      }
+    ],
+    "reviewed": true
   }
 ]
