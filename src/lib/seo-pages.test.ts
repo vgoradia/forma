@@ -7,7 +7,7 @@ import DupesGuidePage, {
   generateMetadata as dupesMetadata,
   generateStaticParams as dupesParams,
 } from "@/app/dupes/[slug]/page";
-import DupesIndexPage from "@/app/dupes/page";
+import DupesIndexPage, { metadata as dupesIndex } from "@/app/dupes/page";
 import sitemap, { buildSitemap } from "@/app/sitemap";
 import WorthItGuidePage, {
   generateMetadata as worthItMetadata,
@@ -26,6 +26,8 @@ import {
   formatCheckedOn,
   formatPriceSources,
   priceEstimateSentence,
+  dupesIndexStructuredData,
+  publishedDupesPages,
   publishedGuides,
   publishedWorthItPages,
   seoBreadcrumbLabel,
@@ -569,6 +571,49 @@ describe("seo guide metadata and json-ld", () => {
     assert.equal(indexData["@context"], "https://schema.org");
     assert.equal(indexData["@graph"][0]?.["@type"], "BreadcrumbList");
     assert.deepEqual(jsonLdIssues(indexData), []);
+  });
+
+  it("lists published worth-it and dupes guides in ItemList JSON-LD", () => {
+    function assertIndexItemList(
+      data: ReturnType<typeof worthItIndexStructuredData>,
+      published: ReturnType<typeof publishedWorthItPages>,
+      indexPath: "/worth-it" | "/dupes"
+    ) {
+      assert.deepEqual(jsonLdIssues(data), []);
+      const serialized = serializeJsonLd(data);
+      assert.equal(/aggregateRating|reviewCount|ratingValue|ratingCount/i.test(serialized), false);
+
+      const itemList = data["@graph"].find((node) => node["@type"] === "ItemList");
+      assert.ok(itemList);
+      assert.equal(itemList.numberOfItems, published.length);
+      const items = itemList.itemListElement as Array<{ position: number; name: string; url: string }>;
+      assert.equal(items.length, published.length);
+      assert.deepEqual(
+        items.map((item) => item.url),
+        published.map((page) => absoluteUrl(seoPagePath(page)))
+      );
+      items.forEach((item, index) => {
+        const page = published[index]!;
+        assert.equal(item.position, index + 1);
+        assert.equal(item.name, seoPageHeading(page));
+        assert.equal(item.url, absoluteUrl(seoPagePath(page)));
+      });
+      for (const page of seoPages.filter((entry) => !entry.reviewed)) {
+        assert.equal(
+          items.some((item) => item.url === absoluteUrl(seoPagePath(page))),
+          false,
+          page.slug
+        );
+      }
+      const crumbs = data["@graph"].find((node) => node["@type"] === "BreadcrumbList")?.itemListElement as Array<{
+        item: string;
+      }>;
+      assert.equal(crumbs.at(-1)?.item, absoluteUrl(indexPath));
+    }
+
+    assertIndexItemList(worthItIndexStructuredData(), publishedWorthItPages(), "/worth-it");
+    assertIndexItemList(dupesIndexStructuredData(), publishedDupesPages(), "/dupes");
+    assert.deepEqual(dupesIndex.robots, seoRobots(publishedDupesPages().length > 0));
   });
 
   it("keeps example copy generic and labels every price as an estimate", () => {
