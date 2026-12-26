@@ -8,6 +8,7 @@ const links = [
   { href: "/about", label: "About" },
   { href: "/worth-it", label: "Worth it" },
   { href: "/dupes", label: "Dupes" },
+  { href: "/keep-or-return", label: "Keep or return" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/affiliate-disclosure", label: "Affiliate disclosure" },

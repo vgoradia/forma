@@ -1,7 +1,9 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock, XCircle } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { EmailSignupForm } from "@/components/email-signup-form";
+import { GuideIndexCard } from "@/components/guide-index-card";
 import { MarketingHeader } from "@/components/marketing-header";
+import { SeoVerdictBadge } from "@/components/seo-verdict-badge";
 import { SiteFooter } from "@/components/site-footer";
 import { EMAIL_SIGNUP_SOURCES } from "@/lib/email-signup";
 import { KEEP_OR_RETURN_PATH } from "@/lib/keep-or-return";
@@ -17,9 +19,10 @@ import {
   serializeJsonLd,
   type SeoPageEntry,
   type SeoPageType,
-  type SeoVerdict,
 } from "@/lib/seo-pages";
 import { cn, formatPrice } from "@/lib/utils";
+
+export { SeoVerdictBadge };
 
 export const GUIDE_EMAIL_HEADING = "Want our next worth-it & dupe verdicts?";
 export const GUIDE_EMAIL_HELPER =
@@ -30,48 +33,6 @@ export const KEEP_OR_RETURN_GUIDE_CTA =
 export function guideEmailSource(type: SeoPageType | "hub"): string {
   if (type === "hub") return EMAIL_SIGNUP_SOURCES.guidesHub;
   return type === "worth-it" ? EMAIL_SIGNUP_SOURCES.guideWorthIt : EMAIL_SIGNUP_SOURCES.guideDupes;
-}
-
-const verdictTone: Record<
-  SeoVerdict,
-  { icon: typeof CheckCircle2; color: string; bg: string; border: string }
-> = {
-  Buy: {
-    icon: CheckCircle2,
-    color: "text-emerald-700",
-    bg: "bg-emerald-50",
-    border: "border-emerald-200",
-  },
-  Wait: {
-    icon: Clock,
-    color: "text-amber-600",
-    bg: "bg-amber-50",
-    border: "border-amber-200",
-  },
-  Skip: {
-    icon: XCircle,
-    color: "text-red-600",
-    bg: "bg-red-50",
-    border: "border-red-200",
-  },
-};
-
-export function SeoVerdictBadge({ verdict }: { verdict: SeoVerdict }) {
-  const tone = verdictTone[verdict];
-  const Icon = tone.icon;
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
-        tone.bg,
-        tone.border,
-        tone.color
-      )}
-    >
-      <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-      {verdict}
-    </span>
-  );
 }
 
 function EstimateMark() {
@@ -298,16 +259,16 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
 
 export function WorthItGuideLink({ entry }: { entry: SeoPageEntry }) {
   return (
-    <Link
-      href={seoPagePath(entry)}
-      className="block rounded-2xl border border-forma-border bg-white p-4 transition hover:border-indigo-200"
-    >
-      <span className="flex flex-wrap items-center gap-2">
-        <SeoVerdictBadge verdict={entry.verdict} />
-        <span className="text-xs font-medium text-forma-muted">{entry.category}</span>
-      </span>
-      <h2 className="mt-2 text-lg font-semibold text-gray-900">{seoPageHeading(entry)}</h2>
-      <span className="mt-2 block text-sm leading-relaxed text-forma-muted">{priceEstimateSentence(entry)}</span>
-    </Link>
+    <GuideIndexCard
+      entry={{
+        slug: entry.slug,
+        itemName: entry.itemName,
+        category: entry.category,
+        verdict: entry.verdict,
+        href: seoPagePath(entry),
+        heading: seoPageHeading(entry),
+        priceLabel: priceEstimateSentence(entry),
+      }}
+    />
   );
 }

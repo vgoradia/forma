@@ -782,6 +782,7 @@ describe("seo guide metadata and json-ld", () => {
     const footer = readFileSync(path.join(process.cwd(), "src/components/site-footer.tsx"), "utf8");
     assert.match(footer, /href: "\/worth-it"/);
     assert.match(footer, /href: "\/dupes"/);
+    assert.match(footer, /href: "\/keep-or-return"/);
 
     for (const entry of seoPages.filter((page) => page.reviewed)) {
       assert.ok(entry.priceEstimate.sources.length >= 1, entry.slug);

@@ -41,6 +41,7 @@ import { ScanLimitPanel } from "@/components/scan-limit-panel";
 import { ScanQuotaBanner } from "@/components/scan-quota-banner";
 import { useScanQuota } from "@/hooks/use-scan-quota";
 import { useSubscriptionPlan } from "@/hooks/use-subscription-plan";
+import { KEEP_OR_RETURN_PATH } from "@/lib/keep-or-return";
 
 const LOADING_STEPS = [
   "Identifying product...",
@@ -385,6 +386,15 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
           );
         })}
       </div>
+
+      {scanIntent !== "return_check" ? (
+        <p className="mb-4 text-sm leading-relaxed text-forma-muted">
+          Already bought it or got it as a gift?{" "}
+          <Link href={KEEP_OR_RETURN_PATH} className="tap-text font-medium text-forma-primary hover:underline">
+            Try Keep or return →
+          </Link>
+        </p>
+      ) : null}
 
       {blockedKind ? (
         <div ref={panelRef} tabIndex={-1} className="mb-4 scroll-mt-4 outline-none">

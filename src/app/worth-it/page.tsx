@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { GuideIndexBrowser } from "@/components/guide-index-browser";
 import {
   GuideConversionCards,
   ScanYourOwn,
   SeoFrame,
-  WorthItGuideLink,
   guideEmailSource,
 } from "@/components/seo-landing-page";
+import { guideIndexCards } from "@/lib/guide-index-cards";
 import {
   isSeoIndexServed,
   publishedWorthItPages,
@@ -30,13 +31,7 @@ export default function WorthItIndexPage() {
       <p className="mt-4 text-base leading-relaxed text-forma-muted">{WORTH_IT_INDEX_DESCRIPTION}</p>
 
       {published.length > 0 ? (
-        <ul className="mt-8 space-y-3">
-          {published.map((entry) => (
-            <li key={entry.slug}>
-              <WorthItGuideLink entry={entry} />
-            </li>
-          ))}
-        </ul>
+        <GuideIndexBrowser entries={guideIndexCards(published)} searchLabel="Search worth-it guides" />
       ) : (
         <p className="mt-8 rounded-2xl border border-forma-border bg-white p-4 text-sm leading-relaxed text-forma-muted">
           No guides are published yet. Each one is reviewed before it is listed here.
