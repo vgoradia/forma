@@ -55,9 +55,8 @@ describe("sitemap", () => {
     }
   });
 
-  it("includes the Batch 5 gift-card and winter guides and lists 45 URLs", () => {
+  it("includes the Batch 5 gift-card and winter guides", () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 45);
     for (const path of [
       "/worth-it/hoka-clifton-11",
       "/dupes/hoka-clifton-11-dupes",
@@ -65,6 +64,21 @@ describe("sitemap", () => {
       "/dupes/dr-martens-1460-smooth-leather-boot-dupes",
       "/worth-it/marc-jacobs-the-tote-bag-medium",
       "/dupes/marc-jacobs-the-tote-bag-medium-dupes",
+    ]) {
+      assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
+    }
+  });
+
+  it("includes the Batch 6 gift-card, return, and travel guides and lists 51 URLs", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.length, 51);
+    for (const path of [
+      "/worth-it/ugg-tasman-slipper",
+      "/dupes/ugg-tasman-slipper-dupes",
+      "/worth-it/lululemon-define-jacket",
+      "/dupes/lululemon-define-jacket-dupes",
+      "/worth-it/beis-the-weekender",
+      "/dupes/beis-the-weekender-dupes",
     ]) {
       assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
     }
