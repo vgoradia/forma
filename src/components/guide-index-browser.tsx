@@ -5,10 +5,10 @@ import { GuideIndexCard } from "@/components/guide-index-card";
 import {
   DEFAULT_GUIDE_INDEX_FILTERS,
   GUIDE_INDEX_ALL,
-  GUIDE_VERDICT_FILTERS,
   filterGuideIndex,
   guideIndexCategories,
   guideIndexResultLabel,
+  guideIndexVerdictFilters,
   type GuideIndexCardData,
   type GuideIndexFilters,
   type GuideVerdictFilter,
@@ -61,6 +61,7 @@ export function GuideIndexBrowser({
   const searchId = useId();
   const [filters, setFilters] = useState<GuideIndexFilters>(DEFAULT_GUIDE_INDEX_FILTERS);
   const categories = useMemo(() => [GUIDE_INDEX_ALL, ...guideIndexCategories(entries)], [entries]);
+  const verdicts = useMemo(() => guideIndexVerdictFilters(entries), [entries]);
   const visible = useMemo(() => filterGuideIndex(entries, filters), [entries, filters]);
   const visibleSlugs = useMemo(() => new Set(visible.map((entry) => entry.slug)), [visible]);
   const total = entries.length;
@@ -95,7 +96,7 @@ export function GuideIndexBrowser({
 
         <FilterPills
           label="Filter by verdict"
-          options={GUIDE_VERDICT_FILTERS}
+          options={verdicts}
           value={filters.verdict}
           onChange={(verdict) =>
             setFilters((current) => ({ ...current, verdict: verdict as GuideVerdictFilter }))

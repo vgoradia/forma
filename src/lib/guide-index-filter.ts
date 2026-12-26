@@ -30,6 +30,11 @@ export const DEFAULT_GUIDE_INDEX_FILTERS: GuideIndexFilters = {
   verdict: GUIDE_INDEX_ALL,
 };
 
+export function guideIndexVerdictFilters(entries: readonly GuideIndexFilterable[]): GuideVerdictFilter[] {
+  const present = new Set(entries.map((entry) => entry.verdict));
+  return GUIDE_VERDICT_FILTERS.filter((verdict) => verdict === GUIDE_INDEX_ALL || present.has(verdict));
+}
+
 export function guideIndexCategories(entries: readonly GuideIndexFilterable[]): string[] {
   const seen = new Set<string>();
   const categories: string[] = [];

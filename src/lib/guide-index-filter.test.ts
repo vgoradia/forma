@@ -10,6 +10,7 @@ import {
   guideIndexCategories,
   guideIndexFiltersAreDefault,
   guideIndexResultLabel,
+  guideIndexVerdictFilters,
   guideMatchesQuery,
   type GuideIndexFilterable,
 } from "@/lib/guide-index-filter";
@@ -65,6 +66,15 @@ describe("guide index filters", () => {
     assert.equal(guideIndexFiltersAreDefault({ query: "dunk", category: "All", verdict: "All" }), false);
     assert.equal(guideIndexResultLabel(5, 17), "Showing 5 of 17 guides");
     assert.deepEqual([...GUIDE_VERDICT_FILTERS], ["All", "Buy", "Wait", "Skip"]);
+    assert.deepEqual(guideIndexVerdictFilters(FIXTURES), ["All", "Buy", "Wait", "Skip"]);
+    assert.deepEqual(
+      guideIndexVerdictFilters(FIXTURES.filter((entry) => entry.verdict !== "Skip")),
+      ["All", "Buy", "Wait"]
+    );
+    assert.deepEqual(
+      guideIndexVerdictFilters(FIXTURES.filter((entry) => entry.verdict !== "Buy")),
+      ["All", "Wait", "Skip"]
+    );
   });
 
   it("derives unique category pills from the published entries", () => {
@@ -85,6 +95,15 @@ describe("guide index filters", () => {
     assert.equal(dupes.length, publishedDupesPages().length);
     assert.equal(worthIt.length > 0, true);
     assert.equal(dupes.length > 0, true);
+    assert.equal(guideIndexVerdictFilters(worthIt).includes("All"), true);
+    assert.equal(
+      guideIndexVerdictFilters(worthIt).every((verdict) => verdict === "All" || worthIt.some((card) => card.verdict === verdict)),
+      true
+    );
+    assert.equal(
+      guideIndexVerdictFilters(dupes).every((verdict) => verdict === "All" || dupes.some((card) => card.verdict === verdict)),
+      true
+    );
 
     for (const card of [...worthIt, ...dupes]) {
       assert.equal(card.href, seoPagePath({ type: card.href.startsWith("/dupes/") ? "dupes" : "worth-it", slug: card.slug }));
@@ -127,7 +146,9 @@ describe("guide index filters", () => {
     assert.match(browser, /hidden=\{!matched/);
     assert.match(browser, /Filter by category/);
     assert.match(browser, /Filter by verdict/);
+    assert.match(browser, /guideIndexVerdictFilters/);
     assert.equal(browser.includes("seo-pages"), false);
+    assert.equal(browser.includes("GUIDE_VERDICT_FILTERS"), false);
 
     assert.match(footer, /href: "\/keep-or-return"/);
     assert.match(footer, /label: "Keep or return"/);
@@ -137,9 +158,17 @@ describe("guide index filters", () => {
     assert.equal(worthItAt >= 0 && dupesAt > worthItAt && keepAt > dupesAt, true);
 
     assert.match(scan, /KEEP_OR_RETURN_PATH/);
+    assert.match(scan, /from "@\/lib\/keep-or-return-routes"/);
+    assert.equal(scan.includes('from "@/lib/keep-or-return"'), false);
     assert.match(scan, /Already bought it or got it as a gift\?/);
     assert.match(scan, /Try Keep or return/);
+    assert.match(scan, /\\u00A0/);
+    assert.match(scan, /whitespace-nowrap/);
     assert.match(scan, /scanIntent !== "return_check"/);
+    const routes = source("src/lib/keep-or-return-routes.ts");
+    assert.equal(routes.includes("seo-pages"), false);
+    assert.equal(routes.includes("seo-pages.json"), false);
+    assert.match(routes, /KEEP_OR_RETURN_PATH/);
     assert.equal(scan.includes("300"), false);
     assert.equal(/8\s+free\s+scans/i.test(scan), false);
     assert.equal(/8\s+scans/i.test(scan), false);
