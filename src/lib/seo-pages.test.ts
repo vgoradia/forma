@@ -98,6 +98,15 @@ const BATCH_5_GUIDES = [
   { type: "dupes", slug: "marc-jacobs-the-tote-bag-medium-dupes" },
 ] as const;
 
+const BATCH_6_GUIDES = [
+  { type: "worth-it", slug: "ugg-tasman-slipper" },
+  { type: "dupes", slug: "ugg-tasman-slipper-dupes" },
+  { type: "worth-it", slug: "lululemon-define-jacket" },
+  { type: "dupes", slug: "lululemon-define-jacket-dupes" },
+  { type: "worth-it", slug: "beis-the-weekender" },
+  { type: "dupes", slug: "beis-the-weekender-dupes" },
+] as const;
+
 const FORBIDDEN_COPY = [
   /\b\d[\d,]*\s+reviews?\b/i,
   /\b\d[\d,]*\s+(users|shoppers|customers|people|downloads)\b/i,
@@ -666,7 +675,7 @@ describe("seo guide metadata and json-ld", () => {
     assert.match(file, /"reviewed": false/);
     assert.match(file, /"reviewed": true/);
     assert.match(exampleCopy, /example guide/i);
-    assert.equal(reviewed.length, 34);
+    assert.equal(reviewed.length, 40);
     assert.equal(reviewed.some((entry) => entry.type === "worth-it"), true);
     assert.equal(reviewed.some((entry) => entry.type === "dupes"), true);
     for (const guide of BATCH_2_GUIDES) {
@@ -685,6 +694,11 @@ describe("seo guide metadata and json-ld", () => {
       assert.equal(entry.reviewed, true, guide.slug);
     }
     for (const guide of BATCH_5_GUIDES) {
+      const entry = getSeoPage(guide.type, guide.slug);
+      assert.ok(entry, guide.slug);
+      assert.equal(entry.reviewed, true, guide.slug);
+    }
+    for (const guide of BATCH_6_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
       assert.equal(entry.reviewed, true, guide.slug);
@@ -714,7 +728,7 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 3 gift and returns guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 45);
+    assert.equal(urls.length, 51);
     for (const guide of BATCH_3_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
@@ -736,7 +750,7 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 4 returns and gift-card guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 45);
+    assert.equal(urls.length, 51);
     for (const guide of BATCH_4_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
@@ -758,8 +772,30 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 5 gift-card and winter guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 45);
+    assert.equal(urls.length, 51);
     for (const guide of BATCH_5_GUIDES) {
+      const entry = getSeoPage(guide.type, guide.slug);
+      assert.ok(entry, guide.slug);
+      assert.equal(entry.reviewed, true, guide.slug);
+      assert.equal(urls.includes(absoluteUrl(seoPagePath(entry))), true, guide.slug);
+      assert.deepEqual(jsonLdIssues(seoPageStructuredData(entry)), [], guide.slug);
+      const metadata =
+        guide.type === "worth-it"
+          ? await worthItMetadata({ params: Promise.resolve({ slug: guide.slug }) })
+          : await dupesMetadata({ params: Promise.resolve({ slug: guide.slug }) });
+      assert.deepEqual(metadata.robots, { index: true, follow: true }, guide.slug);
+      const page =
+        guide.type === "worth-it"
+          ? await WorthItGuidePage({ params: Promise.resolve({ slug: guide.slug }) })
+          : await DupesGuidePage({ params: Promise.resolve({ slug: guide.slug }) });
+      assert.ok(page, guide.slug);
+    }
+  });
+
+  it("renders the Batch 6 gift-card, return, and travel guides and lists them in the sitemap", async () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.length, 51);
+    for (const guide of BATCH_6_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
       assert.equal(entry.reviewed, true, guide.slug);
