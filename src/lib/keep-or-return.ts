@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { KEEP_OR_RETURN_PATH, KEEP_OR_RETURN_SCAN_HREF } from "@/lib/keep-or-return-routes";
 import { GUEST_SCANS_PER_MONTH } from "@/lib/scan-quota";
 import { absoluteUrl } from "@/lib/seo";
 import {
@@ -8,8 +9,7 @@ import {
   type SeoPageEntry,
 } from "@/lib/seo-pages";
 
-export const KEEP_OR_RETURN_PATH = "/keep-or-return";
-export const KEEP_OR_RETURN_SCAN_HREF = "/scan?mode=return";
+export { KEEP_OR_RETURN_PATH, KEEP_OR_RETURN_SCAN_HREF };
 
 export const KEEP_OR_RETURN_TITLE = "Keep or return? — Forma";
 
