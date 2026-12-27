@@ -23,8 +23,10 @@ const pages = [
   "/worth-it",
   "/worth-it/black-satin-slip-dress",
   "/worth-it/white-leather-sneaker",
+  "/worth-it/hoka-clifton-11",
   "/dupes",
   "/dupes/cream-wool-coat",
+  "/dupes/hoka-clifton-11-dupes",
   "/this-page-does-not-exist",
 ];
 

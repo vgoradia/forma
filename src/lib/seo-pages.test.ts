@@ -576,6 +576,10 @@ describe("seo guide metadata and json-ld", () => {
         name: string;
         item: string;
       }>;
+      assert.equal(crumbs.length, 3);
+      assert.equal(crumbs[0]?.name, "Forma");
+      assert.equal(crumbs[1]?.name, entry.type === "worth-it" ? "Worth it" : "Dupes");
+      assert.equal(crumbs[1]?.item, absoluteUrl(entry.type === "worth-it" ? "/worth-it" : "/dupes"));
       assert.equal(crumbs.at(-1)?.name, seoBreadcrumbLabel(entry));
       assert.equal(crumbs.at(-1)?.item, absoluteUrl(seoPagePath(entry)));
       assert.equal(/aggregateRating|reviewCount|ratingValue/i.test(serialized), false);
