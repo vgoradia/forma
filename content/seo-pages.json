@@ -3516,7 +3516,7 @@
     "itemName": "Levi's 501 Original Fit men's jeans",
     "category": "Jeans",
     "verdict": "Wait",
-    "reasoning": "Wait. This guide covers the men's 501, which had clearer live prices than the women's listing. Zappos lists the men's Levi's 501 Original in At The Gallery at $74.99, with $84.95 as the list price. Nordstrom lists the men's Levi's 501 Original Fit Jeans in Tainted Day at $110. Zappos describes a regular fit through the thigh, a straight leg, and non-stretch denim. Buy the 501 if you want that jean. Skip $110 if a regular straight jean is enough.",
+    "reasoning": "Wait. This guide covers the men's 501 Original Fit. Zappos lists the men's Levi's 501 Original in At The Gallery at $74.99, with $84.95 as the list price. Nordstrom lists the men's Levi's 501 Original Fit Jeans in Tainted Day at $110. Zappos describes a regular fit through the thigh, a straight leg, and non-stretch denim. Buy the 501 if you want that jean. Skip $110 if a regular straight jean is enough.",
     "priceEstimate": {
       "low": 74.99,
       "high": 110,
@@ -3602,12 +3602,12 @@
         "answer": "At the $110 Nordstrom listed for the men's 501 Original Fit in Tainted Day, wait unless you want that jean. Zappos lists a men's 501 Original in At The Gallery at $74.99. If a regular straight jean is enough, Zappos lists the men's 505 Regular at $64.99."
       },
       {
-        "question": "Why does this guide cover the men's 501?",
-        "answer": "The men's 501 had clearer live retailer prices on the check date. Zappos lists a men's 501 Original at $74.99, with $84.95 as the list price, and Nordstrom lists a men's 501 Original Fit at $110. Women's 501 listings checked for this guide used different product names and prices."
+        "question": "Does this guide cover the men's 501?",
+        "answer": "Yes. This guide covers the men's 501 Original Fit. Zappos lists a men's 501 Original at $74.99, with $84.95 as the list price, and Nordstrom lists a men's 501 Original Fit at $110."
       },
       {
         "question": "What does Zappos say the 501 Original is made of?",
-        "answer": "The men's 501 Original page lists a regular fit through the thigh, a straight leg, non-stretch denim, a five-pocket design, and a zip-fly with a buttoned closure. It says 100% cotton except on noted washes, and it names stretch washes that add elastane."
+        "answer": "The men's 501 Original page lists a regular fit through the thigh, a straight leg, non-stretch denim, and a five-pocket design. It says 100% cotton except on noted washes, and it names stretch washes that add elastane."
       },
       {
         "question": "Are January sale prices the same on every 501 wash?",
