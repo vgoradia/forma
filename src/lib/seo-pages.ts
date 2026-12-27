@@ -336,6 +336,26 @@ export function seoBreadcrumbLabel(entry: Pick<SeoPageEntry, "type" | "itemName"
   return entry.type === "dupes" ? seoPageHeading(entry) : entry.itemName;
 }
 
+export type SeoBreadcrumb = {
+  href: string;
+  label: string;
+};
+
+/** Visible and JSON-LD trail: Home (Forma) > Worth it|Dupes > item. */
+export function seoPageBreadcrumbs(
+  entry: Pick<SeoPageEntry, "type" | "itemName" | "slug">
+): SeoBreadcrumb[] {
+  const hub =
+    entry.type === "worth-it"
+      ? { href: "/worth-it", label: "Worth it" }
+      : { href: "/dupes", label: "Dupes" };
+  return [
+    { href: "/", label: "Forma" },
+    hub,
+    { href: seoPagePath(entry), label: seoBreadcrumbLabel(entry) },
+  ];
+}
+
 export function formatCheckedOn(isoDate: string): string {
   const match = DATE_PATTERN.exec(isoDate);
   if (!match) return isoDate;
@@ -531,13 +551,9 @@ function breadcrumbItem(position: number, name: string, path: string): JsonLdNod
 export function seoPageStructuredData(entry: SeoPageEntry): SeoJsonLd {
   const path = seoPagePath(entry);
   const pageUrl = absoluteUrl(path);
-  const crumbs: JsonLdNode[] = [breadcrumbItem(1, "Forma", "/")];
-  if (entry.type === "worth-it") {
-    crumbs.push(breadcrumbItem(2, "Worth it", "/worth-it"));
-    crumbs.push(breadcrumbItem(3, seoBreadcrumbLabel(entry), path));
-  } else {
-    crumbs.push(breadcrumbItem(2, seoBreadcrumbLabel(entry), path));
-  }
+  const crumbs: JsonLdNode[] = seoPageBreadcrumbs(entry).map((crumb, index) =>
+    breadcrumbItem(index + 1, crumb.label, crumb.href)
+  );
 
   return {
     "@context": "https://schema.org",
@@ -676,6 +692,9 @@ export function jsonLdIssues(data: unknown): string[] {
           issues.push(`breadcrumb ${index} needs an absolute item URL`);
         }
       });
+      if (product && items.length !== 3) {
+        issues.push("guide BreadcrumbList needs Home, hub, and item");
+      }
     }
   }
 

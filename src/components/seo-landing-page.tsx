@@ -7,11 +7,14 @@ import { SeoVerdictBadge } from "@/components/seo-verdict-badge";
 import { SiteFooter } from "@/components/site-footer";
 import { EMAIL_SIGNUP_SOURCES } from "@/lib/email-signup";
 import { KEEP_OR_RETURN_PATH } from "@/lib/keep-or-return";
+import { guideIndexCards } from "@/lib/guide-index-cards";
+import { relatedReviewedGuides, reviewedPairedSeoGuide } from "@/lib/seo-guide-links";
 import {
   SEO_PRICE_NOTE,
   formatPriceSources,
   priceEstimateSentence,
   seoBreadcrumbLabel,
+  seoPageBreadcrumbs,
   seoPageHeading,
   seoPagePath,
   seoPageStructuredData,
@@ -129,21 +132,52 @@ function Crumb({ href, children }: { href: string; children: string }) {
   );
 }
 
+function PairedGuideLink({ entry }: { entry: SeoPageEntry }) {
+  const heading = seoPageHeading(entry);
+  const label = entry.type === "dupes" ? `See the paired dupes guide: ${heading}` : `See the paired worth-it guide: ${heading}`;
+  return (
+    <Link
+      href={seoPagePath(entry)}
+      className="mt-3 flex min-h-11 w-full items-center justify-between gap-3 rounded-2xl border border-indigo-200 bg-white px-4 py-3 text-sm font-semibold leading-snug text-gray-900 transition hover:border-indigo-300 sm:px-5"
+    >
+      <span>{label}</span>
+      <ArrowRight className="h-4 w-4 shrink-0 text-forma-primary" aria-hidden="true" />
+    </Link>
+  );
+}
+
+function RelatedGuideLink({
+  href,
+  heading,
+  category,
+}: {
+  href: string;
+  heading: string;
+  category: string;
+}) {
+  return (
+    <Link
+      href={href}
+      className="flex min-h-11 w-full flex-col justify-center rounded-2xl border border-forma-border bg-white px-4 py-3 transition hover:border-indigo-200"
+    >
+      <span className="text-sm font-semibold leading-snug text-gray-900">{heading}</span>
+      <span className="mt-1 text-xs font-medium text-forma-muted">{category}</span>
+    </Link>
+  );
+}
+
 export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
   const heading = seoPageHeading(entry);
-  const crumbs =
-    entry.type === "worth-it"
-      ? [
-          { href: "/", label: "Forma" },
-          { href: "/worth-it", label: "Worth it" },
-        ]
-      : [{ href: "/", label: "Forma" }];
+  const crumbs = seoPageBreadcrumbs(entry);
+  const currentCrumb = crumbs.at(-1);
+  const pair = reviewedPairedSeoGuide(entry);
+  const related = guideIndexCards(relatedReviewedGuides(entry));
 
   return (
     <SeoFrame jsonLd={seoPageStructuredData(entry)}>
       <nav aria-label="Breadcrumb">
         <ol className="flex flex-wrap items-center gap-x-2 text-sm text-forma-muted">
-          {crumbs.map((crumb, index) => (
+          {crumbs.slice(0, -1).map((crumb, index) => (
             <li key={crumb.href} className="inline-flex items-center gap-2">
               {index > 0 ? (
                 <span aria-hidden="true" className="text-forma-border">
@@ -158,7 +192,7 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
               /
             </span>
             <span aria-current="page" className="inline-flex min-h-11 items-center font-medium text-gray-900">
-              {seoBreadcrumbLabel(entry)}
+              {currentCrumb?.label ?? seoBreadcrumbLabel(entry)}
             </span>
           </li>
         </ol>
@@ -183,6 +217,8 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
       </div>
 
       <KeepOrReturnGuideCta className="mt-3" />
+
+      {pair ? <PairedGuideLink entry={pair} /> : null}
 
       <section className="mt-8 rounded-2xl border border-forma-border bg-white p-4 sm:p-5" aria-labelledby="price-heading">
         <h2 id="price-heading" className="text-lg font-semibold text-gray-900">
@@ -239,6 +275,21 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
           ))}
         </dl>
       </section>
+
+      {related.length > 0 ? (
+        <section className="mt-8" aria-labelledby="related-guides-heading">
+          <h2 id="related-guides-heading" className="text-lg font-semibold text-gray-900">
+            Related guides
+          </h2>
+          <ul className="mt-4 space-y-3">
+            {related.map((guide) => (
+              <li key={guide.href}>
+                <RelatedGuideLink href={guide.href} heading={guide.heading} category={guide.category} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <section className="mt-8 rounded-2xl border border-forma-border bg-white p-4 sm:p-5">
         <h2 className="text-lg font-semibold text-gray-900">Check the item in front of you</h2>
