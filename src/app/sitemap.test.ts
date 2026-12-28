@@ -83,7 +83,7 @@ describe("sitemap", () => {
     }
   });
 
-  it("includes the Batch 7 January fitness, sale, and wardrobe guides and lists 57 URLs", () => {
+  it("includes the Batch 7 January fitness, sale, and wardrobe guides", () => {
     const urls = sitemap().map((entry) => entry.url);
     for (const path of [
       "/worth-it/on-cloudmonster",

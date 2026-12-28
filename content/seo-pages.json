@@ -4128,7 +4128,7 @@
     "itemName": "Dyson Airwrap i.d. multi-styler",
     "category": "Hair",
     "verdict": "Wait",
-    "reasoning": "Wait. Dyson lists the Airwrap i.d. Straight+Wavy in Plum/Copper at $499.99, with $649.99 as the original price. Dyson also lists the Straight+Wavy Prussian Blue/Rich Copper Airwrap i.d. at $649.99. The Plum/Copper page lists 6-in-1 drying and styling, Bluetooth to the MyDyson app, a conical barrel, and heat kept under 302 F. Shark lists the FlexStyle 5-in-1 at $249.99. Buy the Airwrap i.d. only if you want that tool.",
+    "reasoning": "Wait. Dyson lists the Airwrap i.d. Straight+Wavy in Plum/Copper at $499.99, with $649.99 as the original price. Dyson also lists the Straight+Wavy Prussian Blue/Rich Copper Airwrap i.d. at $649.99. The Plum/Copper page lists 6-in-1 drying and styling, Bluetooth to the MyDyson app, a conical barrel, and heat kept under 302 F. Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. Buy the Airwrap i.d. only if you want that tool.",
     "priceEstimate": {
       "low": 499.99,
       "high": 649.99,
@@ -4158,15 +4158,9 @@
     "dupes": [
       {
         "name": "Shark FlexStyle 5-in-1 Air Styler and Hair Dryer, Stone, HD430",
-        "estimatedPrice": 249.99,
-        "why": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $249.99, with $349.99 as the price it was reduced from. The page lists a dryer that twists into a multi-styler, 1.25 inch auto-wrap curlers, an oval brush, a paddle brush, and a concentrator. It is a different tool from the Airwrap i.d.",
+        "estimatedPrice": 349.99,
+        "why": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. The page lists a dryer that twists into a multi-styler, 1.25 inch auto-wrap curlers, an oval brush, a paddle brush, and a concentrator. It is a different tool from the Airwrap i.d.",
         "sources": [
-          {
-            "retailer": "Shark",
-            "url": "https://www.sharkninja.com/shark-flexstyle-air-styling-drying-system/HD430.html",
-            "checkedOn": "2026-12-28",
-            "price": 249.99
-          },
           {
             "retailer": "Shark",
             "url": "https://www.sharkninja.com/shark-flexstyle-air-styling-drying-system/HD430.html",
@@ -4192,7 +4186,7 @@
     "faqs": [
       {
         "question": "Is the Dyson Airwrap i.d. worth $499.99?",
-        "answer": "At the $499.99 Dyson listed for the Plum/Copper Straight+Wavy Airwrap i.d., wait unless you want this tool and will style with it often. Dyson lists another Airwrap i.d. colorway at $649.99. Shark lists the FlexStyle 5-in-1 at $249.99."
+        "answer": "At the $499.99 Dyson listed for the Plum/Copper Straight+Wavy Airwrap i.d., wait unless you want this tool and will style with it often. Dyson lists another Airwrap i.d. colorway at $649.99. Shark lists the FlexStyle 5-in-1 HD430 at $349.99."
       },
       {
         "question": "What does the Airwrap i.d. include?",
@@ -4219,7 +4213,7 @@
     "itemName": "Dyson Airwrap i.d. multi-styler",
     "category": "Hair",
     "verdict": "Skip",
-    "reasoning": "Skip paying $499.99 for the Airwrap i.d. if a dryer or multi-styler is enough. Dyson lists the Plum/Copper Straight+Wavy at $499.99, with $649.99 as the original price, and lists another colorway at $649.99. Shark lists the FlexStyle 5-in-1 HD430 at $249.99. Ulta lists the Revlon One-Step Volumizer 1.0 at $49.99. Those are different tools. Buy the Airwrap i.d. only if you want that one.",
+    "reasoning": "Skip paying $499.99 for the Airwrap i.d. if a dryer or multi-styler is enough. Dyson lists the Plum/Copper Straight+Wavy at $499.99, with $649.99 as the original price, and lists another colorway at $649.99. Shark lists the FlexStyle 5-in-1 HD430 at $349.99. Ulta lists the Revlon One-Step Volumizer 1.0 at $49.99. Those are different tools. Buy the Airwrap i.d. only if you want that one.",
     "priceEstimate": {
       "low": 499.99,
       "high": 649.99,
@@ -4249,15 +4243,9 @@
     "dupes": [
       {
         "name": "Shark FlexStyle 5-in-1 Air Styler and Hair Dryer, Stone, HD430",
-        "estimatedPrice": 249.99,
-        "why": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $249.99, with $349.99 as the price it was reduced from. The page lists a dryer that twists into a multi-styler, 1.25 inch auto-wrap curlers, an oval brush, a paddle brush, and a concentrator. It is a different tool from the Airwrap i.d.",
+        "estimatedPrice": 349.99,
+        "why": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. The page lists a dryer that twists into a multi-styler, 1.25 inch auto-wrap curlers, an oval brush, a paddle brush, and a concentrator. It is a different tool from the Airwrap i.d.",
         "sources": [
-          {
-            "retailer": "Shark",
-            "url": "https://www.sharkninja.com/shark-flexstyle-air-styling-drying-system/HD430.html",
-            "checkedOn": "2026-12-28",
-            "price": 249.99
-          },
           {
             "retailer": "Shark",
             "url": "https://www.sharkninja.com/shark-flexstyle-air-styling-drying-system/HD430.html",
@@ -4283,11 +4271,11 @@
     "faqs": [
       {
         "question": "What is a lower-priced Airwrap i.d. alternative?",
-        "answer": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $249.99. Ulta lists the Revlon One-Step Volumizer 1.0 in Black at $49.99. Neither page describes the Dyson Airwrap i.d. Compare attachments, heat, and the styles you actually use."
+        "answer": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. Ulta lists the Revlon One-Step Volumizer 1.0 in Black at $49.99. Neither page describes the Dyson Airwrap i.d. Compare attachments, heat, and the styles you actually use."
       },
       {
         "question": "How is the Shark FlexStyle different from the Airwrap i.d.?",
-        "answer": "Shark lists the FlexStyle 5-in-1 at $249.99 and describes a dryer that twists into a multi-styler with auto-wrap curlers. Dyson lists the Airwrap i.d. at $499.99 with app-connected i.d. curl timing. The lower price is not a claim that the tools are the same."
+        "answer": "Shark lists the FlexStyle 5-in-1 HD430 at $349.99 and describes a dryer that twists into a multi-styler with auto-wrap curlers. Dyson lists the Airwrap i.d. at $499.99 with app-connected i.d. curl timing. The lower price is not a claim that the tools are the same."
       },
       {
         "question": "Is the Revlon One-Step an Airwrap dupe?",
@@ -4295,7 +4283,7 @@
       },
       {
         "question": "Should I still buy the Airwrap i.d.?",
-        "answer": "Buy it if you want the Airwrap i.d. in particular and $499.99 is the price in your cart. Skip it if a multi-styler or blow-dry brush is enough. Shark lists the FlexStyle 5-in-1 at $249.99. These figures are estimates from the check date."
+        "answer": "Buy it if you want the Airwrap i.d. in particular and $499.99 is the price in your cart. Skip it if a multi-styler or blow-dry brush is enough. Shark lists the FlexStyle 5-in-1 HD430 at $349.99. These figures are estimates from the check date."
       }
     ],
     "reviewed": true
@@ -4398,7 +4386,7 @@
     "itemName": "Oura Ring 5",
     "category": "Wearables",
     "verdict": "Skip",
-    "reasoning": "Skip paying $399 for Oura Ring 5 if a smart ring without Oura's membership is enough. Oura lists Ring 5 in Silver at $399 and Gold at $499, and says full app use needs a membership. Oura lists Ring 4 in Silver at $349. Ultrahuman lists the Ring AIR at $349 with no subscription for core features. Samsung lists the Galaxy Ring at $399.99. Those are different rings. Buy Ring 5 only if you want Oura.",
+    "reasoning": "Skip paying $399 for Oura Ring 5 if a cheaper Oura model or a no-membership ring is enough. Oura lists Ring 5 in Silver at $399 and Gold at $499, and says full app use needs a membership. Oura lists Ring 4 in Silver at $349. Ultrahuman lists the Ring AIR at $349 with no subscription for core features. Samsung lists the Galaxy Ring at $399.99. Those are different rings. Buy Ring 5 only if you want Oura.",
     "priceEstimate": {
       "low": 399,
       "high": 499,
