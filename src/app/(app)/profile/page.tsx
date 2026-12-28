@@ -30,7 +30,7 @@ import {
 import { countWardrobeItems } from "@/lib/scan-helpers";
 import { PageContainer } from "@/components/page-container";
 import { LogoMark } from "@/components/logo";
-import { GoogleSignInButton, UserAvatar } from "@/components/auth-ui";
+import { SignInOptions, UserAvatar } from "@/components/auth-ui";
 import { FormaPlusBanner } from "@/components/forma-plus-cta";
 import { useAuth } from "@/components/auth-provider";
 import { useUserProfile } from "@/hooks/use-user-profile";
@@ -107,7 +107,7 @@ function ToggleRow({
 function authStatusFromUrl(): string | null {
   if (typeof window === "undefined") return null;
   const auth = new URLSearchParams(window.location.search).get("auth");
-  if (auth === "error") return "Google sign-in failed. Try again.";
+  if (auth === "error") return "Sign-in failed. Try again.";
   if (auth === "unconfigured") return "Sign-in is not configured on this deployment yet.";
   return null;
 }
@@ -237,7 +237,7 @@ export default function ProfilePage() {
               {profile.isAuthenticated
                 ? plan === "plus"
                   ? "Forma Plus"
-                  : profile.email ?? "Signed in with Google"
+                  : profile.email ?? "Signed in"
                 : `Guest · ${scans.length} scans saved locally`}
             </p>
           </div>
@@ -253,7 +253,7 @@ export default function ProfilePage() {
               Sign out
             </button>
           ) : (
-            <GoogleSignInButton redirectTo="/profile" label="Sign in with Google" />
+            <SignInOptions redirectTo="/profile" googleLabel="Sign in with Google" />
           )}
         </div>
       </div>

@@ -24,7 +24,7 @@ const stack = [
   "Next.js 16 + TypeScript",
   "Anthropic Claude (product ID + verdicts)",
   "Serper (product search & images)",
-  "Supabase Auth (Google sign-in)",
+  "Supabase Auth (Google and email sign-in)",
   "Vercel (hosting + analytics)",
   "Cloudflare (DNS + domain)",
 ];

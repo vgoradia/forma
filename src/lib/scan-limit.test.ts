@@ -33,7 +33,8 @@ describe("out-of-scans copy", () => {
       assert.equal(/8\s+scans/i.test(file), false);
       assert.equal(file.includes("300"), false);
     }
-    assert.match(panel, /Sign in with Google for more free scans/);
+    assert.match(panel, /GUEST_SIGN_IN_LABEL/);
+    assert.match(panel, /SignInOptions/);
     assert.match(panel, /startCheckout/);
     assert.match(panel, /FORMA_PLUS_PERKS/);
     assert.equal(panel.includes('href="/profile'), false);

@@ -46,7 +46,7 @@ export function ScanQuotaBanner({
           </p>
           <p className="mt-0.5 text-xs text-forma-muted">
             {isGuest
-              ? "Sign in with Google for more free scans."
+              ? "Sign in for more free scans."
               : "Forma Plus is unlimited scans with generous fair use. Cancel anytime."}
           </p>
         </div>
@@ -69,7 +69,7 @@ export function ScanQuotaBanner({
       <p className="font-medium text-gray-900">{label}</p>
       <p className="mt-0.5 text-xs text-forma-muted">
         {isGuest && remaining === 1
-          ? "Sign in with Google when you want more free scans."
+          ? "Sign in when you want more free scans."
           : intent === "return_check"
             ? "Each scan gives you a keep / return / exchange call with prices and dupes."
             : "Each scan gives you a buy / wait / skip verdict with prices and dupes."}

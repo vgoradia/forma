@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef } from "react";
-import { GoogleSignInButton } from "@/components/auth-ui";
+import { SignInOptions } from "@/components/auth-ui";
 import { useFormaPlusCheckout } from "@/hooks/use-forma-plus-checkout";
 import { SCAN_UPGRADE_RESUME_PATH } from "@/lib/checkout-return";
 import { FORMA_PLUS_PERKS } from "@/lib/plus-perks";
@@ -78,13 +78,13 @@ export function ScanLimitPanel({
         </h2>
         <p className="mt-1 text-sm leading-relaxed text-amber-950">
           {preserveInput
-            ? "Sign in with Google for more free scans. A screenshot, link, or description you add below stays on this page."
-            : "Sign in with Google for more free scans."}
+            ? "Sign in for more free scans. A screenshot, link, or description you add below stays on this page."
+            : "Sign in for more free scans."}
         </p>
-        <GoogleSignInButton
+        <SignInOptions
           redirectTo={returnTo}
-          label={GUEST_SIGN_IN_LABEL}
-          variant="primary"
+          googleLabel={GUEST_SIGN_IN_LABEL}
+          googleVariant="primary"
           className="mt-4"
           onBeforeSignIn={flushScanDraft}
         />

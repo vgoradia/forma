@@ -66,7 +66,7 @@ export async function POST(request?: Request) {
   } = await supabase.auth.getUser();
 
   if (!user?.email) {
-    return NextResponse.json({ error: "Sign in with Google to upgrade." }, { status: 401 });
+    return NextResponse.json({ error: "Sign in to upgrade." }, { status: 401 });
   }
 
   let returnTo: string | null;

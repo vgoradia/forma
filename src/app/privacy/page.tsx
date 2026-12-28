@@ -27,7 +27,7 @@ export default function PrivacyPage() {
             you sign in or clear it.
           </li>
           <li>
-            <strong>Account.</strong> If you sign in with Google, we receive your name, email, and profile photo.
+            <strong>Account.</strong> If you sign in with Google, we receive your name, email, and profile photo. If you sign in with email, we receive your email address.
           </li>
           <li>
             <strong>Payments.</strong> If you buy Forma Plus, our payment processor receives your email and payment

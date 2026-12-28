@@ -66,7 +66,7 @@ export default function OnboardingPage() {
           }}
           className="mt-3 w-full rounded-2xl border border-forma-border bg-white py-3.5 text-sm font-semibold text-forma-primary"
         >
-          Sign in with Google
+          Sign in
         </button>
 
         <div className="mt-6 flex items-start gap-3 rounded-2xl bg-emerald-50 p-4">

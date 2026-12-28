@@ -195,7 +195,7 @@ describe("launch claims", () => {
     const login = source("src/app/login/login-content.tsx");
     assert.match(
       login,
-      /Google sign-in creates your account automatically and saves your scan history to it\./
+      /Sign-in creates your account automatically and saves your scan history to it\./
     );
     assert.match(
       login,
