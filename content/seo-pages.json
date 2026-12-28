@@ -3953,5 +3953,519 @@
       }
     ],
     "reviewed": true
+  },
+  {
+    "slug": "owala-freesip-24oz-stainless-steel",
+    "type": "worth-it",
+    "itemName": "Owala FreeSip 24 oz Stainless Steel",
+    "category": "Home & Lifestyle",
+    "verdict": "Buy",
+    "reasoning": "Buy. Owala lists the stainless steel FreeSip 24 oz in Shy Marshmallow at $29.99. The page lists a leak-proof lid, a patented FreeSip spout with a built-in straw so you can sip upright or swig tilted, triple-layer insulation, 24 hours cold, and a limited lifetime warranty. Owala says the stainless bottle should not hold hot, carbonated, or perishable liquids. Simple Modern lists a 24 oz Mesa Loop at $24.99. Buy the FreeSip if you want that spout.",
+    "priceEstimate": {
+      "low": 29.99,
+      "high": 29.99,
+      "currency": "USD",
+      "checkedOn": "2026-12-28",
+      "sources": [
+        {
+          "retailer": "Owala",
+          "url": "https://owalalife.com/products/freesip?Color=Shy+Marshmallow&Material=Stainless+Steel&Size=24oz",
+          "checkedOn": "2026-12-28",
+          "price": 29.99
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Simple Modern Mesa Loop 24 oz with Covered Straw",
+        "estimatedPrice": 24.99,
+        "why": "Simple Modern lists the Mesa Loop 24 oz with Covered Straw at $24.99. The page lists a locking straw, a covered lid, a folding loop handle, cupholder fit, and double-wall stainless steel. It is a straw bottle, not Owala's sip-or-swig FreeSip spout.",
+        "sources": [
+          {
+            "retailer": "Simple Modern",
+            "url": "https://www.simplemodern.com/products/mesa-loop-24oz-10",
+            "checkedOn": "2026-12-28",
+            "price": 24.99
+          }
+        ]
+      },
+      {
+        "name": "Hydro Flask 24 oz Wide Mouth with Flex Straw Cap",
+        "estimatedPrice": 39.95,
+        "why": "Hydro Flask lists the 24 oz Wide Mouth with Flex Straw Cap at $39.95. The page lists TempShield double-wall insulation, 24 hours cold, a leakproof straw cap, cupholder fit, and dishwasher-safe construction. It costs more than the $29.99 Owala FreeSip.",
+        "sources": [
+          {
+            "retailer": "Hydro Flask",
+            "url": "https://www.hydroflask.com/24-oz-wide-mouth-with-flex-straw-cap",
+            "checkedOn": "2026-12-28",
+            "price": 39.95
+          }
+        ]
+      },
+      {
+        "name": "Takeya Actives 24 oz with Straw Lid",
+        "estimatedPrice": 32.99,
+        "why": "Takeya lists the 24 oz Actives Water Bottle With Straw Lid at $32.99. The collection page lists insulated Actives bottles in that size. It is a straw bottle with a folding lid, not Owala's FreeSip spout that sips upright or swigs tilted.",
+        "sources": [
+          {
+            "retailer": "Takeya",
+            "url": "https://takeyausa.com/collections/24oz-water-bottles",
+            "checkedOn": "2026-12-28",
+            "price": 32.99
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Owala FreeSip 24 oz worth $29.99?",
+        "answer": "Yes, if you want the FreeSip spout and will use the bottle often. Owala lists the stainless steel 24 oz in Shy Marshmallow at $29.99. If a covered straw bottle is enough, Simple Modern lists the Mesa Loop 24 oz at $24.99."
+      },
+      {
+        "question": "Can I put coffee or soda in the stainless FreeSip?",
+        "answer": "Owala says the Stainless Steel FreeSip water bottle should not be used with hot, carbonated, or perishable liquids, and to stick to water. For hot or carbonated drinks, Owala points to its tumbler products."
+      },
+      {
+        "question": "Is the Owala FreeSip lid dishwasher safe?",
+        "answer": "Owala says the lids are top-rack dishwasher safe and the straws can go in the silverware bin. The cups are technically dishwasher safe, but Owala strongly recommends hand-washing them to keep the finish."
+      },
+      {
+        "question": "How is the FreeSip different from a straw bottle?",
+        "answer": "Owala says you can hold the FreeSip upright and sip through the built-in straw, or tilt it back to swig through the wide-mouth opening. One push opens it and one push locks it. A straw-only bottle does not add that swig opening."
+      },
+      {
+        "question": "Is the FreeSip cheaper than a Hydro Flask 24 oz?",
+        "answer": "On the pages checked for this guide, yes. Owala lists the stainless FreeSip 24 oz at $29.99. Hydro Flask lists the 24 oz Wide Mouth with Flex Straw Cap at $39.95. Confirm both prices before you buy. These figures are estimates from the check date."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "owala-freesip-24oz-stainless-steel-dupes",
+    "type": "dupes",
+    "itemName": "Owala FreeSip 24 oz Stainless Steel",
+    "category": "Home & Lifestyle",
+    "verdict": "Wait",
+    "reasoning": "Wait. Owala lists the stainless steel FreeSip 24 oz at $29.99. Simple Modern lists the Mesa Loop 24 oz with Covered Straw at $24.99. Hydro Flask lists the 24 oz Wide Mouth with Flex Straw Cap at $39.95. Takeya lists the 24 oz Actives straw-lid bottle at $32.99. Those are straw bottles, not the FreeSip sip-or-swig spout. Buy the Owala if you want that spout. Skip it if a cheaper straw bottle is enough.",
+    "priceEstimate": {
+      "low": 29.99,
+      "high": 29.99,
+      "currency": "USD",
+      "checkedOn": "2026-12-28",
+      "sources": [
+        {
+          "retailer": "Owala",
+          "url": "https://owalalife.com/products/freesip?Color=Shy+Marshmallow&Material=Stainless+Steel&Size=24oz",
+          "checkedOn": "2026-12-28",
+          "price": 29.99
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Simple Modern Mesa Loop 24 oz with Covered Straw",
+        "estimatedPrice": 24.99,
+        "why": "Simple Modern lists the Mesa Loop 24 oz with Covered Straw at $24.99. The page lists a locking straw, a covered lid, a folding loop handle, cupholder fit, and double-wall stainless steel. It is a straw bottle, not Owala's sip-or-swig FreeSip spout.",
+        "sources": [
+          {
+            "retailer": "Simple Modern",
+            "url": "https://www.simplemodern.com/products/mesa-loop-24oz-10",
+            "checkedOn": "2026-12-28",
+            "price": 24.99
+          }
+        ]
+      },
+      {
+        "name": "Hydro Flask 24 oz Wide Mouth with Flex Straw Cap",
+        "estimatedPrice": 39.95,
+        "why": "Hydro Flask lists the 24 oz Wide Mouth with Flex Straw Cap at $39.95. The page lists TempShield double-wall insulation, 24 hours cold, a leakproof straw cap, cupholder fit, and dishwasher-safe construction. It costs more than the $29.99 Owala FreeSip.",
+        "sources": [
+          {
+            "retailer": "Hydro Flask",
+            "url": "https://www.hydroflask.com/24-oz-wide-mouth-with-flex-straw-cap",
+            "checkedOn": "2026-12-28",
+            "price": 39.95
+          }
+        ]
+      },
+      {
+        "name": "Takeya Actives 24 oz with Straw Lid",
+        "estimatedPrice": 32.99,
+        "why": "Takeya lists the 24 oz Actives Water Bottle With Straw Lid at $32.99. The collection page lists insulated Actives bottles in that size. It is a straw bottle with a folding lid, not Owala's FreeSip spout that sips upright or swigs tilted.",
+        "sources": [
+          {
+            "retailer": "Takeya",
+            "url": "https://takeyausa.com/collections/24oz-water-bottles",
+            "checkedOn": "2026-12-28",
+            "price": 32.99
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Owala FreeSip alternative?",
+        "answer": "Simple Modern lists the Mesa Loop 24 oz with Covered Straw at $24.99. Owala lists the stainless FreeSip 24 oz at $29.99. The Mesa Loop is a covered straw bottle, not a sip-or-swig FreeSip spout."
+      },
+      {
+        "question": "Is the Hydro Flask 24 oz cheaper than the Owala FreeSip?",
+        "answer": "No. Hydro Flask lists the 24 oz Wide Mouth with Flex Straw Cap at $39.95. Owala lists the stainless FreeSip 24 oz at $29.99. The Hydro Flask page lists a leakproof straw cap and 24 hours cold. It is a different lid."
+      },
+      {
+        "question": "How is the Takeya 24 oz different from the FreeSip?",
+        "answer": "Takeya lists the 24 oz Actives Water Bottle With Straw Lid at $32.99. Owala lists the FreeSip 24 oz at $29.99 and describes a spout that lets you sip through a straw or swig from a wide opening. Compare the lids before you buy."
+      },
+      {
+        "question": "Should I still buy the Owala FreeSip?",
+        "answer": "Buy it if you want the FreeSip spout and $29.99 is the price in your cart. Wait if a straw bottle is enough. Simple Modern lists the Mesa Loop 24 oz at $24.99. These figures are estimates from the check date, not live prices."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "dyson-airwrap-id-multi-styler",
+    "type": "worth-it",
+    "itemName": "Dyson Airwrap i.d. multi-styler",
+    "category": "Hair",
+    "verdict": "Wait",
+    "reasoning": "Wait. Dyson lists the Airwrap i.d. Straight+Wavy in Plum/Copper at $499.99, with $649.99 as the original price. Dyson also lists the Straight+Wavy Prussian Blue/Rich Copper Airwrap i.d. at $649.99. The Plum/Copper page lists 6-in-1 drying and styling, Bluetooth to the MyDyson app, a conical barrel, and heat kept under 302 F. Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. Buy the Airwrap i.d. only if you want that tool.",
+    "priceEstimate": {
+      "low": 499.99,
+      "high": 649.99,
+      "currency": "USD",
+      "checkedOn": "2026-12-28",
+      "sources": [
+        {
+          "retailer": "Dyson",
+          "url": "https://www.dyson.com/hair-care/hair-stylers/airwrap-id/straight-wavy-plum-copper",
+          "checkedOn": "2026-12-28",
+          "price": 499.99
+        },
+        {
+          "retailer": "Dyson",
+          "url": "https://www.dyson.com/hair-care/hair-stylers/airwrap-id/straight-wavy-plum-copper",
+          "checkedOn": "2026-12-28",
+          "price": 649.99
+        },
+        {
+          "retailer": "Dyson",
+          "url": "https://www.dyson.com/deals/beauty-deals",
+          "checkedOn": "2026-12-28",
+          "price": 649.99
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Shark FlexStyle 5-in-1 Air Styler and Hair Dryer, Stone, HD430",
+        "estimatedPrice": 349.99,
+        "why": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. The page lists a dryer that twists into a multi-styler, 1.25 inch auto-wrap curlers, an oval brush, a paddle brush, and a concentrator. It is a different tool from the Airwrap i.d.",
+        "sources": [
+          {
+            "retailer": "Shark",
+            "url": "https://www.sharkninja.com/shark-flexstyle-air-styling-drying-system/HD430.html",
+            "checkedOn": "2026-12-28",
+            "price": 349.99
+          }
+        ]
+      },
+      {
+        "name": "Revlon One-Step Volumizer 1.0, Black",
+        "estimatedPrice": 49.99,
+        "why": "Ulta lists the Revlon One-Step Volumizer 1.0 Blow-Dryer Brush in Black at $49.99. The page lists a 2.8 inch oval brush, ionic drying, two heat and speed settings, and a cool option. It dries and volumizes. It does not wrap curls the way Dyson describes Coanda airflow.",
+        "sources": [
+          {
+            "retailer": "Ulta",
+            "url": "https://www.ulta.com/p/one-step-volumizer-10-blow-dryer-brush-xlsImpprod14811059?sku=2308191",
+            "checkedOn": "2026-12-28",
+            "price": 49.99
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Dyson Airwrap i.d. worth $499.99?",
+        "answer": "At the $499.99 Dyson listed for the Plum/Copper Straight+Wavy Airwrap i.d., wait unless you want this tool and will style with it often. Dyson lists another Airwrap i.d. colorway at $649.99. Shark lists the FlexStyle 5-in-1 HD430 at $349.99."
+      },
+      {
+        "question": "What does the Airwrap i.d. include?",
+        "answer": "The Plum/Copper Straight+Wavy page lists a conical Airwrap barrel, a 1.6 inch long barrel, a fast dryer, a dryer and flyaway smoother, a large round volumizing brush, an anti-snag loop brush, a filter cleaning brush, and a presentation case."
+      },
+      {
+        "question": "Does the Airwrap i.d. use extreme heat?",
+        "answer": "Dyson says intelligent heat control keeps temperatures under 302 F, and that the Coanda effect wraps hair with air. The page lists 3 heat settings, 3 speeds, and a 1.4 lb weight. Confirm the current specs on the store page."
+      },
+      {
+        "question": "Are January sale prices the same on every Airwrap i.d.?",
+        "answer": "No. Dyson lists the Plum/Copper Straight+Wavy at $499.99, with $649.99 as the original price. Dyson lists the Prussian Blue/Rich Copper Straight+Wavy at $649.99. Confirm the colorway and the price before you buy."
+      },
+      {
+        "question": "Is the Airwrap Co-anda2x the same tool?",
+        "answer": "No. This guide covers the Airwrap i.d. Dyson sells a separate Airwrap Co-anda2x multi-styler. Check the model name on the product page. A sale on one Airwrap does not set the price of the other."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "dyson-airwrap-id-multi-styler-dupes",
+    "type": "dupes",
+    "itemName": "Dyson Airwrap i.d. multi-styler",
+    "category": "Hair",
+    "verdict": "Skip",
+    "reasoning": "Skip paying $499.99 for the Airwrap i.d. if a dryer or multi-styler is enough. Dyson lists the Plum/Copper Straight+Wavy at $499.99, with $649.99 as the original price, and lists another colorway at $649.99. Shark lists the FlexStyle 5-in-1 HD430 at $349.99. Ulta lists the Revlon One-Step Volumizer 1.0 at $49.99. Those are different tools. Buy the Airwrap i.d. only if you want that one.",
+    "priceEstimate": {
+      "low": 499.99,
+      "high": 649.99,
+      "currency": "USD",
+      "checkedOn": "2026-12-28",
+      "sources": [
+        {
+          "retailer": "Dyson",
+          "url": "https://www.dyson.com/hair-care/hair-stylers/airwrap-id/straight-wavy-plum-copper",
+          "checkedOn": "2026-12-28",
+          "price": 499.99
+        },
+        {
+          "retailer": "Dyson",
+          "url": "https://www.dyson.com/hair-care/hair-stylers/airwrap-id/straight-wavy-plum-copper",
+          "checkedOn": "2026-12-28",
+          "price": 649.99
+        },
+        {
+          "retailer": "Dyson",
+          "url": "https://www.dyson.com/deals/beauty-deals",
+          "checkedOn": "2026-12-28",
+          "price": 649.99
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Shark FlexStyle 5-in-1 Air Styler and Hair Dryer, Stone, HD430",
+        "estimatedPrice": 349.99,
+        "why": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. The page lists a dryer that twists into a multi-styler, 1.25 inch auto-wrap curlers, an oval brush, a paddle brush, and a concentrator. It is a different tool from the Airwrap i.d.",
+        "sources": [
+          {
+            "retailer": "Shark",
+            "url": "https://www.sharkninja.com/shark-flexstyle-air-styling-drying-system/HD430.html",
+            "checkedOn": "2026-12-28",
+            "price": 349.99
+          }
+        ]
+      },
+      {
+        "name": "Revlon One-Step Volumizer 1.0, Black",
+        "estimatedPrice": 49.99,
+        "why": "Ulta lists the Revlon One-Step Volumizer 1.0 Blow-Dryer Brush in Black at $49.99. The page lists a 2.8 inch oval brush, ionic drying, two heat and speed settings, and a cool option. It dries and volumizes. It does not wrap curls the way Dyson describes Coanda airflow.",
+        "sources": [
+          {
+            "retailer": "Ulta",
+            "url": "https://www.ulta.com/p/one-step-volumizer-10-blow-dryer-brush-xlsImpprod14811059?sku=2308191",
+            "checkedOn": "2026-12-28",
+            "price": 49.99
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Airwrap i.d. alternative?",
+        "answer": "Shark lists the FlexStyle 5-in-1 HD430 in Stone at $349.99. Ulta lists the Revlon One-Step Volumizer 1.0 in Black at $49.99. Neither page describes the Dyson Airwrap i.d. Compare attachments, heat, and the styles you actually use."
+      },
+      {
+        "question": "How is the Shark FlexStyle different from the Airwrap i.d.?",
+        "answer": "Shark lists the FlexStyle 5-in-1 HD430 at $349.99 and describes a dryer that twists into a multi-styler with auto-wrap curlers. Dyson lists the Airwrap i.d. at $499.99 with app-connected i.d. curl timing. The lower price is not a claim that the tools are the same."
+      },
+      {
+        "question": "Is the Revlon One-Step an Airwrap dupe?",
+        "answer": "No. Ulta lists the Revlon One-Step Volumizer 1.0 at $49.99 as a blow-dryer brush with a 2.8 inch oval barrel. Dyson describes Coanda airflow that wraps hair around Airwrap barrels. Use the Revlon if a volumizing brush is enough."
+      },
+      {
+        "question": "Should I still buy the Airwrap i.d.?",
+        "answer": "Buy it if you want the Airwrap i.d. in particular and $499.99 is the price in your cart. Skip it if a multi-styler or blow-dry brush is enough. Shark lists the FlexStyle 5-in-1 HD430 at $349.99. These figures are estimates from the check date."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "oura-ring-5",
+    "type": "worth-it",
+    "itemName": "Oura Ring 5",
+    "category": "Wearables",
+    "verdict": "Wait",
+    "reasoning": "Wait. Oura lists the Ring 5 in Silver at $399 and in Gold at $499. The Silver page lists titanium, waterproofing up to 100 meters, IP68, a width of 6.09 mm, a thickness of 2.28 mm, and 6-9 days of battery life. Oura says that without a membership the ring can be used only with limited functionality. Ultrahuman lists the Ring AIR at $349 and says core features need no subscription. Buy Ring 5 only if you want Oura and will keep the membership.",
+    "priceEstimate": {
+      "low": 399,
+      "high": 499,
+      "currency": "USD",
+      "checkedOn": "2026-12-28",
+      "sources": [
+        {
+          "retailer": "Oura",
+          "url": "https://ouraring.com/store/rings/oura-ring-5/silver",
+          "checkedOn": "2026-12-28",
+          "price": 399
+        },
+        {
+          "retailer": "Oura",
+          "url": "https://ouraring.com/store/rings/oura-ring-5/gold",
+          "checkedOn": "2026-12-28",
+          "price": 499
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Oura Ring 4, Silver",
+        "estimatedPrice": 349,
+        "why": "Oura lists the Ring 4 in Silver at $349. The page lists titanium, water resistance up to 100 meters, 5-8 days of battery life, and the same membership limit: without a membership the ring works only with limited functionality. It is the previous Oura generation, not Ring 5.",
+        "sources": [
+          {
+            "retailer": "Oura",
+            "url": "https://ouraring.com/store/rings/oura-ring-4/silver",
+            "checkedOn": "2026-12-28",
+            "price": 349
+          }
+        ]
+      },
+      {
+        "name": "Ultrahuman Ring AIR",
+        "estimatedPrice": 349,
+        "why": "Ultrahuman lists the Ring AIR at $349. The page lists titanium, up to 10 days of battery, water resistance to 100 metres, and no subscription for core features. Oura says Ring 5 needs a membership for full app access. It is a different ring and app.",
+        "sources": [
+          {
+            "retailer": "Ultrahuman",
+            "url": "https://www.ultrahuman.com/na/ring/buy/",
+            "checkedOn": "2026-12-28",
+            "price": 349
+          }
+        ]
+      },
+      {
+        "name": "Samsung Galaxy Ring",
+        "estimatedPrice": 399.99,
+        "why": "Samsung lists the Galaxy Ring at $399.99 on the buy page, in Titanium Black, Gold, and Silver. Some sizes were out of stock on the check date. Samsung says a single charge can last up to 7 days. It is a different ring from Oura Ring 5.",
+        "sources": [
+          {
+            "retailer": "Samsung",
+            "url": "https://www.samsung.com/us/rings/galaxy-ring/buy/",
+            "checkedOn": "2026-12-28",
+            "price": 399.99
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "Is the Oura Ring 5 worth $399?",
+        "answer": "At the $399 Oura listed for Ring 5 in Silver, wait unless you want Oura's app and will wear the ring every day. Gold is $499. Oura says full app access needs a membership. Ultrahuman lists the Ring AIR at $349 with no subscription for core features."
+      },
+      {
+        "question": "Can I use Oura Ring 5 without a subscription?",
+        "answer": "Oura says membership unlocks the full Oura App, and that without a membership the ring can be used only with limited functionality. Factor that ongoing cost in before a January health purchase. This guide does not treat the ring price as the full cost."
+      },
+      {
+        "question": "How should I size the Oura Ring 5?",
+        "answer": "Oura recommends a sizing kit because Oura sizes differ slightly from standard ring sizes and half sizes are not available. Wear the sizing ring for at least 24 hours, including sleep. If you are between sizes, Oura recommends the smaller size."
+      },
+      {
+        "question": "Is Oura Ring 4 still sold?",
+        "answer": "Yes. Oura lists the Ring 4 in Silver at $349. Ring 5 in Silver is $399. Ring 4 is the previous generation. Confirm the model name, size, and price before you buy a January wearable."
+      },
+      {
+        "question": "What does Oura Ring 5 track?",
+        "answer": "Oura lists sleep, activity, readiness, daytime stress, heart health, and women's health insights. The Silver page lists red and infrared LEDs for blood oxygen, green and infrared LEDs for heart rate, a temperature sensor, and an accelerometer."
+      }
+    ],
+    "reviewed": true
+  },
+  {
+    "slug": "oura-ring-5-dupes",
+    "type": "dupes",
+    "itemName": "Oura Ring 5",
+    "category": "Wearables",
+    "verdict": "Skip",
+    "reasoning": "Skip paying $399 for Oura Ring 5 if a cheaper Oura model or a no-membership ring is enough. Oura lists Ring 5 in Silver at $399 and Gold at $499, and says full app use needs a membership. Oura lists Ring 4 in Silver at $349. Ultrahuman lists the Ring AIR at $349 with no subscription for core features. Samsung lists the Galaxy Ring at $399.99. Those are different rings. Buy Ring 5 only if you want Oura.",
+    "priceEstimate": {
+      "low": 399,
+      "high": 499,
+      "currency": "USD",
+      "checkedOn": "2026-12-28",
+      "sources": [
+        {
+          "retailer": "Oura",
+          "url": "https://ouraring.com/store/rings/oura-ring-5/silver",
+          "checkedOn": "2026-12-28",
+          "price": 399
+        },
+        {
+          "retailer": "Oura",
+          "url": "https://ouraring.com/store/rings/oura-ring-5/gold",
+          "checkedOn": "2026-12-28",
+          "price": 499
+        }
+      ]
+    },
+    "dupes": [
+      {
+        "name": "Oura Ring 4, Silver",
+        "estimatedPrice": 349,
+        "why": "Oura lists the Ring 4 in Silver at $349. The page lists titanium, water resistance up to 100 meters, 5-8 days of battery life, and the same membership limit: without a membership the ring works only with limited functionality. It is the previous Oura generation, not Ring 5.",
+        "sources": [
+          {
+            "retailer": "Oura",
+            "url": "https://ouraring.com/store/rings/oura-ring-4/silver",
+            "checkedOn": "2026-12-28",
+            "price": 349
+          }
+        ]
+      },
+      {
+        "name": "Ultrahuman Ring AIR",
+        "estimatedPrice": 349,
+        "why": "Ultrahuman lists the Ring AIR at $349. The page lists titanium, up to 10 days of battery, water resistance to 100 metres, and no subscription for core features. Oura says Ring 5 needs a membership for full app access. It is a different ring and app.",
+        "sources": [
+          {
+            "retailer": "Ultrahuman",
+            "url": "https://www.ultrahuman.com/na/ring/buy/",
+            "checkedOn": "2026-12-28",
+            "price": 349
+          }
+        ]
+      },
+      {
+        "name": "Samsung Galaxy Ring",
+        "estimatedPrice": 399.99,
+        "why": "Samsung lists the Galaxy Ring at $399.99 on the buy page, in Titanium Black, Gold, and Silver. Some sizes were out of stock on the check date. Samsung says a single charge can last up to 7 days. It is a different ring from Oura Ring 5.",
+        "sources": [
+          {
+            "retailer": "Samsung",
+            "url": "https://www.samsung.com/us/rings/galaxy-ring/buy/",
+            "checkedOn": "2026-12-28",
+            "price": 399.99
+          }
+        ]
+      }
+    ],
+    "faqs": [
+      {
+        "question": "What is a lower-priced Oura Ring 5 alternative?",
+        "answer": "Oura lists the Ring 4 in Silver at $349. Ultrahuman lists the Ring AIR at $349. Oura lists Ring 5 in Silver at $399. Neither alternative is Ring 5. Compare membership rules, sizing, and the app before you buy."
+      },
+      {
+        "question": "Does the Ultrahuman Ring AIR need a subscription?",
+        "answer": "Ultrahuman says there are no recurring subscription fees for accessing Ring AIR data, and that core features need no subscription. Oura says Ring 5 without a membership works only with limited functionality. Compare that rule, not only the ring price."
+      },
+      {
+        "question": "Is the Galaxy Ring cheaper than Oura Ring 5?",
+        "answer": "Samsung lists the Galaxy Ring at $399.99. Oura lists Ring 5 in Silver at $399. The Samsung buy page showed some sizes out of stock on the check date. Price is not the reason to pick one ring over the other."
+      },
+      {
+        "question": "Should I still buy Oura Ring 5?",
+        "answer": "Buy it if you want Oura Ring 5 in particular and $399 is the price in your cart, and you will keep the membership. Skip it if a ring with no core subscription is enough. Ultrahuman lists the Ring AIR at $349. These figures are estimates."
+      }
+    ],
+    "reviewed": true
   }
 ]

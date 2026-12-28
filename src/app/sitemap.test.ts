@@ -83,9 +83,8 @@ describe("sitemap", () => {
     }
   });
 
-  it("includes the Batch 7 January fitness, sale, and wardrobe guides and lists 57 URLs", () => {
+  it("includes the Batch 7 January fitness, sale, and wardrobe guides", () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 57);
     for (const path of [
       "/worth-it/on-cloudmonster",
       "/dupes/on-cloudmonster-dupes",
@@ -93,6 +92,21 @@ describe("sitemap", () => {
       "/dupes/levis-501-original-jeans-dupes",
       "/worth-it/aritzia-effortless-pant",
       "/dupes/aritzia-effortless-pant-dupes",
+    ]) {
+      assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
+    }
+  });
+
+  it("includes the Batch 8 January hydration, hair-tool, and health-ring guides and lists 63 URLs", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.length, 63);
+    for (const path of [
+      "/worth-it/owala-freesip-24oz-stainless-steel",
+      "/dupes/owala-freesip-24oz-stainless-steel-dupes",
+      "/worth-it/dyson-airwrap-id-multi-styler",
+      "/dupes/dyson-airwrap-id-multi-styler-dupes",
+      "/worth-it/oura-ring-5",
+      "/dupes/oura-ring-5-dupes",
     ]) {
       assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
     }
