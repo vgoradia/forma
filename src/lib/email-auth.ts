@@ -49,6 +49,8 @@ export function emailSignInErrorMessage(error: unknown): string {
 
   if (
     status === 429 ||
+    code === "over_email_send_rate_limit" ||
+    code === "over_request_rate_limit" ||
     code.includes("rate_limit") ||
     message.includes("rate limit") ||
     message.includes("too many") ||
@@ -59,22 +61,26 @@ export function emailSignInErrorMessage(error: unknown): string {
   }
 
   if (
+    code === "email_address_invalid" ||
+    code === "validation_failed" ||
     message.includes("invalid email") ||
     message.includes("unable to validate email") ||
     message.includes("email address is invalid") ||
-    code === "validation_failed"
+    /email address ".+" is invalid/.test(message)
   ) {
     return EMAIL_SIGN_IN_INVALID_MESSAGE;
   }
 
   if (
+    code === "otp_disabled" ||
+    code === "email_provider_disabled" ||
+    code === "email_address_not_authorized" ||
     message.includes("email logins are disabled") ||
     message.includes("email provider is disabled") ||
     message.includes("signups not allowed") ||
     message.includes("unsupported provider") ||
     message.includes("provider is not enabled") ||
-    code === "otp_disabled" ||
-    code === "email_provider_disabled"
+    message.includes("email address not authorized")
   ) {
     return EMAIL_SIGN_IN_DISABLED_MESSAGE;
   }

@@ -85,7 +85,19 @@ describe("email sign-in form states", () => {
 
   it("maps invalid email, rate limits, and a disabled provider to friendly copy", () => {
     assert.equal(emailSignInErrorMessage({ message: "Unable to validate email address: invalid format" }), EMAIL_SIGN_IN_INVALID_MESSAGE);
+    assert.equal(
+      emailSignInErrorMessage({
+        code: "email_address_invalid",
+        message: 'Email address "forma-test+otp@example.com" is invalid',
+      }),
+      EMAIL_SIGN_IN_INVALID_MESSAGE
+    );
     assert.equal(emailSignInErrorMessage({ status: 429, message: "email rate limit exceeded" }), EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE);
+    assert.equal(emailSignInErrorMessage({ code: "over_request_rate_limit" }), EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE);
+    assert.equal(
+      emailSignInErrorMessage({ code: "email_address_not_authorized", message: "Email address not authorized" }),
+      EMAIL_SIGN_IN_DISABLED_MESSAGE
+    );
     assert.equal(
       emailSignInErrorMessage({ message: "For security purposes, you can only request this after 51 seconds." }),
       EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE
@@ -104,6 +116,7 @@ describe("email sign-in form states", () => {
     assert.match(authUi, /aria-live="polite"/);
     assert.match(authUi, /view\.buttonLabel/);
     assert.match(source("src/lib/email-auth.ts"), /Email me a sign-in link/);
+    assert.equal(authUi.includes("example.com"), false);
     assert.equal(authUi.indexOf("GoogleSignInButton") < authUi.indexOf("EmailSignInForm"), true);
 
     for (const file of [

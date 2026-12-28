@@ -175,7 +175,7 @@ export function EmailSignInForm({
           }
         }}
         className="min-h-11 w-full rounded-2xl border border-forma-border bg-white px-4 py-3 text-sm text-gray-900 outline-none ring-forma-primary/30 placeholder:text-forma-muted focus:ring-2 disabled:opacity-60"
-        placeholder="you@example.com"
+        placeholder="you@yourdomain.com"
       />
       <button
         type="submit"
