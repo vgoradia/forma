@@ -1,5 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import type { EmailOtpType } from "@supabase/supabase-js";
+import { isEmailOtpType } from "@/lib/email-auth";
 import { safeSameOriginPath } from "@/lib/plus-checkout";
 import {
   REFERRAL_COOKIE_NAME,
@@ -12,6 +14,8 @@ import { getSupabaseAnonKey, getSupabaseUrl, isSupabaseConfigured } from "@/lib/
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
+  const tokenHash = searchParams.get("token_hash");
+  const otpType = searchParams.get("type");
   const origin = request.nextUrl.origin;
   const safeNext = safeSameOriginPath(searchParams.get("next"), "/home", origin);
 
@@ -19,7 +23,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.redirect(`${origin}/profile?auth=unconfigured`);
   }
 
-  if (!code) {
+  if (searchParams.get("error")) {
+    return NextResponse.redirect(`${origin}/profile?auth=error`);
+  }
+
+  if (!code && !(tokenHash && isEmailOtpType(otpType))) {
     return NextResponse.redirect(`${origin}/profile?auth=error`);
   }
 
@@ -43,7 +51,12 @@ export async function GET(request: NextRequest) {
     },
   });
 
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { error } = code
+    ? await supabase.auth.exchangeCodeForSession(code)
+    : await supabase.auth.verifyOtp({
+        token_hash: tokenHash!,
+        type: otpType as EmailOtpType,
+      });
   if (error) {
     console.error("Auth callback exchange failed:", error.message);
     return NextResponse.redirect(`${origin}/profile?auth=error`);

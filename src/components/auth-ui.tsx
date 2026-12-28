@@ -1,8 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useState, type FormEvent } from "react";
 import { Loader2 } from "lucide-react";
 import { useAuth } from "@/components/auth-provider";
+import {
+  EMAIL_SIGN_IN_INVALID_MESSAGE,
+  emailSignInErrorMessage,
+  emailSignInFormView,
+  normalizeAuthEmail,
+  type EmailSignInStatus,
+} from "@/lib/email-auth";
 import { cn } from "@/lib/utils";
 
 function GoogleIcon({ className }: { className?: string }) {
@@ -88,6 +95,138 @@ export function GoogleSignInButton({
         <span className="min-w-0 text-center leading-snug">{pending ? "Redirecting…" : label}</span>
       </button>
       {error && <p className="text-center text-xs text-red-600">{error}</p>}
+    </div>
+  );
+}
+
+export function EmailSignInForm({
+  redirectTo = "/home",
+  className,
+  onBeforeSignIn,
+}: {
+  redirectTo?: string;
+  className?: string;
+  onBeforeSignIn?: () => Promise<void> | void;
+}) {
+  const { configured, signInWithEmail } = useAuth();
+  const inputId = useId();
+  const statusId = useId();
+  const [email, setEmail] = useState("");
+  const [status, setStatus] = useState<EmailSignInStatus>("idle");
+  const [error, setError] = useState<string | null>(null);
+  const view = emailSignInFormView({ status, email, error });
+
+  if (!configured) {
+    return (
+      <p className="text-xs text-forma-muted">
+        Email sign-in isn&apos;t available right now.
+      </p>
+    );
+  }
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (view.sending) return;
+
+    const normalized = normalizeAuthEmail(email);
+    if (!normalized) {
+      setStatus("error");
+      setError(EMAIL_SIGN_IN_INVALID_MESSAGE);
+      return;
+    }
+
+    setStatus("sending");
+    setError(null);
+    try {
+      await onBeforeSignIn?.();
+      await signInWithEmail(normalized, redirectTo);
+      setEmail(normalized);
+      setStatus("sent");
+    } catch (caught) {
+      setStatus("error");
+      setError(caught instanceof Error ? caught.message : emailSignInErrorMessage(caught));
+    }
+  };
+
+  return (
+    <form onSubmit={(event) => void handleSubmit(event)} className={cn("space-y-2", className)}>
+      <label htmlFor={inputId} className="block text-sm font-medium text-gray-800">
+        Email
+      </label>
+      <input
+        id={inputId}
+        name="email"
+        type="email"
+        inputMode="email"
+        autoComplete="email"
+        autoCapitalize="none"
+        autoCorrect="off"
+        spellCheck={false}
+        required
+        value={email}
+        disabled={view.sending}
+        aria-describedby={statusId}
+        aria-invalid={view.status === "error"}
+        onChange={(event) => {
+          setEmail(event.target.value);
+          if (status !== "idle") {
+            setStatus("idle");
+            setError(null);
+          }
+        }}
+        className="min-h-11 w-full rounded-2xl border border-forma-border bg-white px-4 py-3 text-sm text-gray-900 outline-none ring-forma-primary/30 placeholder:text-forma-muted focus:ring-2 disabled:opacity-60"
+        placeholder="you@yourdomain.com"
+      />
+      <button
+        type="submit"
+        disabled={view.sending}
+        className="flex min-h-11 w-full items-center justify-center gap-2 rounded-2xl border border-forma-border bg-white px-4 py-3.5 text-sm font-semibold text-gray-800 shadow-sm transition hover:bg-gray-50 disabled:opacity-60"
+      >
+        {view.sending && <Loader2 className="h-5 w-5 shrink-0 animate-spin text-forma-muted" />}
+        <span>{view.buttonLabel}</span>
+      </button>
+      <p
+        id={statusId}
+        aria-live="polite"
+        className={cn(
+          "text-center text-xs",
+          view.status === "error" ? "text-red-600" : "text-forma-muted",
+          !view.liveMessage && "sr-only"
+        )}
+      >
+        {view.liveMessage ?? ""}
+      </p>
+    </form>
+  );
+}
+
+export function SignInOptions({
+  redirectTo = "/home",
+  className,
+  googleLabel = "Continue with Google",
+  googleVariant = "default",
+  onBeforeSignIn,
+}: {
+  redirectTo?: string;
+  className?: string;
+  googleLabel?: string;
+  googleVariant?: "default" | "primary";
+  onBeforeSignIn?: () => Promise<void> | void;
+}) {
+  return (
+    <div className={cn("space-y-4", className)}>
+      <GoogleSignInButton
+        redirectTo={redirectTo}
+        label={googleLabel}
+        variant={googleVariant}
+        onBeforeSignIn={onBeforeSignIn}
+      />
+      <div className="flex items-center gap-3" aria-hidden>
+        <span className="h-px flex-1 bg-forma-border" />
+        <span className="text-xs font-medium uppercase tracking-wide text-forma-muted">or</span>
+        <span className="h-px flex-1 bg-forma-border" />
+      </div>
+      <EmailSignInForm redirectTo={redirectTo} onBeforeSignIn={onBeforeSignIn} />
     </div>
   );
 }

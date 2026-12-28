@@ -8,7 +8,7 @@ import { LoginContent } from "./login-content";
 export const metadata: Metadata = pageMetadata({
   path: "/login",
   title: "Sign in — Forma",
-  description: "Sign in to Forma with Google or continue as a guest.",
+  description: "Sign in to Forma with Google or email, or continue as a guest.",
 });
 
 export default function LoginPage() {

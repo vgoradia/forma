@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect } from "react";
-import { GoogleSignInButton } from "@/components/auth-ui";
+import { SignInOptions } from "@/components/auth-ui";
 import { useAuth } from "@/components/auth-provider";
 import { getAuthSiteOrigin } from "@/lib/app-url";
 import { nextRequestsPlusCheckout, safeSameOriginPath } from "@/lib/plus-checkout";
@@ -29,12 +29,12 @@ export function LoginContent() {
       <h1 className="text-2xl font-bold text-gray-900">Sign in to Forma</h1>
       <p className="mt-2 text-sm leading-relaxed text-forma-muted">
         {continueToCheckout
-          ? "Sign in with Google to continue to Forma Plus checkout."
+          ? "Sign in to continue to Forma Plus checkout."
           : "Sign in to save your account for Forma Plus. Guests can still scan free — no account required."}
       </p>
 
       <div className="mt-8 space-y-3">
-        <GoogleSignInButton redirectTo={next} />
+        <SignInOptions redirectTo={next} />
         <Link
           href={guestNext}
           className="flex w-full items-center justify-center rounded-2xl border border-forma-border bg-white py-3.5 text-sm font-semibold text-gray-700 transition hover:bg-gray-50"
@@ -44,7 +44,7 @@ export function LoginContent() {
       </div>
 
       <p className="mt-4 text-center text-xs text-forma-muted">
-        Google sign-in creates your account automatically and saves your scan history to it.
+        Sign-in creates your account automatically and saves your scan history to it.
       </p>
     </>
   );

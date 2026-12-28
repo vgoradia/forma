@@ -1,6 +1,6 @@
-# Forma — Google sign-in (Supabase Auth)
+# Forma — sign-in (Supabase Auth)
 
-Forma uses **Supabase Auth** with **Google OAuth**. Guests can still use the app without signing in.
+Forma uses **Supabase Auth** with **Google OAuth** and **passwordless email** (magic link). Guests can still use the app without signing in.
 
 ## 1. Create a Supabase project
 
@@ -39,7 +39,15 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key
 
 Redeploy after adding to Vercel.
 
-## 5. Supabase URL configuration
+## 5. Email provider
+
+In Supabase → **Authentication → Providers → Email**:
+
+1. Keep **Email** enabled (it is on by default)
+2. Magic links use the same `/auth/callback` redirect as Google
+3. Confirm signup / magic-link emails must be allowed to send (default Supabase SMTP is rate limited)
+
+## 6. Supabase URL configuration
 
 In Supabase → **Authentication → URL Configuration**:
 
@@ -48,30 +56,31 @@ In Supabase → **Authentication → URL Configuration**:
 | Site URL | `https://www.shopwithforma.com` |
 | Redirect URLs | `https://www.shopwithforma.com/auth/callback`, `https://shopwithforma.com/auth/callback`, `http://localhost:3000/auth/callback` |
 
-## 6. Cloud scans + server quota (recommended for production)
+## 7. Cloud scans + server quota (recommended for production)
 
 1. In Supabase → **SQL Editor**, run **`supabase/scan-usage.sql`** (idempotent). This creates `scan_usage_monthly`, `user_scans`, the rate-limit table, and the service-role functions. Run supabase/scan-usage.sql even if you previously ran `supabase/schema.sql`.
 2. Run **`supabase/shared-verdicts.sql`** in the same editor (public share links). Safe to re-run. Do this even if `schema.sql` was applied earlier.
 3. Add **`SUPABASE_SERVICE_ROLE_KEY`** to Vercel env (Settings → API → service role). **Never expose it to the client.** Required for server scan limits, Stripe webhooks, and creating share links.
 4. Redeploy. Free scans are enforced on the server; signed-in users sync scan history to Supabase. Shared verdicts are written only by the server and can be opened by anyone with the link.
 
-## 7. Test locally
+## 8. Test locally
 
 ```bash
 npm run dev
 ```
 
-Open `/login` or **Profile → Sign in with Google**.
+Open `/login` or **Profile**, then use Google or **Email me a sign-in link**.
 
 ## Where sign-in appears
 
 - `/login` — dedicated sign-in page
 - `/profile` — sign in / sign out
 - Landing header — **Sign in** link
-- Sidebar — shows Google name + avatar when signed in
+- Sidebar — shows name + avatar when signed in
 
 ## Notes
 
 - Scan history still saves to **localStorage** for now (cloud sync can come later)
 - Without Supabase env vars, the app works as **guest only**
-- Google sign-in automatically creates a Supabase user on first login
+- Google and email sign-in automatically create a Supabase user on first login
+- Email users have no Google avatar or full name; the app falls back to the email local part

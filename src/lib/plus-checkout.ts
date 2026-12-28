@@ -1,5 +1,5 @@
 /**
- * Signed-out Upgrade returns to /pricing?upgrade=1 after Google sign-in.
+ * Signed-out Upgrade returns to /pricing?upgrade=1 after sign-in.
  * That page starts Stripe checkout once. Plus members hit the same route,
  * which returns the billing portal.
  */

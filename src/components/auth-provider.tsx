@@ -10,6 +10,13 @@ import {
 } from "react";
 import type { User } from "@supabase/supabase-js";
 import { getAuthSiteOrigin } from "@/lib/app-url";
+import {
+  authCallbackUrl,
+  emailSignInErrorMessage,
+  normalizeAuthEmail,
+  signupMethodFromUser,
+  EMAIL_SIGN_IN_INVALID_MESSAGE,
+} from "@/lib/email-auth";
 import { safeSameOriginPath } from "@/lib/plus-checkout";
 import { trackEvent } from "@/lib/analytics";
 import { createClient } from "@/lib/supabase/client";
@@ -21,6 +28,7 @@ type AuthContextValue = {
   loading: boolean;
   configured: boolean;
   signInWithGoogle: (redirectTo?: string) => Promise<void>;
+  signInWithEmail: (email: string, redirectTo?: string) => Promise<void>;
   signOut: () => Promise<void>;
 };
 
@@ -46,7 +54,7 @@ function trackSignupOnce(user: User) {
   }
 
   trackedSignups.add(user.id);
-  trackEvent("signup", { method: "google" });
+  trackEvent("signup", { method: signupMethodFromUser(user) });
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
@@ -97,11 +105,40 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const { error } = await supabase.auth.signInWithOAuth({
         provider: "google",
         options: {
-          redirectTo: `${origin}/auth/callback?next=${encodeURIComponent(safeNext)}`,
+          redirectTo: authCallbackUrl(origin, safeNext),
         },
       });
 
       if (error) throw error;
+    },
+    [configured]
+  );
+
+  const signInWithEmail = useCallback(
+    async (email: string, redirectTo = "/home") => {
+      if (!configured) {
+        throw new Error("Email sign-in isn't available right now.");
+      }
+
+      const normalized = normalizeAuthEmail(email);
+      if (!normalized) {
+        throw new Error(EMAIL_SIGN_IN_INVALID_MESSAGE);
+      }
+
+      const supabase = createClient();
+      const origin = getAuthSiteOrigin();
+      const safeNext = safeSameOriginPath(redirectTo, "/home", origin);
+      const { error } = await supabase.auth.signInWithOtp({
+        email: normalized,
+        options: {
+          shouldCreateUser: true,
+          emailRedirectTo: authCallbackUrl(origin, safeNext),
+        },
+      });
+
+      if (error) {
+        throw new Error(emailSignInErrorMessage(error));
+      }
     },
     [configured]
   );
@@ -114,8 +151,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [configured]);
 
   const value = useMemo(
-    () => ({ user, loading, configured, signInWithGoogle, signOut }),
-    [user, loading, configured, signInWithGoogle, signOut]
+    () => ({ user, loading, configured, signInWithGoogle, signInWithEmail, signOut }),
+    [user, loading, configured, signInWithGoogle, signInWithEmail, signOut]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

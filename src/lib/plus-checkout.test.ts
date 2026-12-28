@@ -49,7 +49,7 @@ describe("Forma Plus checkout resume", () => {
     const login = source("src/app/login/login-content.tsx");
     assert.match(login, /safeSameOriginPath/);
     assert.match(login, /nextRequestsPlusCheckout/);
-    assert.match(login, /Sign in with Google to continue to Forma Plus checkout/);
+    assert.match(login, /Sign in to continue to Forma Plus checkout/);
     assert.match(source("src/app/auth/callback/route.ts"), /safeSameOriginPath\(searchParams\.get\("next"\), "\/home", origin\)/);
     assert.match(source("src/components/auth-provider.tsx"), /safeSameOriginPath\(redirectTo, "\/home", origin\)/);
   });
