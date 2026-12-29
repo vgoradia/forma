@@ -46,6 +46,7 @@ export type SeoPageEntry = {
   type: SeoPageType;
   itemName: string;
   category: string;
+  occasion?: string;
   verdict: SeoVerdict;
   reasoning: string;
   priceEstimate: SeoPriceEstimate;
@@ -204,7 +205,7 @@ function parseEntry(value: unknown, index: number): SeoPageEntry {
   const questions = new Set(faqs.map((faq) => faq.question));
   if (questions.size !== faqs.length) fail(`${slug}: FAQ questions must be unique`);
 
-  return {
+  const entry: SeoPageEntry = {
     slug,
     type: type as SeoPageType,
     itemName: requiredString(value.itemName, `${slug} itemName`, 80),
@@ -222,6 +223,10 @@ function parseEntry(value: unknown, index: number): SeoPageEntry {
     faqs,
     reviewed,
   };
+  if (value.occasion !== undefined) {
+    entry.occasion = requiredString(value.occasion, `${slug} occasion`, 40);
+  }
+  return entry;
 }
 
 /** Parse and validate the reviewed-content file. `reviewed` defaults to false. */

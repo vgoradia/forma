@@ -97,9 +97,9 @@ describe("sitemap", () => {
     }
   });
 
-  it("includes the Batch 8 January hydration, hair-tool, and health-ring guides and lists 63 URLs", () => {
+  it("includes the Batch 8 January hydration, hair-tool, and health-ring guides and lists 69 URLs", () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 63);
+    assert.equal(urls.length, 69);
     for (const path of [
       "/worth-it/owala-freesip-24oz-stainless-steel",
       "/dupes/owala-freesip-24oz-stainless-steel-dupes",
@@ -107,6 +107,21 @@ describe("sitemap", () => {
       "/dupes/dyson-airwrap-id-multi-styler-dupes",
       "/worth-it/oura-ring-5",
       "/dupes/oura-ring-5-dupes",
+    ]) {
+      assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
+    }
+  });
+
+  it("includes the Batch 9 Valentine gift guides and lists 69 URLs", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.length, 69);
+    for (const path of [
+      "/worth-it/ysl-libre-eau-de-parfum",
+      "/dupes/ysl-libre-eau-de-parfum-dupes",
+      "/worth-it/cartier-love-bracelet-classic",
+      "/dupes/cartier-love-bracelet-classic-dupes",
+      "/worth-it/sol-de-janeiro-brazilian-bum-bum-cream",
+      "/dupes/sol-de-janeiro-brazilian-bum-bum-cream-dupes",
     ]) {
       assert.equal(urls.includes(`https://www.shopwithforma.com${path}`), true, path);
     }
