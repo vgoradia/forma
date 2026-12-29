@@ -125,6 +125,15 @@ const BATCH_8_GUIDES = [
   { type: "dupes", slug: "oura-ring-5-dupes" },
 ] as const;
 
+const BATCH_9_GUIDES = [
+  { type: "worth-it", slug: "ysl-libre-eau-de-parfum" },
+  { type: "dupes", slug: "ysl-libre-eau-de-parfum-dupes" },
+  { type: "worth-it", slug: "cartier-love-bracelet-classic" },
+  { type: "dupes", slug: "cartier-love-bracelet-classic-dupes" },
+  { type: "worth-it", slug: "sol-de-janeiro-brazilian-bum-bum-cream" },
+  { type: "dupes", slug: "sol-de-janeiro-brazilian-bum-bum-cream-dupes" },
+] as const;
+
 const FORBIDDEN_COPY = [
   /\b\d[\d,]*\s+reviews?\b/i,
   /\b\d[\d,]*\s+(users|shoppers|customers|people|downloads)\b/i,
@@ -697,7 +706,7 @@ describe("seo guide metadata and json-ld", () => {
     assert.match(file, /"reviewed": false/);
     assert.match(file, /"reviewed": true/);
     assert.match(exampleCopy, /example guide/i);
-    assert.equal(reviewed.length, 52);
+    assert.equal(reviewed.length, 58);
     assert.equal(reviewed.some((entry) => entry.type === "worth-it"), true);
     assert.equal(reviewed.some((entry) => entry.type === "dupes"), true);
     for (const guide of BATCH_2_GUIDES) {
@@ -735,6 +744,12 @@ describe("seo guide metadata and json-ld", () => {
       assert.ok(entry, guide.slug);
       assert.equal(entry.reviewed, true, guide.slug);
     }
+    for (const guide of BATCH_9_GUIDES) {
+      const entry = getSeoPage(guide.type, guide.slug);
+      assert.ok(entry, guide.slug);
+      assert.equal(entry.reviewed, true, guide.slug);
+      assert.equal(entry.occasion, "Valentine's gifts", guide.slug);
+    }
   });
 
   it("renders the Batch 2 holiday and winter guides and lists them in the sitemap", async () => {
@@ -760,7 +775,7 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 3 gift and returns guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 63);
+    assert.equal(urls.length, 69);
     for (const guide of BATCH_3_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
@@ -782,7 +797,7 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 4 returns and gift-card guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 63);
+    assert.equal(urls.length, 69);
     for (const guide of BATCH_4_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
@@ -804,7 +819,7 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 5 gift-card and winter guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 63);
+    assert.equal(urls.length, 69);
     for (const guide of BATCH_5_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
@@ -826,8 +841,30 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 6 gift-card, return, and travel guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 63);
+    assert.equal(urls.length, 69);
     for (const guide of BATCH_6_GUIDES) {
+      const entry = getSeoPage(guide.type, guide.slug);
+      assert.ok(entry, guide.slug);
+      assert.equal(entry.reviewed, true, guide.slug);
+      assert.equal(urls.includes(absoluteUrl(seoPagePath(entry))), true, guide.slug);
+      assert.deepEqual(jsonLdIssues(seoPageStructuredData(entry)), [], guide.slug);
+      const metadata =
+        guide.type === "worth-it"
+          ? await worthItMetadata({ params: Promise.resolve({ slug: guide.slug }) })
+          : await dupesMetadata({ params: Promise.resolve({ slug: guide.slug }) });
+      assert.deepEqual(metadata.robots, { index: true, follow: true }, guide.slug);
+      const page =
+        guide.type === "worth-it"
+          ? await WorthItGuidePage({ params: Promise.resolve({ slug: guide.slug }) })
+          : await DupesGuidePage({ params: Promise.resolve({ slug: guide.slug }) });
+      assert.ok(page, guide.slug);
+    }
+  });
+
+  it("renders the Batch 9 Valentine gift fragrance, bracelet, and beauty guides and lists them in the sitemap", async () => {
+    const urls = sitemap().map((entry) => entry.url);
+    assert.equal(urls.length, 69);
+    for (const guide of BATCH_9_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
       assert.equal(entry.reviewed, true, guide.slug);
@@ -848,7 +885,7 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 8 January hydration, hair-tool, and health-ring guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 63);
+    assert.equal(urls.length, 69);
     for (const guide of BATCH_8_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);
@@ -870,7 +907,7 @@ describe("seo guide metadata and json-ld", () => {
 
   it("renders the Batch 7 January fitness, sale, and wardrobe guides and lists them in the sitemap", async () => {
     const urls = sitemap().map((entry) => entry.url);
-    assert.equal(urls.length, 63);
+    assert.equal(urls.length, 69);
     for (const guide of BATCH_7_GUIDES) {
       const entry = getSeoPage(guide.type, guide.slug);
       assert.ok(entry, guide.slug);

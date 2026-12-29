@@ -9,6 +9,7 @@ import {
   filterGuideIndex,
   guideIndexCategories,
   guideIndexFiltersAreDefault,
+  guideIndexOccasions,
   guideIndexResultLabel,
   guideIndexVerdictFilters,
   guideMatchesQuery,
@@ -45,25 +46,25 @@ describe("guide index filters", () => {
       FIXTURES.map((entry) => entry.slug)
     );
     assert.deepEqual(
-      filterGuideIndex(FIXTURES, { query: "wait", category: "All", verdict: "All" }).map((entry) => entry.slug),
+      filterGuideIndex(FIXTURES, { query: "wait", category: "All", occasion: "All", verdict: "All" }).map((entry) => entry.slug),
       ["ugg-classic-ultra-mini", "coach-tabby-shoulder-bag-26"]
     );
     assert.deepEqual(
-      filterGuideIndex(FIXTURES, { query: "", category: "Bags", verdict: "All" }).map((entry) => entry.slug),
+      filterGuideIndex(FIXTURES, { query: "", category: "Bags", occasion: "All", verdict: "All" }).map((entry) => entry.slug),
       ["coach-tabby-shoulder-bag-26"]
     );
     assert.deepEqual(
-      filterGuideIndex(FIXTURES, { query: "", category: "All", verdict: "Skip" }).map((entry) => entry.slug),
+      filterGuideIndex(FIXTURES, { query: "", category: "All", occasion: "All", verdict: "Skip" }).map((entry) => entry.slug),
       ["stanley-quencher"]
     );
     assert.deepEqual(
-      filterGuideIndex(FIXTURES, { query: "coach", category: "Bags", verdict: "Wait" }).map((entry) => entry.slug),
+      filterGuideIndex(FIXTURES, { query: "coach", category: "Bags", occasion: "All", verdict: "Wait" }).map((entry) => entry.slug),
       ["coach-tabby-shoulder-bag-26"]
     );
-    assert.deepEqual(filterGuideIndex(FIXTURES, { query: "nuptse", category: "All", verdict: "All" }), []);
+    assert.deepEqual(filterGuideIndex(FIXTURES, { query: "nuptse", category: "All", occasion: "All", verdict: "All" }), []);
     assert.equal(guideIndexFiltersAreDefault(DEFAULT_GUIDE_INDEX_FILTERS), true);
-    assert.equal(guideIndexFiltersAreDefault({ query: "  ", category: "All", verdict: "All" }), true);
-    assert.equal(guideIndexFiltersAreDefault({ query: "dunk", category: "All", verdict: "All" }), false);
+    assert.equal(guideIndexFiltersAreDefault({ query: "  ", category: "All", occasion: "All", verdict: "All" }), true);
+    assert.equal(guideIndexFiltersAreDefault({ query: "dunk", category: "All", occasion: "All", verdict: "All" }), false);
     assert.equal(guideIndexResultLabel(5, 17), "Showing 5 of 17 guides");
     assert.deepEqual([...GUIDE_VERDICT_FILTERS], ["All", "Buy", "Wait", "Skip"]);
     assert.deepEqual(guideIndexVerdictFilters(FIXTURES), ["All", "Buy", "Wait", "Skip"]);
@@ -74,6 +75,32 @@ describe("guide index filters", () => {
     assert.deepEqual(
       guideIndexVerdictFilters(FIXTURES.filter((entry) => entry.verdict !== "Buy")),
       ["All", "Wait", "Skip"]
+    );
+  });
+
+  it("filters Valentine gift guides by occasion and matches that label in search", () => {
+    const cards = guideIndexCards(publishedWorthItPages());
+    const valentine = cards.filter((card) => card.occasion === "Valentine's gifts");
+    assert.equal(valentine.length, 3);
+    assert.deepEqual(guideIndexOccasions(cards), ["Valentine's gifts"]);
+    assert.equal(guideMatchesQuery(valentine[0]!, "valentine"), true);
+    assert.deepEqual(
+      filterGuideIndex(cards, {
+        query: "",
+        category: "All",
+        occasion: "Valentine's gifts",
+        verdict: "All",
+      }).map((card) => card.slug),
+      valentine.map((card) => card.slug)
+    );
+    assert.equal(
+      filterGuideIndex(cards, {
+        query: "",
+        category: "All",
+        occasion: "Valentine's gifts",
+        verdict: "All",
+      }).every((card) => card.occasion === "Valentine's gifts"),
+      true
     );
   });
 
@@ -145,7 +172,9 @@ describe("guide index filters", () => {
     assert.match(browser, /guideIndexResultLabel/);
     assert.match(browser, /hidden=\{!matched/);
     assert.match(browser, /Filter by category/);
+    assert.match(browser, /Filter by occasion/);
     assert.match(browser, /Filter by verdict/);
+    assert.match(browser, /guideIndexOccasions/);
     assert.match(browser, /guideIndexVerdictFilters/);
     assert.equal(browser.includes("seo-pages"), false);
     assert.equal(browser.includes("GUIDE_VERDICT_FILTERS"), false);

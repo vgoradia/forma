@@ -7,6 +7,7 @@ import {
   GUIDE_INDEX_ALL,
   filterGuideIndex,
   guideIndexCategories,
+  guideIndexOccasions,
   guideIndexResultLabel,
   guideIndexVerdictFilters,
   type GuideIndexCardData,
@@ -61,6 +62,7 @@ export function GuideIndexBrowser({
   const searchId = useId();
   const [filters, setFilters] = useState<GuideIndexFilters>(DEFAULT_GUIDE_INDEX_FILTERS);
   const categories = useMemo(() => [GUIDE_INDEX_ALL, ...guideIndexCategories(entries)], [entries]);
+  const occasions = useMemo(() => guideIndexOccasions(entries), [entries]);
   const verdicts = useMemo(() => guideIndexVerdictFilters(entries), [entries]);
   const visible = useMemo(() => filterGuideIndex(entries, filters), [entries, filters]);
   const visibleSlugs = useMemo(() => new Set(visible.map((entry) => entry.slug)), [visible]);
@@ -82,7 +84,7 @@ export function GuideIndexBrowser({
           type="search"
           value={filters.query}
           onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))}
-          placeholder="Search by item, category, or verdict"
+          placeholder="Search by item, category, occasion, or verdict"
           autoComplete="off"
           className="w-full min-w-0 rounded-xl border border-forma-border bg-white px-4 text-sm text-gray-900 outline-none placeholder:text-forma-muted focus-visible:border-forma-primary focus-visible:ring-2 focus-visible:ring-forma-primary/20"
         />
@@ -93,6 +95,15 @@ export function GuideIndexBrowser({
           value={filters.category}
           onChange={(category) => setFilters((current) => ({ ...current, category }))}
         />
+
+        {occasions.length > 0 ? (
+          <FilterPills
+            label="Filter by occasion"
+            options={[GUIDE_INDEX_ALL, ...occasions]}
+            value={filters.occasion}
+            onChange={(occasion) => setFilters((current) => ({ ...current, occasion }))}
+          />
+        ) : null}
 
         <FilterPills
           label="Filter by verdict"
