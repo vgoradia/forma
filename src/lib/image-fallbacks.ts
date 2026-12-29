@@ -21,12 +21,26 @@ export async function findWikipediaImage(query: string): Promise<string | undefi
     if (!response.ok) return undefined;
 
     const data = (await response.json()) as {
-      query?: { pages?: Record<string, { thumbnail?: { source?: string } }> };
+      query?: { pages?: Record<string, { title?: string; thumbnail?: { source?: string } }> };
     };
+
+    const queryTokens = trimmed
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((token) => token.length > 1 || /^\d+$/.test(token));
 
     for (const page of Object.values(data.query?.pages ?? {})) {
       const source = page.thumbnail?.source?.trim();
-      if (source) return source;
+      if (!source) continue;
+      const title = (page.title ?? "").toLowerCase();
+      if (!title) continue;
+      const hits = queryTokens.filter((token) => title.includes(token)).length;
+      if (queryTokens.length > 0 && hits < Math.min(2, queryTokens.length)) continue;
+      const queryModels = queryTokens.filter((token) => /^\d+$/.test(token));
+      const titleModels = title.split(/[^a-z0-9]+/).filter((token) => /^\d+$/.test(token));
+      if (queryModels.length > 0 && titleModels.some((token) => !queryModels.includes(token))) continue;
+      if (queryModels.length > 0 && !queryModels.every((token) => titleModels.includes(token))) continue;
+      return source;
     }
   } catch {
     return undefined;

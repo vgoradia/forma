@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "vitest";
-import { orderAlternatives } from "./alternatives";
+import { orderAlternatives, refineAlternatives } from "./alternatives";
 import { generateMockAnalysis } from "./mock-analysis";
 import { getRecommendedFromScans } from "./scan-helpers";
 import { sanitizeProductAnalysis } from "./scan-validation";
@@ -86,5 +86,24 @@ describe("alternative order", () => {
     const recommended = getRecommendedFromScans([scan]);
     assert.equal(recommended[0]?.name.includes("Zara"), true);
     assert.equal(recommended[1]?.name.includes("Reformation"), true);
+  });
+
+  it("drops the scanned product and keeps a cheaper dupe actually cheaper", () => {
+    const refined = refineAlternatives(
+      [
+        alt({ name: "Ring 5", brand: "Oura", price: 399, tier: "similar" }),
+        alt({ name: "Ring 4, Silver", brand: "Oura", price: 349, tier: "dupe" }),
+        alt({ name: "Galaxy Ring", brand: "Samsung", price: 450, tier: "dupe" }),
+      ],
+      { brand: "Oura", name: "Ring 5" },
+      399
+    );
+    assert.deepEqual(
+      refined.map((item) => [item.brand, item.name, item.tier]),
+      [
+        ["Oura", "Ring 4, Silver", "dupe"],
+        ["Samsung", "Galaxy Ring", "similar"],
+      ]
+    );
   });
 });

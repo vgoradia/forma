@@ -1,5 +1,11 @@
 import { canonicalImageUrl } from "./image-proxy";
 import { sanitizeLabel, sanitizeProductName } from "./product-label";
+import {
+  listingConflictsOnModel,
+  listingIncludesWantedModels,
+  textMentionsProduct,
+  type ProductMatchInfo,
+} from "./product-match";
 import { retailerLabelFromSource } from "./retailer-rows";
 import { isGenericSearchUrl, isProductDetailUrl, resolveRetailerDomain, resolveRetailerLink } from "./product-links";
 import { recordTiming } from "./scan-timing";
@@ -36,12 +42,6 @@ interface SerperSearchResponse {
   answerBox?: { imageUrl?: string; image?: string };
 }
 
-interface ProductMatchInfo {
-  brand: string;
-  name: string;
-  colors: string[];
-  category: string;
-}
 
 const COLOR_WORDS = [
   "black", "white", "green", "blue", "red", "navy", "grey", "gray", "beige",
@@ -173,7 +173,7 @@ export function buildSearchQuery(
 ): string {
   if (userQuery?.trim()) return userQuery.trim();
 
-  const colorPart = product.colors.slice(0, 2).join(" ");
+  const colorPart = (product.colors ?? []).slice(0, 2).join(" ");
   return [sanitizeLabel(product.brand), colorPart, sanitizeProductName(product.name)].filter(Boolean).join(" ").trim();
 }
 
@@ -188,27 +188,31 @@ export function scoreListingTitle(
   const brand = sanitizeLabel(product.brand).toLowerCase();
   if (brand && t.includes(brand)) score += 25;
 
-  for (const color of product.colors) {
+  const colors = product.colors ?? [];
+  for (const color of colors) {
     const c = color.toLowerCase();
     if (c && t.includes(c)) score += 45;
   }
 
   for (const color of COLOR_WORDS) {
-    const wanted = product.colors.some((pc) => pc.toLowerCase().includes(color));
+    const wanted = colors.some((pc) => pc.toLowerCase().includes(color));
     if (!wanted && t.includes(color)) score -= 40;
   }
 
   for (const word of product.name.toLowerCase().split(/\s+/)) {
-    if (word.length > 2 && t.includes(word)) score += 10;
+    if ((word.length > 2 || /^\d+$/.test(word)) && t.includes(word)) score += /^\d+$/.test(word) ? 35 : 10;
   }
 
   if (userQuery) {
     for (const word of userQuery.toLowerCase().split(/\s+/)) {
-      if (word.length > 2 && t.includes(word)) score += 15;
+      if ((word.length > 2 || /^\d+$/.test(word)) && t.includes(word)) score += /^\d+$/.test(word) ? 40 : 15;
     }
   }
 
   if (product.category && t.includes(product.category.toLowerCase())) score += 8;
+
+  if (listingConflictsOnModel(title, product, userQuery)) score -= 80;
+  else if (listingIncludesWantedModels(title, product, userQuery)) score += 20;
 
   return score;
 }
@@ -237,6 +241,31 @@ export function findFirstShoppingImage(items: SerperShoppingItem[]): string | un
   return undefined;
 }
 
+/** Prefer an image whose listing title matches the identified product. */
+export function findBestShoppingImage(
+  items: SerperShoppingItem[],
+  product: ProductMatchInfo,
+  userQuery?: string
+): string | undefined {
+  const ranked = items
+    .map((item) => ({
+      item,
+      score: scoreListingTitle(item.title ?? "", product, userQuery),
+      imageUrl: extractItemImageUrl(item),
+    }))
+    .filter((entry) => entry.imageUrl && entry.score >= 20)
+    .filter((entry) => !listingConflictsOnModel(entry.item.title ?? "", product, userQuery))
+    .sort((a, b) => b.score - a.score);
+
+  if (ranked[0]?.imageUrl) return ranked[0].imageUrl;
+
+  const fallback = items.find((item) => {
+    const title = item.title ?? "";
+    return extractItemImageUrl(item) && textMentionsProduct(title, product, userQuery);
+  });
+  return fallback ? extractItemImageUrl(fallback) : undefined;
+}
+
 export function mergeListingImage(
   primary: SerperListing,
   listings: SerperListing[],
@@ -261,6 +290,7 @@ function itemToListing(
   requirePrice = true
 ): SerperListing | null {
   const title = item.title ?? "";
+  if (listingConflictsOnModel(title, product, userQuery)) return null;
   const score = scoreListingTitle(title, product, userQuery);
   if (score < minScore) return null;
 
@@ -297,12 +327,13 @@ export function pickDirectShoppingListings(
   product: ProductMatchInfo,
   userQuery?: string
 ): SerperListing[] {
-  const sharedImage = findFirstShoppingImage(items);
+  const sharedImage = findBestShoppingImage(items, product, userQuery);
 
   return items
     .map((item) => {
       const listing = rawItemToListing(item, product);
       if (!listing) return null;
+      if (listingConflictsOnModel(listing.title, product, userQuery)) return null;
       if (isGenericSearchUrl(listing.url) && !isProductDetailUrl(listing.url)) return null;
 
       const score = scoreListingTitle(listing.title, product, userQuery);
@@ -340,7 +371,7 @@ function scoreAndSortListings(
   requirePrice = true
 ): SerperListing[] {
   const domain = getDomainForLabel(sanitizeLabel(retailer)) ?? getDomainForLabel(sanitizeLabel(product.brand));
-  const sharedImage = findFirstShoppingImage(items);
+  const sharedImage = findBestShoppingImage(items, product, userQuery);
   const minScore = requirePrice ? 10 : 0;
 
   return items
@@ -392,7 +423,7 @@ export async function lookupProductListings(
     items,
     withPrice,
     relaxed,
-    heroImage: findFirstShoppingImage(items),
+    heroImage: findBestShoppingImage(items, product, userQuery),
   };
 }
 
@@ -614,7 +645,11 @@ export async function findImageViaWebSearch(
     normalizeImageUrl(data.knowledgeGraph?.image);
   if (kgImage) return kgImage;
 
-  const shoppingImage = findFirstShoppingImage(data.shopping ?? []);
+  const shoppingImage = findBestShoppingImage(
+    data.shopping ?? [],
+    { brand: "", name: trimmed, colors: [], category: "" },
+    trimmed
+  );
   if (shoppingImage) return shoppingImage;
 
   const answerImage =
@@ -635,16 +670,27 @@ export async function findImageForQuery(
   const shoppingPromise = fetchShoppingItems(apiKey, trimmed);
 
   const images = await imagesPromise;
+  const productGuess = { brand: "", name: trimmed, colors: [], category: "" };
   for (const item of images?.images ?? []) {
     const url = extractSerperImageItem(item);
-    if (url) return url;
+    if (!url) continue;
+    const title = item.title ?? "";
+    if (title && listingConflictsOnModel(title, productGuess, trimmed)) continue;
+    if (title && !textMentionsProduct(title, productGuess, trimmed) && modelQueryNeedsTitle(trimmed)) {
+      continue;
+    }
+    return url;
   }
 
   const shopping = await shoppingPromise;
-  const shoppingImage = findFirstShoppingImage(shopping.items);
+  const shoppingImage = findBestShoppingImage(shopping.items, productGuess, trimmed);
   if (shoppingImage) return shoppingImage;
 
   return findImageViaWebSearch(apiKey, trimmed);
+}
+
+function modelQueryNeedsTitle(query: string): boolean {
+  return /\d/.test(query);
 }
 
 export async function findProductImage(
@@ -666,7 +712,7 @@ export async function findProductImage(
   const listing = withPrice[0] ?? relaxed[0];
   if (listing?.imageUrl) return listing.imageUrl;
 
-  const fromItems = findFirstShoppingImage(items);
+  const fromItems = findBestShoppingImage(items, product, userQuery);
   if (fromItems) return fromItems;
 
   const fromImages = await findImageForQuery(apiKey, query);
