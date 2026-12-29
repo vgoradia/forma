@@ -11,6 +11,7 @@ export function guideIndexCards(entries: readonly SeoPageEntry[]): GuideIndexCar
     slug: entry.slug,
     itemName: entry.itemName,
     category: entry.category,
+    occasion: entry.occasion,
     verdict: entry.verdict,
     href: seoPagePath(entry),
     heading: seoPageHeading(entry),
