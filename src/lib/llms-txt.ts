@@ -105,7 +105,7 @@ function pricingLines(): string[] {
     pricingIntro(),
     "",
     `- Guest: ${GUEST_SCANS_PER_MONTH} scans per month. ${freePlanLead()}`,
-    `- Signed-in free: Sign in with Google for more free scans.`,
+    `- Signed-in free: Sign in with Google or email for more free scans.`,
     `- ${PLUS_PLAN_NAME}: ${plusPrice} for unlimited scans with generous fair use. Cancel anytime.`,
     "",
   ];

@@ -340,7 +340,11 @@ export function ScanContent({ quotaPreview = null }: { quotaPreview?: QuotaPrevi
   return (
     <PageContainer narrow>
       <div className="mb-6 flex items-center gap-3">
-        <Link href="/" aria-label="Back to home" className="rounded-xl p-2 text-forma-muted hover:bg-white">
+        <Link
+          href="/"
+          aria-label="Back to home"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-forma-muted hover:bg-white"
+        >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
         <div>

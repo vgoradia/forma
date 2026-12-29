@@ -556,6 +556,10 @@ describe("seo guide metadata and json-ld", () => {
     assert.equal(seoPageHeading(getSeoPage("worth-it", "black-satin-slip-dress")!), "Is the black satin slip dress worth it?");
     assert.equal(seoPageHeading(getSeoPage("dupes", "cream-wool-coat")!), "Cream wool coat dupes");
     assert.equal(seoScanPath("worth-it"), "/scan?utm_source=seo&utm_content=worth-it");
+    assert.equal(
+      seoScanPath("oura-ring-5", "Oura Ring 5"),
+      "/scan?utm_source=seo&utm_content=oura-ring-5&mode=search&q=Oura+Ring+5"
+    );
   });
 
   it("emits valid FAQ, breadcrumb, and product JSON-LD without review counts", () => {

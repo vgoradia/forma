@@ -40,19 +40,19 @@ const PUBLIC_PRICING_FILES = [
 ];
 
 describe("public pricing copy", () => {
-  it("describes guest scans and more free scans after Google sign-in, without the signed-in cap", () => {
+  it("describes guest scans and more free scans after Google or email sign-in, without the signed-in cap", () => {
     const lead = freePlanLead();
     assert.equal(
       lead,
-      `${GUEST_SCANS_PER_MONTH} free scans a month as a guest. Sign in with Google for more free scans.`
+      `${GUEST_SCANS_PER_MONTH} free scans a month as a guest. Sign in with Google or email for more free scans.`
     );
     assert.equal(
       pricingIntro(),
-      `Start free with ${GUEST_SCANS_PER_MONTH} guest scans a month. Sign in with Google to get more free scans. Go Plus when you want unlimited scans.`
+      `Start free with ${GUEST_SCANS_PER_MONTH} guest scans a month. Sign in with Google or email to get more free scans. Go Plus when you want unlimited scans.`
     );
     assert.equal(GUEST_SCANS_PER_MONTH, 3);
     assert.match(lead, /3 free scans/);
-    assert.match(lead, /Sign in with Google/);
+    assert.match(lead, /Sign in with Google or email/);
     assert.match(lead, /more free scans/);
     assert.equal(/\b8\b/.test(lead), false);
     assert.equal(lead.includes("300"), false);

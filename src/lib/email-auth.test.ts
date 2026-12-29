@@ -70,7 +70,10 @@ describe("email sign-in form states", () => {
     assert.equal(sending.sending, true);
 
     const sent = emailSignInFormView({ status: "sent", email: "forma-test+otp@example.com" });
-    assert.equal(sent.liveMessage, "Check your inbox at forma-test+otp@example.com");
+    assert.equal(
+      sent.liveMessage,
+      "Check your inbox at forma-test+otp@example.com. If you don't see it, look in spam. You can also continue with Google."
+    );
     assert.equal(emailInboxMessage("forma-test+otp@example.com"), sent.liveMessage);
     assert.equal(sent.sent, true);
 
@@ -94,6 +97,9 @@ describe("email sign-in form states", () => {
     );
     assert.equal(emailSignInErrorMessage({ status: 429, message: "email rate limit exceeded" }), EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE);
     assert.equal(emailSignInErrorMessage({ code: "over_request_rate_limit" }), EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE);
+    assert.match(EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE, /Continue with Google/);
+    assert.match(EMAIL_SIGN_IN_GENERIC_ERROR, /Continue with Google/);
+    assert.match(EMAIL_SIGN_IN_DISABLED_MESSAGE, /Continue with Google/);
     assert.equal(
       emailSignInErrorMessage({ code: "email_address_not_authorized", message: "Email address not authorized" }),
       EMAIL_SIGN_IN_DISABLED_MESSAGE
@@ -114,6 +120,7 @@ describe("email sign-in form states", () => {
     assert.match(authUi, /EmailSignInForm/);
     assert.match(authUi, /htmlFor=\{inputId\}/);
     assert.match(authUi, /aria-live="polite"/);
+    assert.match(authUi, /Continue with Google/);
     assert.match(authUi, /view\.buttonLabel/);
     assert.match(source("src/lib/email-auth.ts"), /Email me a sign-in link/);
     assert.equal(authUi.includes("example.com"), false);

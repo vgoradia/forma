@@ -33,7 +33,7 @@ describe("Product Hunt welcome", () => {
     );
     assert.equal(
       PRODUCT_HUNT_GUEST_EMPTY,
-      "Hey Product Hunt 👋 Out of guest scans? Sign in with Google for more free scans."
+      "Hey Product Hunt 👋 Out of guest scans? Sign in with Google or email for more free scans."
     );
     for (const line of [PRODUCT_HUNT_WELCOME, PRODUCT_HUNT_GUEST_EMPTY]) {
       assert.equal(/discount|coupon|% off|promo/i.test(line), false);

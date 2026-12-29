@@ -105,7 +105,7 @@ export default function LandingPage() {
                   </Link>
                 </div>
                 <p className="mt-2 text-sm leading-snug text-forma-muted sm:mt-4">
-                  Sign in with Google or try as guest • Works on mobile & desktop
+                  Sign in with Google or email, or try as guest • Works on mobile & desktop
                 </p>
                 <p className="mt-3 text-sm leading-snug text-forma-muted">
                   Holiday returns?{" "}

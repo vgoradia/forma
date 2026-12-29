@@ -112,7 +112,7 @@ test("the guest scan limit keeps the description and asks them to sign in", asyn
       status: 402,
       contentType: "application/json",
       body: JSON.stringify({
-        error: "You've used your guest scans this month. Sign in with Google for more free scans.",
+        error: "You've used your guest scans this month. Sign in with Google or email for more free scans.",
         code: "guest_limit_reached",
         used: 3,
         limit: 3,
@@ -122,5 +122,7 @@ test("the guest scan limit keeps the description and asks them to sign in", asyn
   await page.getByRole("button", { name: "Get my verdict" }).click();
   await expect(page.getByRole("heading", { name: /guest scans/i })).toBeVisible();
   await expect(page.getByText("A screenshot, link, or description you add below stays on this page.")).toBeVisible();
+  await expect(page.getByText("More free scans this month")).toBeVisible();
+  await expect(page.getByText("Verdicts saved to your account")).toBeVisible();
   await expect(page.getByLabel("Describe the item")).toHaveValue("linen shirt");
 });

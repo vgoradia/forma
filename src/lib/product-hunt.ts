@@ -2,7 +2,7 @@ export const PRODUCT_HUNT_WELCOME =
   "Hey Product Hunt 👋 Scan a find free. No sign-up needed.";
 
 export const PRODUCT_HUNT_GUEST_EMPTY =
-  "Hey Product Hunt 👋 Out of guest scans? Sign in with Google for more free scans.";
+  "Hey Product Hunt 👋 Out of guest scans? Sign in with Google or email for more free scans.";
 
 /** Default welcome, or a sign-in prompt once a guest has no scans left. */
 export function productHuntBannerCopy(input: {

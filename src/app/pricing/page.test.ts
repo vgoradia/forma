@@ -80,7 +80,7 @@ describe("pricing page conversion copy", () => {
       faqs.map((faq) => faq.question),
       [
         "Is Forma really free to try?",
-        "Why sign in with Google?",
+        "Why sign in?",
         "Are prices exact?",
         "What is Keep or Return mode?",
         "Can I cancel Forma Plus anytime?",
@@ -207,7 +207,7 @@ describe("pricing page conversion copy", () => {
       ]
     );
     assert.equal(rows[0]?.guest, `${GUEST_SCANS_PER_MONTH} guest scans`);
-    assert.equal(rows[0]?.free, "More free scans with Google");
+    assert.equal(rows[0]?.free, "More free scans after you sign in");
     assert.equal(rows[0]?.plus, "Unlimited scans (generous fair use)");
     assert.equal(rows[3]?.guest, rows[3]?.plus);
     assert.equal(rows[1]?.free, rows[1]?.plus);

@@ -319,8 +319,14 @@ export function seoPagePath(entry: Pick<SeoPageEntry, "type" | "slug">): string 
   return `/${entry.type}/${entry.slug}`;
 }
 
-export function seoScanPath(content: string): string {
-  return `/scan?${new URLSearchParams({ utm_source: "seo", utm_content: content }).toString()}`;
+export function seoScanPath(content: string, query?: string): string {
+  const params = new URLSearchParams({ utm_source: "seo", utm_content: content });
+  const q = query?.replace(/[\u0000-\u001F\u007F\\]/g, " ").trim().slice(0, 500);
+  if (q) {
+    params.set("mode", "search");
+    params.set("q", q);
+  }
+  return `/scan?${params.toString()}`;
 }
 
 function capitalizeFirst(value: string): string {
