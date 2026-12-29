@@ -1,3 +1,5 @@
+import { namesLookLikeSameProduct } from "./product-match";
+
 export type AlternativeTier = "premium" | "similar" | "dupe";
 
 /**
@@ -21,4 +23,30 @@ export function orderAlternatives<T extends { price: number; tier: AlternativeTi
     if (byTier !== 0) return byTier;
     return a.price - b.price;
   });
+}
+
+/**
+ * Drop the scanned product itself, keep cheaper dupes actually cheaper, and
+ * cap the list at the three cards the verdict shows.
+ */
+export function refineAlternatives<
+  T extends { brand: string; name: string; price: number; tier: AlternativeTier },
+>(
+  alternatives: readonly T[],
+  product: { brand: string; name: string },
+  estimate: number
+): T[] {
+  const seen = new Set<string>();
+  const kept: T[] = [];
+
+  for (const alt of alternatives) {
+    if (!alt.name?.trim() && !alt.brand?.trim()) continue;
+    if (namesLookLikeSameProduct(product.brand, product.name, alt.brand, alt.name)) continue;
+    const key = `${alt.brand} ${alt.name}`.trim().toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    kept.push(alt);
+  }
+
+  return orderAlternatives(kept, estimate).slice(0, 3);
 }

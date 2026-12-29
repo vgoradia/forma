@@ -99,12 +99,11 @@ export function createEarlyEnrichment(input: AnalyzeInput): {
         const alternatives = readNamedPairs(parseCompletedJson(buffer, "alternatives"), "name", "brand");
         if (alternatives) {
           started.alternatives = true;
-          const colors = readProduct(parseCompletedJson(buffer, "identifiedProduct"))?.colors ?? [];
           state.alternativeListings = alternatives.map(async (alt) => {
             const product = {
               brand: alt.second,
               name: alt.name,
-              colors,
+              colors: [] as string[],
               category: "",
             };
             const query = `${alt.second} ${alt.name}`.trim();

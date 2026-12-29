@@ -4,7 +4,7 @@ import {
   finalizeRetailerUrl,
   resolveSecondhandUrl,
 } from "./product-links";
-import { orderAlternatives } from "./alternatives";
+import { refineAlternatives } from "./alternatives";
 import { isPlaceholderLabel, sanitizeLabel, sanitizeProductName, stripPlaceholderMentions } from "./product-label";
 import { alignVerdictCopy, normalizePriceTrend, syncEstimateFlag } from "./price-estimates";
 import { collapseRetailerPrices, resolveRetailerLabel, retailerLabelFromSource } from "./retailer-rows";
@@ -111,7 +111,11 @@ export function sanitizeProductAnalysis(analysis: ProductAnalysis): ProductAnaly
     ];
   });
 
-  const orderedAlternatives = orderAlternatives(alternatives, lowestPrice?.price ?? 0);
+  const orderedAlternatives = refineAlternatives(
+    alternatives,
+    { brand, name },
+    lowestPrice?.price ?? 0
+  );
   const shownPrices = [
     lowestPrice?.price ?? 0,
     ...prices.flatMap((price) =>

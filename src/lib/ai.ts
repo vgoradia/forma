@@ -9,6 +9,11 @@ import { resolveRetailerLabel } from "./retailer-rows";
 import { coercePrice, stripDuplicateBrand } from "./utils";
 import { analysisSystemPrompt } from "./analysis-prompt";
 import { applyScanIntent, parseScanIntent } from "./scan-intent";
+import {
+  applyReviewedGuideAfterEnrichment,
+  applyReviewedGuideBeforeEnrichment,
+  guideBriefForInput,
+} from "./guide-scan";
 import { createEarlyEnrichment, type EarlyEnrichment } from "./early-enrich";
 import { compressImageForModel } from "./prepare-image";
 import {
@@ -234,14 +239,16 @@ async function streamAnthropicAnalysis(
   client: Anthropic,
   content: Anthropic.MessageCreateParams["messages"][0]["content"],
   early: ReturnType<typeof createEarlyEnrichment>,
-  intent: ScanIntent
+  intent: ScanIntent,
+  guideBrief?: string
 ): Promise<ProductAnalysis> {
   const started = performance.now();
   let firstTokenAt: number | undefined;
   const stream = await client.messages.create({
     model: ANTHROPIC_MODEL,
     max_tokens: 3072,
-    system: analysisSystemPrompt(intent),
+    system: analysisSystemPrompt(intent, guideBrief),
+
     messages: [{ role: "user", content }],
     stream: true,
   });
@@ -282,6 +289,7 @@ async function analyzeWithAnthropic(
   const client = new Anthropic({ apiKey });
   const intent = scanIntentOf(input);
   const userText = buildUserText(input);
+  const guideBrief = guideBriefForInput(input);
 
   const content: Anthropic.MessageCreateParams["messages"][0]["content"] =
     input.type === "image"
@@ -303,7 +311,7 @@ async function analyzeWithAnthropic(
   for (let attempt = 0; attempt < 2; attempt++) {
     const early = createEarlyEnrichment(input);
     try {
-      const analysis = await streamAnthropicAnalysis(client, content, early, intent);
+      const analysis = await streamAnthropicAnalysis(client, content, early, intent, guideBrief);
       return { analysis, prefetch: early.state };
     } catch (error) {
       lastError = error;
@@ -319,6 +327,7 @@ async function analyzeWithAnthropic(
 async function analyzeWithOpenAI(input: AnalyzeInput, apiKey: string): Promise<ProductAnalysis> {
   const openai = new OpenAI({ apiKey });
   const intent = scanIntentOf(input);
+  const guideBrief = guideBriefForInput(input);
   const userContent: OpenAI.Chat.Completions.ChatCompletionContentPart[] = [];
 
   if (input.type === "image") {
@@ -337,7 +346,7 @@ async function analyzeWithOpenAI(input: AnalyzeInput, apiKey: string): Promise<P
   const response = await openai.chat.completions.create({
     model: "gpt-4o",
     messages: [
-      { role: "system", content: analysisSystemPrompt(intent) },
+      { role: "system", content: analysisSystemPrompt(intent, guideBrief) },
       { role: "user", content: userContent },
     ],
     max_tokens: 2048,
@@ -376,6 +385,7 @@ async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis
       const query =
         prepared.type === "text" ? prepared.query : prepared.type === "url" ? prepared.url : undefined;
       analysis = applyScanIntent(generateMockAnalysis(query), intent);
+      analysis = applyReviewedGuideBeforeEnrichment(analysis, prepared);
     } else if (isAnthropicKey(apiKey)) {
       const anthropic = await withTimeout(
         analyzeWithAnthropic(prepared, apiKey),
@@ -398,10 +408,17 @@ async function analyzeProductTimed(input: AnalyzeInput): Promise<ProductAnalysis
 
   // A slow model that already produced a verdict should not be thrown away when the
   // platform is about to stop the function. Live prices are best-effort after that.
-  const framed = applyScanIntent(analysis, intent);
-  if (performance.now() - started > 50_000) return framed;
+  const framed = applyReviewedGuideBeforeEnrichment(applyScanIntent(analysis, intent), prepared);
+  if (performance.now() - started > 50_000) {
+    return applyReviewedGuideAfterEnrichment(framed, prepared);
+  }
 
-  return timeStage("enrich", async () => applyScanIntent(await enrichAnalysisLinks(framed, prepared, prefetch), intent));
+  return timeStage("enrich", async () =>
+    applyReviewedGuideAfterEnrichment(
+      applyScanIntent(await enrichAnalysisLinks(framed, prepared, prefetch), intent),
+      prepared
+    )
+  );
 }
 
 export async function analyzeProduct(input: AnalyzeInput): Promise<ProductAnalysis> {

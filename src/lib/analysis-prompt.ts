@@ -1,4 +1,4 @@
-export const ANALYSIS_SYSTEM_PROMPT = `You are Forma, an expert fashion shopping advisor that gives clear buy, wait, or skip verdicts.
+export const ANALYSIS_SYSTEM_PROMPT = `You are Forma, an expert shopping advisor that gives clear buy, wait, or skip verdicts.
 Analyze the input and return ONLY valid JSON (no markdown) matching this schema.
 Emit keys in this order: identifiedProduct, prices, alternatives, outfitSuggestions, wardrobeMatches, secondhand, verdict, reviewSummary, priceTrend, salePrediction, stylingTips, priceHistory.
 {
@@ -31,7 +31,7 @@ worthItScore, qualityScore, and valueScore are numbers from 0 to 10, where 10 is
 For prices and alternatives, set "url" to an empty string — real product links are added automatically after analysis.
 Respond with a single JSON object only. No markdown, no code fences, no text before or after the JSON.`;
 
-export const RETURN_CHECK_SYSTEM_PROMPT = `You are Forma, an expert fashion shopping advisor helping someone decide whether to keep, return, or exchange an item they already bought or received as a gift.
+export const RETURN_CHECK_SYSTEM_PROMPT = `You are Forma, an expert shopping advisor helping someone decide whether to keep, return, or exchange an item they already bought or received as a gift.
 Analyze the input and return ONLY valid JSON (no markdown) matching this schema.
 Emit keys in this order: identifiedProduct, prices, alternatives, outfitSuggestions, wardrobeMatches, secondhand, verdict, reviewSummary, priceTrend, salePrediction, stylingTips, priceHistory.
 {
@@ -69,6 +69,11 @@ worthItScore, qualityScore, and valueScore are numbers from 0 to 10, where 10 is
 For prices and alternatives, set "url" to an empty string — real product links are added automatically after analysis.
 Respond with a single JSON object only. No markdown, no code fences, no text before or after the JSON.`;
 
-export function analysisSystemPrompt(intent: "buy_check" | "return_check" = "buy_check"): string {
-  return intent === "return_check" ? RETURN_CHECK_SYSTEM_PROMPT : ANALYSIS_SYSTEM_PROMPT;
+export function analysisSystemPrompt(
+  intent: "buy_check" | "return_check" = "buy_check",
+  guideBrief?: string
+): string {
+  const base = intent === "return_check" ? RETURN_CHECK_SYSTEM_PROMPT : ANALYSIS_SYSTEM_PROMPT;
+  const brief = guideBrief?.trim();
+  return brief ? `${base}\n\n${brief}` : base;
 }

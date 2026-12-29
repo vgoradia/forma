@@ -31,6 +31,7 @@ import { resolveRetailerLabel } from "./retailer-rows";
 import { normalizePriceTrend, syncEstimateFlag } from "./price-estimates";
 import type { EarlyEnrichment } from "./early-enrich";
 import { timeStage } from "./scan-timing";
+import { listingConflictsOnModel } from "./product-match";
 
 // Leave room under the 60s route limit so a slow model still returns a baseline verdict.
 const ENRICH_TIMEOUT_MS = 32_000;
@@ -516,7 +517,7 @@ async function enrichAlternativeLinks(
               ? await prefetched[index]
               : await findBestListing(
                   serperKey,
-                  { brand: alt.brand, name: alt.name, colors: product.colors, category: product.category },
+                  { brand: alt.brand, name: alt.name, colors: [], category: product.category },
                   alt.brand,
                   `${alt.brand} ${alt.name}`
                 );
@@ -541,7 +542,7 @@ async function enrichAlternativeLinks(
             const resolved = await resolveToProductUrl(
               serperKey,
               alt.brand,
-              { brand: alt.brand, name: alt.name, colors: product.colors, category: product.category },
+              { brand: alt.brand, name: alt.name, colors: [], category: product.category },
               `${alt.brand} ${alt.name}`,
               { retailer: alt.brand, price, url, inStock: true, priceVerified }
             );
@@ -683,10 +684,16 @@ async function enrichAnalysisLinksInternal(
     livePricesUnavailable: linked.livePricesUnavailable === true,
   };
 
-  let productImage =
-    normalizeImageUrl(linked.heroImageFromListing) ?? normalizeImageUrl(product.imageUrl);
+  const listingTitle = linked.matchedListingTitle ?? "";
+  const listingConflicts =
+    listingTitle.length > 0 &&
+    listingConflictsOnModel(listingTitle, product, userQuery);
 
-  if (!productImage && listingsPromise) {
+  let productImage = listingConflicts
+    ? undefined
+    : normalizeImageUrl(linked.heroImageFromListing) ?? normalizeImageUrl(product.imageUrl);
+
+  if (!productImage && listingsPromise && !listingConflicts) {
     const lookup = await listingsPromise;
     productImage =
       lookup.heroImage ??
@@ -706,10 +713,6 @@ async function enrichAnalysisLinksInternal(
       },
       input
     );
-  }
-
-  if (!productImage && alternatives[0]?.imageUrl) {
-    productImage = normalizeImageUrl(alternatives[0].imageUrl);
   }
 
   return applyProductImage(enriched, productImage, alternatives, outfitSuggestions, wardrobeMatches);
