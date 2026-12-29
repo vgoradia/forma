@@ -11,7 +11,7 @@ export const FREE_PLAN_NAME = "Free";
 export const FREE_PLAN_PRICE = "$0";
 
 export function freePlanLead(): string {
-  return `${GUEST_SCANS_PER_MONTH} free scans a month as a guest. Sign in with Google for more free scans.`;
+  return `${GUEST_SCANS_PER_MONTH} free scans a month as a guest. Sign in with Google or email for more free scans.`;
 }
 
 export const FREE_PLAN_POINTS = [
@@ -32,7 +32,7 @@ export const PRIMARY_SCAN_CTA = "Start a free scan";
 export const SECONDARY_UPGRADE_CTA = "Upgrade to Forma Plus";
 
 export function pricingIntro(): string {
-  return `Start free with ${GUEST_SCANS_PER_MONTH} guest scans a month. Sign in with Google to get more free scans. Go Plus when you want unlimited scans.`;
+  return `Start free with ${GUEST_SCANS_PER_MONTH} guest scans a month. Sign in with Google or email to get more free scans. Go Plus when you want unlimited scans.`;
 }
 
 export function pricingMetaDescription(plusPrice: string): string {
@@ -68,7 +68,7 @@ export function planComparisonRows() {
     {
       feature: "Monthly scans",
       guest: `${GUEST_SCANS_PER_MONTH} guest scans`,
-      free: "More free scans with Google",
+      free: "More free scans after you sign in",
       plus: "Unlimited scans (generous fair use)",
     },
     {
@@ -113,12 +113,12 @@ export function pricingFaqs() {
   return [
     {
       question: "Is Forma really free to try?",
-      answer: `Yes. You can start with ${GUEST_SCANS_PER_MONTH} free scans a month as a guest, and a free scan does not ask for a credit card. Sign in with Google for more free scans.`,
+      answer: `Yes. You can start with ${GUEST_SCANS_PER_MONTH} free scans a month as a guest, and a free scan does not ask for a credit card. Sign in with Google or email for more free scans.`,
     },
     {
-      question: "Why sign in with Google?",
+      question: "Why sign in?",
       answer:
-        "Google sign-in creates your account, gives you more free scans, saves verdicts to your account, and unlocks your personal referral link. Guests can still scan without an account.",
+        "Sign in with Google or email to create your account, get more free scans, save verdicts to your account, and unlock your personal referral link. Guests can still scan without an account.",
     },
     {
       question: "Are prices exact?",

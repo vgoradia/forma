@@ -7,7 +7,7 @@ import { SCAN_UPGRADE_RESUME_PATH } from "@/lib/checkout-return";
 import { FORMA_PLUS_PERKS } from "@/lib/plus-perks";
 import { PLUS_RENEWAL } from "@/lib/pricing-copy";
 import { FAIR_USE_LIMIT_MESSAGE } from "@/lib/scan-quota";
-import { GUEST_SIGN_IN_LABEL, type ScanLimitKind } from "@/lib/scan-limit";
+import { GUEST_SIGN_IN_BENEFITS, GUEST_SIGN_IN_LABEL, GUEST_SIGN_IN_LEAD, type ScanLimitKind } from "@/lib/scan-limit";
 import { flushScanDraft, readScanDraft, type ScanDraft } from "@/lib/scan-draft";
 import { preferRicherDraft } from "@/lib/scan-upgrade-draft";
 import { saveUpgradeScanFromLimit } from "@/lib/scan-upgrade-resume";
@@ -76,11 +76,22 @@ export function ScanLimitPanel({
         <h2 id="scan-limit-title" className="text-base font-semibold text-gray-900">
           You&apos;ve used your guest scans this month
         </h2>
-        <p className="mt-1 text-sm leading-relaxed text-amber-950">
-          {preserveInput
-            ? "Sign in for more free scans. A screenshot, link, or description you add below stays on this page."
-            : "Sign in for more free scans."}
-        </p>
+        <p className="mt-1 text-sm leading-relaxed text-amber-950">{GUEST_SIGN_IN_LEAD}</p>
+        <ul className="mt-3 space-y-1.5">
+          {GUEST_SIGN_IN_BENEFITS.map((benefit) => (
+            <li key={benefit} className="flex items-start gap-2 text-sm font-medium text-gray-900">
+              <span className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-100 text-[11px] text-amber-900">
+                ✓
+              </span>
+              <span>{benefit}</span>
+            </li>
+          ))}
+        </ul>
+        {preserveInput ? (
+          <p className="mt-3 text-sm leading-relaxed text-amber-950">
+            A screenshot, link, or description you add below stays on this page.
+          </p>
+        ) : null}
         <SignInOptions
           redirectTo={returnTo}
           googleLabel={GUEST_SIGN_IN_LABEL}

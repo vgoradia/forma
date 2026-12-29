@@ -6,9 +6,12 @@ const EMAIL_PATTERN =
 export const EMAIL_SIGN_IN_LINK_LABEL = "Email me a sign-in link";
 export const EMAIL_SIGN_IN_SENDING_LABEL = "Sending…";
 export const EMAIL_SIGN_IN_INVALID_MESSAGE = "Enter a valid email address.";
-export const EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE = "Too many requests, try again in a few minutes";
-export const EMAIL_SIGN_IN_DISABLED_MESSAGE = "Email sign-in isn't available right now.";
-export const EMAIL_SIGN_IN_GENERIC_ERROR = "Could not send a sign-in link. Try again.";
+export const EMAIL_SIGN_IN_RATE_LIMIT_MESSAGE =
+  "We couldn't send a sign-in link right now. Continue with Google above, or wait a few minutes and try email again.";
+export const EMAIL_SIGN_IN_DISABLED_MESSAGE =
+  "Email sign-in isn't available right now. Continue with Google instead.";
+export const EMAIL_SIGN_IN_GENERIC_ERROR =
+  "Could not send a sign-in link. Continue with Google above, or try email again.";
 export const AUTH_CALLBACK_ERROR_MESSAGE = "Sign-in failed. Try again.";
 
 export type EmailSignInStatus = "idle" | "sending" | "sent" | "error";
@@ -39,7 +42,7 @@ export function authCallbackUrl(origin: string, next: string | null | undefined)
 }
 
 export function emailInboxMessage(email: string): string {
-  return `Check your inbox at ${email}`;
+  return `Check your inbox at ${email}. If you don't see it, look in spam. You can also continue with Google.`;
 }
 
 export function emailSignInErrorMessage(error: unknown): string {

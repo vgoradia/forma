@@ -271,7 +271,7 @@ export function UploadZone({
             key={id}
             onClick={() => setMode(id)}
             className={cn(
-              "flex flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-all",
+              "flex min-h-11 flex-1 items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-medium transition-all",
               mode === id
                 ? "bg-white text-gray-900 shadow-sm"
                 : "text-forma-muted hover:text-gray-700"
@@ -431,6 +431,9 @@ export function UploadZone({
             </span>
             {loadingMessage && !isPreparing && (
               <span className="text-xs font-normal text-white/70">{loadingMessage}</span>
+            )}
+            {!isPreparing && (
+              <span className="text-xs font-normal text-white/70">This usually takes a few seconds. Keep this page open.</span>
             )}
           </span>
         ) : intent === "return_check" ? (

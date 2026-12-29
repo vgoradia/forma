@@ -41,7 +41,7 @@ export const KEEP_OR_RETURN_FAQS = [
   },
   {
     question: "Do I need an account to scan?",
-    answer: `No. Guests get ${GUEST_SCANS_PER_MONTH} free scans without an account. Sign in with Google for more free scans.`,
+    answer: `No. Guests get ${GUEST_SCANS_PER_MONTH} free scans without an account. Sign in with Google or email for more free scans.`,
   },
 ] as const;
 

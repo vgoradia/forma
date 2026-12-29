@@ -199,7 +199,7 @@ describe("launch claims", () => {
     );
     assert.match(
       login,
-      /Sign in to save your account for Forma Plus\. Guests can still scan free — no account required\./
+      /Sign in with Google or email for more free scans\. Verdicts save to your account\. Guests can still scan free — no account required\./
     );
     assert.equal(login.includes("for Plus and alerts"), false);
     assert.equal(login.includes("saves locally for now"), false);

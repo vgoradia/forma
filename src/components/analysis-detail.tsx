@@ -240,7 +240,7 @@ export function AnalysisDetail({
         <Link
           href={scanId ? "/home" : "/"}
           aria-label={scanId ? "Back to home" : "Back to Forma"}
-          className="rounded-xl p-2 text-forma-muted hover:bg-white"
+          className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-forma-muted hover:bg-white"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden="true" />
         </Link>
@@ -345,6 +345,21 @@ export function AnalysisDetail({
         showUpgradeLink={false}
         intent={analysis.intent === "return_check" ? "return_check" : "buy_check"}
       />
+
+      {scanId && quota.isGuest ? (
+        <div className="mb-4 rounded-2xl border border-indigo-100 bg-white px-4 py-3">
+          <p className="text-sm font-semibold text-gray-900">Keep this verdict on your account</p>
+          <p className="mt-1 text-sm leading-relaxed text-forma-muted">
+            Sign in with Google or email to save scans across devices and get more free scans.
+          </p>
+          <Link
+            href={`/login?next=${encodeURIComponent(`/analysis/${scanId}`)}`}
+            className="mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-forma-primary px-4 py-2.5 text-sm font-semibold text-white sm:w-auto"
+          >
+            Sign in to save this verdict
+          </Link>
+        </div>
+      ) : null}
 
       <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4 lg:gap-3">
         <Link

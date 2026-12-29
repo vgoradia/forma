@@ -188,9 +188,14 @@ export function EmailSignInForm({
       <p
         id={statusId}
         aria-live="polite"
+        role={view.status === "error" ? "alert" : "status"}
         className={cn(
-          "text-center text-xs",
-          view.status === "error" ? "text-red-600" : "text-forma-muted",
+          "text-center text-sm leading-relaxed",
+          view.status === "error"
+            ? "rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700"
+            : view.status === "sent"
+              ? "rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-800"
+              : "text-forma-muted",
           !view.liveMessage && "sr-only"
         )}
       >

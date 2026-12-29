@@ -15,7 +15,7 @@ export const SCANS_UNAVAILABLE_MESSAGE =
   "Scans are temporarily unavailable. Try again in a minute.";
 
 export const GUEST_LIMIT_MESSAGE =
-  "You've used your guest scans this month. Sign in with Google for more free scans.";
+  "You've used your guest scans this month. Sign in with Google or email for more free scans.";
 
 export const FREE_LIMIT_MESSAGE =
   "You've used your free scans this month. Forma Plus is unlimited scans with generous fair use. Cancel anytime.";

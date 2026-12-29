@@ -50,10 +50,18 @@ function EstimateMark() {
   );
 }
 
-export function ScanYourOwn({ content, className }: { content: string; className?: string }) {
+export function ScanYourOwn({
+  content,
+  query,
+  className,
+}: {
+  content: string;
+  query?: string;
+  className?: string;
+}) {
   return (
     <Link
-      href={seoScanPath(content)}
+      href={seoScanPath(content, query)}
       className={cn(
         "inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-forma-primary px-6 py-3 text-sm font-semibold text-white transition hover:bg-forma-primary-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forma-primary sm:w-auto",
         className
@@ -213,7 +221,7 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
           <SeoVerdictBadge verdict={entry.verdict} />
         </div>
         <p className="mt-3 text-sm leading-relaxed text-forma-muted sm:text-base">{entry.reasoning}</p>
-        <ScanYourOwn content={entry.slug} className="mt-4" />
+        <ScanYourOwn content={entry.slug} query={entry.itemName} className="mt-4" />
       </div>
 
       <KeepOrReturnGuideCta className="mt-3" />
@@ -298,7 +306,7 @@ export function SeoLandingPage({ entry }: { entry: SeoPageEntry }) {
             ? "These prices are estimates. Scan a screenshot or paste a link for a buy, wait, or skip call on the item in front of you."
             : "This guide uses estimated prices for a kind of item. Scan a screenshot or paste a link for a buy, wait, or skip call on that specific find."}
         </p>
-        <ScanYourOwn content={entry.slug} className="mt-4" />
+        <ScanYourOwn content={entry.slug} query={entry.itemName} className="mt-4" />
       </section>
 
       <div className="mt-8">

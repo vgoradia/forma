@@ -4,7 +4,9 @@ import path from "node:path";
 import { describe, it } from "vitest";
 import { FREE_LIMIT_MESSAGE, GUEST_LIMIT_MESSAGE } from "./scan-quota";
 import {
+  GUEST_SIGN_IN_BENEFITS,
   GUEST_SIGN_IN_LABEL,
+  GUEST_SIGN_IN_LEAD,
   friendlyAnalyzeError,
   limitKindFromFailure,
   quotaPreviewFromSearch,
@@ -22,8 +24,17 @@ function source(relativePath: string): string {
 describe("out-of-scans copy", () => {
   it("asks guests to sign in for more free scans and never prints the signed-in cap", () => {
     assert.equal(GUEST_SIGN_IN_LABEL, "Sign in with Google for more free scans");
+    assert.match(GUEST_SIGN_IN_LEAD, /Google or email/);
+    assert.deepEqual([...GUEST_SIGN_IN_BENEFITS], [
+      "More free scans this month",
+      "Verdicts saved to your account",
+      "A personal referral link",
+    ]);
     assert.equal(/\b8\b/.test(GUEST_SIGN_IN_LABEL), false);
+    assert.equal(/\b8\b/.test(GUEST_SIGN_IN_LEAD), false);
+    assert.equal(GUEST_SIGN_IN_BENEFITS.join(" ").includes("8"), false);
     assert.equal(GUEST_LIMIT_MESSAGE.includes("8"), false);
+    assert.match(GUEST_LIMIT_MESSAGE, /Google or email/);
 
     const panel = source("src/components/scan-limit-panel.tsx");
     const banner = source("src/components/scan-quota-banner.tsx");
@@ -34,6 +45,7 @@ describe("out-of-scans copy", () => {
       assert.equal(file.includes("300"), false);
     }
     assert.match(panel, /GUEST_SIGN_IN_LABEL/);
+    assert.match(panel, /GUEST_SIGN_IN_BENEFITS/);
     assert.match(panel, /SignInOptions/);
     assert.match(panel, /startCheckout/);
     assert.match(panel, /FORMA_PLUS_PERKS/);

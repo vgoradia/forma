@@ -8,6 +8,15 @@ import {
 
 export const GUEST_SIGN_IN_LABEL = "Sign in with Google for more free scans";
 
+export const GUEST_SIGN_IN_LEAD =
+  "Sign in with Google or email to keep scanning. A free account gives you:";
+
+export const GUEST_SIGN_IN_BENEFITS = [
+  "More free scans this month",
+  "Verdicts saved to your account",
+  "A personal referral link",
+] as const;
+
 export type ScanLimitKind = "guest" | "free" | "fair_use";
 
 export type QuotaPreview = {
